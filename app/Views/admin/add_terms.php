@@ -1,55 +1,45 @@
-<?= view('admin/support_style'); ?>
-
-<div id="page-wrapper" class="support-page">
-    <div class="col-md-12 graphs">
-        <div class="xs">
-            <div class="support-header">
-                <h3 class="support-title"><i class="fa fa-file-text-o"></i> Add Terms & Policy</h3>
-                <?= anchor('admin/support/terms', '<i class="fa fa-list"></i> View Terms & Policy', ['class' => 'btn btn-success btn-icon']); ?>
+  <div id="page-wrapper">
+        <div class="col-md-12 graphs">
+	   <div class="xs">
+  	    <h3 class="pull-left">Add Terms & Policy</h3>
+            <?= anchor('admin/support/terms','View Terms & Policy',['class'=>'btn btn-success pull-right']);?>
+		<div class="col-lg-12">
+          <?php $error=$this->session->flashdata('error');
+                $error_class=$this->session->flashdata('error_class');
+                if($error):?>
+                  <div class="alert alert-dismissible <?= $error_class;?>">
+                      <strong><?= $error;?></strong>
+                  </div>
+                <?php endif;?>
+              </div>
+	 <div class="clearfix"></div>
+  	    <div class="well1 white">
+            <?= form_open_multipart('admin/support/insert_terms',['class'=>'form-floating'])?>              
+          <fieldset>                
+            <div class="form-group">
+               <label class="control-label">Section</label>
+              <select name="category" required="required" class="form-control">
+                  <option value="Terms and Conditions" <?php if(set_value('category')=='Terms and Conditions'){ echo 'selected="selected"';}?>>Terms and Conditions</option>
+                  <option value="Privacy Policy" <?php if(set_value('category')=='Privacy Policy'){ echo 'selected="selected"';}?>>Privacy Policy</option>
+              </select>  
             </div>
-
-            <div class="row">
-                <div class="col-lg-12">
-                    <?php
-                    $error = session()->getFlashdata('error');
-                    $error_class = session()->getFlashdata('error_class');
-                    if ($error): ?>
-                        <div class="alert alert-dismissible <?= esc($error_class); ?>">
-                            <strong><?= esc($error); ?></strong>
-                        </div>
-                    <?php endif; ?>
-                </div>
+          
+            <div class="form-group">
+              <label class="control-label">Title</label>
+              <?= form_input(['name'=>'title', 'class'=>'form-control1', 'value'=>set_value('title'),'required'=>'required']);?>             
             </div>
+               
+              <div class="form-group">
+              <label class="control-label">Description</label>
+              <textarea name="detail" class="ckeditor"><?= set_value('detail');?></textarea>
+             </div>
 
-            <div class="support-panel">
-                <?= form_open('admin/support/insert_terms', ['class' => 'form-floating']); ?>
-                    <fieldset>
-                        <div class="form-group">
-                            <label class="control-label">Section</label>
-                            <select name="category" required="required" class="form-control">
-                                <option value="Terms and Conditions" <?= set_value('category') === 'Terms and Conditions' ? 'selected="selected"' : ''; ?>>Terms and Conditions</option>
-                                <option value="Privacy Policy" <?= set_value('category') === 'Privacy Policy' ? 'selected="selected"' : ''; ?>>Privacy Policy</option>
-                            </select>
-                        </div>
 
-                        <div class="form-group">
-                            <label class="control-label">Title</label>
-                            <?= form_input(['name' => 'title', 'class' => 'form-control', 'value' => set_value('title'), 'required' => 'required']); ?>
-                        </div>
-
-                        <div class="form-group">
-                            <label class="control-label">Description</label>
-                            <textarea name="detail" class="ckeditor form-control"><?= esc(set_value('detail')); ?></textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <button type="submit" name="submit" value="Save" class="btn btn-primary btn-icon">
-                                <i class="fa fa-save"></i> Save
-                            </button>
-                        </div>
-                    </fieldset>
-                <?= form_close(); ?>
-            </div>
-        </div>
+            <div class="form-group">
+               <?= form_submit(['name'=>'submit','value'=>'Save','class'=>'btn btn-primary'])?>
+             </div>
+          </fieldset>
+         <?= form_close();?>
+      </div>
     </div>
-</div>
+     

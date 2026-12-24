@@ -1,3 +1,12 @@
+<?php
+// Admin views render the shared notification before loading this footer.
+if ($this->session->flashdata('error') !== null) {
+    $messageKeys = ['error', 'error_class'];
+    $this->session->unmark_flash($messageKeys);
+    $this->session->unset_userdata($messageKeys);
+    $this->output->set_header('Cache-Control: no-store');
+}
+?>
 <div class="copy"> <p>Copyright &copy; <?= date('Y'); ?>   All Rights Reserved </p>    </div>
 	</div>
      </div>
@@ -5,7 +14,33 @@
   <link href="<?= base_url('backend/css/select2.min.css');?>" rel="stylesheet" />
   <script src="<?= base_url('backend/js/select2.min.js');?>"></script>
   <script>
-     setTimeout(function(){$(".alert-dismissible").hide();},20000);
+     $(function () {
+         var selector = '.alert-dismissible, .alert-success.alert, .alert-danger.alert, .alert-warning.alert, .alert[role="alert"]';
+         var timers = new WeakMap();
+
+         function scheduleDismissal(alert) {
+             clearTimeout(timers.get(alert));
+             timers.set(alert, setTimeout(function () {
+                 $(alert).fadeOut(200);
+                 timers.delete(alert);
+             }, 3000));
+         }
+
+         document.querySelectorAll(selector).forEach(scheduleDismissal);
+         new MutationObserver(function (changes) {
+             changes.forEach(function (change) {
+                 var target = change.target;
+                 if (target.matches(selector)) {
+                     scheduleDismissal(target);
+                 }
+                 change.addedNodes.forEach(function (node) {
+                     if (node.nodeType !== 1) return;
+                     if (node.matches(selector)) scheduleDismissal(node);
+                     node.querySelectorAll(selector).forEach(scheduleDismissal);
+                 });
+             });
+         }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+     });
       function goto(){
           count =  document.getElementById("count").value;
           url =  document.getElementById("url").value;
@@ -130,19 +165,22 @@
     <?php }?>
 </body>
 </html>
-
+<?php
+    $csrf_name  = $this->security->get_csrf_token_name();
+    $csrf_hash  = $this->security->get_csrf_hash();
+    ?>
 
 <script>
-var csrfName = '<?= csrf_token(); ?>';
-var csrfHash = '<?= csrf_hash(); ?>';
+var csrfName = '<?= $csrf_name; ?>';
+var csrfHash = '<?= $csrf_hash; ?>';
 
-console.log('Screen Time JS Loaded');
+    console.log('Screen Time JS Loaded');
 
 var screenTimeId = 0;
 var isUserActive = true;
 var lastUserActivity = Date.now();
 
-var currentModule = '<?= ucfirst(service('uri')->getSegment(2) ?: 'Dashboard'); ?>';
+var currentModule = '<?= ucfirst($this->uri->segment(2) ?: "Dashboard"); ?>';
 var currentPageTitle = document.title;
 var currentPageUrl = window.location.href;
 

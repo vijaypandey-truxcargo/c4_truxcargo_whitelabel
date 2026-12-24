@@ -31,8 +31,8 @@ div.dt-buttons {
             <div class="row">
                 <div class="col-lg-12">
                     <?php
-                    $error = session()->getFlashdata('error');
-                    $error_class = session()->getFlashdata('error_class');
+                    $error = $this->session->flashdata('error');
+                    $error_class = $this->session->flashdata('error_class');
                     if ($error): ?>
                         <div class="alert alert-dismissible <?= $error_class; ?>">
                             <strong><?= $error; ?></strong>
@@ -49,14 +49,20 @@ div.dt-buttons {
                 <?= form_open('admin/users/index'); ?>
                 <div class="row" style="margin-bottom:15px;">
 
-    <div class="col-md-3">
+    <div class="col-md-2">
         <input type="text" class="form-control" name="username"
                placeholder="Name"
                value="<?= $data['selected_name'] ?? '' ?>">
     </div>
 
-    <div class="col-md-3">
+    <div class="col-md-2">
         <input type="text" class="form-control" name="email" placeholder="Email" value="<?= $data['selected_email'] ?? '' ?>">
+    </div>
+
+    <div class="col-md-2">
+        <input type="text" class="form-control" name="mobile" inputmode="tel"
+               placeholder="Mobile Number" aria-label="Mobile Number"
+               value="<?= html_escape($data['selected_mobile'] ?? '') ?>">
     </div>
 
     <div class="col-md-2">
@@ -83,9 +89,10 @@ div.dt-buttons {
             </select>
         </div>
 
-        <div class="col-md-2">
+        <div class="col-md-2" style="display:flex; gap:8px;">
             <input type="submit" name="apply" value="Apply"
-                class="btn btn-primary" style="width:100%;">
+                class="btn btn-primary" style="flex:1;">
+            <a href="<?= base_url('admin/users/index/all'); ?>" class="btn btn-default" style="flex:1;">Reset</a>
         </div>
 
     </div>

@@ -1,0 +1,257 @@
+ <div id="page-wrapper">
+    <div class="col-md-12 graphs">
+        <div class="xs">
+            <h3 class="pull-left">Franchise Remittance</h3>
+	  <div class="clearfix"></div>
+          <div class="bs-example4" data-example-id="contextual-table">
+               <div class="col-lg-2">
+                    <?= form_open('admin/remittance/switch1');?>
+                    <p class="input-group">
+                         <label>COD Ways</label>
+                      <select class="form-control" name="status" onchange="this.form.submit()">
+                          <option value="Processed">Processed</option>
+                          <option value="Processing">Processing</option>
+                         <option value="Upcoming">Upcoming</option>
+                      </select>                     
+                  </p>
+                    <?= form_close();?>
+               </div> 
+               <?php if(in_array("Add Remittance", $GLOBALS['permission'])){ ?>
+              <div class="col-md-5" id="importFrm1" style="margin:20px 0 40px">
+               <label>B2C Waybills Import CSV File</label>
+               <?= form_open_multipart('admin/remittance/import_franchise');?>
+               <div class="col-lg-7">  <input type="file" name="file" /></div>
+               <div class="col-lg-5">  <input type="submit" class="btn btn-primary" name="importSubmit" value="IMPORT"></div>
+               <?= form_close();?>
+             </div>
+              <div class="col-md-5" id="importFrm1" style="margin:20px 0 40px">
+               <label>B2B Waybills Import CSV File</label>
+               <?= form_open_multipart('admin/remittance/b2b_franchise');?>
+               <div class="col-lg-7">  <input type="file" name="file" /></div>
+               <div class="col-lg-5">  <input type="submit" class="btn btn-primary" name="importSubmit" value="IMPORT"></div>
+               <?= form_close();?>
+             </div>
+             <?php }?>
+              <div class="col-lg-12">
+              <?php $error=$this->session->flashdata('error');
+                $error_class=$this->session->flashdata('error_class');
+                if($error):?>
+                  <div class="alert alert-dismissible <?= $error_class;?>">
+                      <strong><?= $error;?></strong>
+                  </div>
+                <?php endif;?>
+              </div>
+              <div class="clearfix"></div>
+            
+              <?= form_open('admin/remittance/franchise');?>
+              <div class="col-lg-4">
+                    <p class="input-group">
+                      <select class="form-control" name="login_id" >
+                          <option value="All" <?php if($this->session->userdata('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
+                         <?php foreach ($key as $key){ ?>
+                          <option value="<?php echo $key->id;?>" <?php if($this->session->userdata('login_id')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
+                         <?php }?>
+                      </select>   
+                  </p>
+                </div> 
+              <div class="col-lg-4"> 
+                  <p class="input-group">
+                      <input type="text" class="form-control" name="waybill" value="<?= $this->session->userdata('waybill');?>" placeholder="Search by LR/AWB No.">
+                   </p>
+                </div>
+               <div class="col-lg-4">
+                    <p class="input-group">
+                      <select class="form-control" name="early">
+                          <option value="All" <?php if($this->session->userdata('early')=='All'){echo 'selected="selected"';}?>>All COD</option>
+                          <option value="Weekly" <?php if($this->session->userdata('early')=='Weekly'){echo 'selected="selected"';}?>>Weekly </option>
+                          <option value="Early COD" <?php if($this->session->userdata('early')=='Early COD'){echo 'selected="selected"';}?>>Early COD </option>
+                      </select>   
+                  </p>
+                  </div>
+             <div class="col-lg-3">
+                  <p class="input-group">  
+                      <select class="form-control" name="date" id="date" onchange="dateSearch()">
+                          <option value="All" <?php if($this->session->userdata('date')=='All'){echo 'selected="selected"';}?>>All</option>
+                          <option value="Today" <?php if($this->session->userdata('date')=='Today'){echo 'selected="selected"';}?>>Today</option>
+                          <option value="Yesterday" <?php if($this->session->userdata('date')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
+                          <option value="7 Days" <?php if($this->session->userdata('date')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
+                          <option value="30 Days" <?php if($this->session->userdata('date')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
+                          <option value="This Month" <?php if($this->session->userdata('date')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
+                          <option value="Last Month" <?php if($this->session->userdata('date')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
+                          <option value="Custom Range" <?php if($this->session->userdata('date')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
+                      </select>                     
+                  </p>
+                  </div> 
+                      
+                 <div class="col-lg-3" id="show" style="display:<?php if($this->session->userdata('date1')){echo 'block';} else {echo 'none';}?>">
+                  <p class="input-group">
+                      <input type="date" name="date1" class="form-control" value="<?= $this->session->userdata('date1');?>">        
+                  </p>
+                  </div>
+                  <div class="col-lg-3" id="show1" style="display:<?php if($this->session->userdata('date2')){echo 'block';} else {echo 'none';}?>">
+                  <p class="input-group">
+                      <input type="date" name="date2" class="form-control" value="<?= $this->session->userdata('date2');?>">        
+                  </p>
+                  </div>
+                          
+                  <div class="col-lg-3" id="apply">
+                  <p class="input-group">
+                      <input type="submit" name="apply" value="Apply" class="btn btn-primary">        
+                  </p>                  
+                  </div> 
+               <?= form_close();?> 
+              <?= form_open('admin/remittance/remit_report',['target'=>'_blank'])?>
+                     <input type="hidden" name="condition" value="<?= $condition;?>">
+                     <input type="hidden" name="table" value="remittance_franchise">
+                     <button class="btn btn-default pull-right" style="margin-bottom: 12px; margin-left: 10px" type="submit"><i class="fa fa-download"></i> All Data</button>
+                  <?= form_close();?>
+                  
+                <div class="col-xs-12 col-sm-12">
+                    <div class="card">
+                        <div class="card-body card-block">
+                            <div class="row">
+                                <div class="col-lg-4">
+                                   <div class="card bg-gradient-danger card-img-holder mb-1">
+                                     <div class="card-body">  
+                                       <img src="<?= base_url('backend/images/circle.svg'); ?>" class="card-img-absolute" alt="circle-image" />
+                                       <h4 class="font-weight-normal mb-1 text-white">COD Collection </h4>
+                                       <h2 class="mb-0"><i class="fa fa-inr white"></i> <?php if(!empty($amount)){ echo number_format($amount,2);} else { echo 0;}?></h2>
+                                      </div>
+                                   </div>
+                                </div>
+                                <div class="col-lg-4">
+                                   <div class="card bg-gradient-success card-img-holder mb-1">
+                                     <div class="card-body">  
+                                       <img src="<?= base_url('backend/images/circle.svg'); ?>" class="card-img-absolute" alt="circle-image" />
+                                       <h4 class="font-weight-normal mb-1 text-white">Charges + GST </h4>
+                                       <h2 class="mb-0"><i class="fa fa-inr white"></i> <?php if(!empty($charges)){ echo number_format($charges,2);} else { echo 0;}?></h2>
+                                      </div>
+                                   </div>
+                                </div>
+                                <div class="col-lg-4">
+                                   <div class="card bg-gradient-info card-img-holder mb-1">
+                                     <div class="card-body">  
+                                       <img src="<?= base_url('backend/images/circle.svg'); ?>" class="card-img-absolute" alt="circle-image" />
+                                       <h4 class="font-weight-normal mb-1 text-white">COD Payable </h4>
+                                       <h2 class="mb-0"><i class="fa fa-inr white"></i> <?php if(!empty($amount)){ echo number_format($amount-$charges,2);} else { echo 0;}?></h2>
+                                      </div>
+                                   </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+              </div>
+              
+              
+                <div style="width:97% ;overflow-x: scroll">       
+                  <table class="table table-responsive" style="margin-top: 40px; width: 100%; max-width: 100%"  id="example">
+                    <thead>
+                      <tr><th>SNO</th>
+                          <th> UserId</th>  
+                              <th>Number</th>  
+                              <th>Settlement Date</th>
+                              <th>Estimated Amt. </th>
+                              <th>Charges+Tax Amt. </th>
+                              <th>Payable Amt. </th>
+                              <th>Status</th> 
+                              <th>Transaction ID</th>                              
+                               <th>Updated By</th>
+                                <th>Updated Date</th>
+                                <th>Reports</th>
+                              <th>Action</th>
+                          </tr>
+                  </thead>
+                  <tbody>
+               <?php  foreach ($arr as $key){ $count++;?>
+                      <tr class="">
+                          <td><?= $count;?></td>
+                          <td><?= $user($key->login_id);?></td>
+                          <td><a style="color: #007bff;" href="<?= base_url("admin/remittance/fshow/{$key->id}")?>" ><?= $key->prefix.$key->rnumber;?> </a></td>
+                          <td><?= date('d M, Y', strtotime("+1 days $key->due_date"));?></td>
+                          <td><i class="fa fa-inr"></i> <?= number_format($key->amount,2);?></td>
+                          <td><i class="fa fa-inr"></i> <?= number_format($key->charges,2);?></td>
+                           <td><i class="fa fa-inr"></i> <?= number_format($key->amount-$key->charges,2);?></td>                         
+                          <td><?= $key->status;?></td>
+                          <td><?= $key->transaction;?></td>                         
+                            <td><?= $key->user;?></td>
+                          <td><?php if(!empty($key->udate)){ echo date('d M, Y h:i a', strtotime($key->udate)); }?></td>
+                         <td><button class="btn btn-default" onclick="remittance(<?= $key->id;?>)"><i class="fa fa-download"></i></button></td> 
+                          <td> <?php if(in_array("Add Remittance", $GLOBALS['permission'])) {?> <button class="btn btn-primary pull-left" onclick="update(<?= $key->id;?>)" data-toggle="modal" data-target="#reply"> <i class="fa fa-pencil-square"></i> </button> <?php }?></td>                     
+                      </tr>   
+               <?php }?>
+                  </tbody>
+              </table>
+                  </div>
+              <p class="pagination"><?php echo $links; ?></p> 
+              <button class="btn btn-warning mt-3 pull-right" onclick="goto()">Go To</button>
+                <input type="hidden" id="url" value="<?= base_url('admin/remittance/franchise/');?>" > 
+                <input type="text" name="count" class="form-control mt-3 pull-right" id="count" placeholder="Enter Page No" style="width:130px">
+              </div>
+        </div>
+    <div id="report_order" style="display: none"></div> 
+    <div class="modal fade none-border" id="reply">
+      <div class="modal-dialog">
+        <form autocomplete="off" id="upload_form1" name="myForm1" method="post"> 
+             <div class="modal-content" id="reply1"></div>
+        </form>
+      </div>
+    </div> 
+  <script>
+    function dateSearch(){
+      $('#apply').css('display', 'block');
+      var opt = $("#date option:selected").val();
+      if(opt==='Custom Range'){$('#show').css('display', 'block'); $('#show1').css('display', 'block');}
+      else {$('#show').css('display', 'none'); $('#show1').css('display', 'none');}
+    }
+ 
+    function remittance(id){
+      $.ajax({  
+        url:"<?php echo base_url() ?>index.php/admin/remittance/report_franchise",   
+        method:"POST",  
+        data:{[csrfName]: csrfHash,id:id}, 
+        beforeSend: function() {
+           $('#loader').css('display', 'block');
+        },
+        success:function(data){  
+           $('#loader').css('display', 'none');
+           $('#report_order').html(data);                          
+        }  
+      });   
+   }
+   function update(id){
+       $.ajax({
+          type: "POST",
+          url: '<?php echo base_url() ?>index.php/admin/remittance/update_franchise',
+          data: {[csrfName]: csrfHash,id:id},
+          success:function(data) { $('#reply1').html(data);},
+          error:function(){ alert('fail'); }
+       });  
+    }   
+    $(document).ready(function(){  
+        var invalidChars = /[&\%#;]/;
+        $('#upload_form1').on('submit', function(e){ 
+            e.preventDefault();
+            if(document.myForm1.transaction.value == "" ){ document.getElementById("rror2").innerHTML= "Please Enter transaction id!"; } 
+            else{
+                $.ajax({  
+                    url:"<?php echo base_url()?>index.php/admin/remittance/save_franchise",   
+                    method:"POST",  
+                    data:new FormData(this),  
+                    contentType: false,  
+                    cache: false,  
+                    processData:false,  
+                    beforeSend: function() { $('#loader').css('display', 'block');}, 
+                    success:function(data){ 
+                        $('#loader').css('display', 'none');                            
+                        if(data>0){
+                            document.getElementById("reply1").innerHTML= "<p>Successfully Updated</option>";
+                            location.reload();
+                        }
+                        else {document.getElementById("reply1").innerHTML= '<p>Failed</p>';}
+                    }  
+                });  
+            }  
+        }); 
+    }); 
+  </script>
+ 

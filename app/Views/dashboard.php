@@ -58,13 +58,12 @@
     }
 </style> 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.4.0/Chart.min.js"></script>
-<script src="http://localhost/ci4_truxcargo_whitelabel/public/assets/js/jquery-3.3.1.min.js"></script>
 <div class="content-inner hlo container-fluid" id="page_layout">
     <div class="row">
         <div class="col-lg-12">
             <?php                     
-                $error=session()->getFlashdata('error');
-                $error_class=session()->getFlashdata('error_class');
+                $error=$this->session->flashdata('error');
+                $error_class=$this->session->flashdata('error_class');
                 if($error):?>
                      <div class="alert alert-dismissible <?= $error_class;?>"><strong><?= $error;?></strong> </div>
             <?php endif;?>    
@@ -73,7 +72,7 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap mb-5 gap-3">
                 <div class="d-flex flex-column">
                     <h3>Welcome!</h3>
-                    <p class="mb-0"><?= $user->first.' '.$user->last; ?></p>
+                    <p class="mb-0"><?= $this->user->first.' '.$this->user->last; ?></p>
                 </div>
                 <div>
                     <button type="button" class="btn btn-outline-primary rounded-pill mt-2">Today's Orders |
@@ -339,7 +338,16 @@
                         </div>
                         <img src="<?= base_url('assets/images/index/slides/slide2.png');?>" class="d-block w-100" alt="#">
                     </div>
-              
+                    <!--<div class="carousel-item">-->
+                    <!--    <div class="inside_carousel text-white">-->
+                    <!--        <h4>Early COD Remittance</h4>-->
+                    <!--        <p>Take control of your cash flow & receive payments on time.-->
+                    <!--            Receive weekly COD payouts with <?= $this->wconfig->company;?>'s Early COD-->
+                    <!--            services</p>-->
+                    <!--        <a href="<?= base_url('remittance/early_cod');?>" class="btn btn-light mt-3">Early COD Remittance</a>-->
+                    <!--    </div>-->
+                    <!--    <img src="<?= base_url('assets/images/index/slides/slide3.png');?>" class="d-block w-100" alt="#">-->
+                    <!--</div>-->
                 </div>
             </div>
         
@@ -365,7 +373,7 @@
                     <div class="remmitance_dashboard_card">
                         <div class="remmitance_box last ">
                             <p>Last Remittance</p>
-                            <h4><i class="fa-solid fa-indian-rupee-sign"></i> <?= number_format((float) ($last_remittance ?? 0));?></h4>
+                            <h4><i class="fa-solid fa-indian-rupee-sign"></i> <?= number_format($last_remittance);?></h4>
                         </div>
                         <div class="remmitance_box next">
                             <p>Next Remittance</p>
@@ -373,7 +381,7 @@
                         </div>
                         <div class="remmitance_box upcoming">
                             <p>Upcoming Remittance</p>
-                            <h4><i class="fa-solid fa-indian-rupee-sign"></i> <?= number_format((float) ($upcod ?? 0), 2);?></h4>
+                            <h4><i class="fa-solid fa-indian-rupee-sign"></i> <?= number_format($upcod,2);?></h4>
                         </div>
                     </div>
                 </div>
@@ -975,7 +983,7 @@
                             <img src="<?= base_url('assets/images/step.png');?>" class="w-50">
                          </div>
                         <div class="col-lg-7 text-center"> 
-                        <h4 class=" bold">Welcome To <?= $wconfig->company; ?></h4>
+                        <h4 class=" bold">Welcome To <?= $this->wconfig->company;?></h4>
                         <p class="m-0">We will take you through our panel, this will not take more than a minute.</p>
                         <button class="btn btn-primary btn-login mb-2 mt-3" type="button" onclick="step1()">Let's Go &nbsp;<i class="fa fa-arrow-right"></i> </button>
                         </div>
@@ -1370,4 +1378,3 @@
         return notification;
     }
     </script>     
-    

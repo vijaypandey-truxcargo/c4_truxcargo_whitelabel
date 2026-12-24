@@ -1,129 +1,384 @@
-<?php
+<?php include 'Secure.php';
+class ExceptionMaster extends Secure{
+    function __construct() {  parent::__construct(); }
 
-namespace App\Controllers\Admin;
-
-use CodeIgniter\Exceptions\PageNotFoundException;
-
-class ExceptionMaster extends Secure
-{
-    private function guard(string $permission)
+    public function index($count = 0)
     {
-        if (! in_array($permission, $this->permission, true)) return redirect()->to('/admin/dashboard')->with('error', 'You do not have permission to perform this action.')->with('error_class', 'alert-danger');
-        return null;
-    }
-
-    private function render(string $view, array $data): string
-    {
-        $data += ['wconfig' => $this->wconfig, 'permission' => $this->permission]; $GLOBALS['permission'] = $this->permission;
-        return view('admin/header', $data) . view($view, $data) . view('admin/footer');
-    }
-
-    public function index(int $page = 1)
-    {
-        if ($response = $this->guard('View Exception Master')) return $response;
-        $page = (int)($this->request->getGet('page') ?? $page); $session = session();
-        if (strtolower($this->request->getMethod()) === 'post') {
-            $session->set(['exception_status_code' => trim((string)$this->request->getPost('status_code')), 'exception_desc' => trim((string)$this->request->getPost('desc')), 'exception_is_ndr' => (string)$this->request->getPost('is_ndr')]); $page = 1;
+        if (!in_array("Add Access Control", $GLOBALS['permission'])) {
+            return redirect("admin/login/dashboard");
         }
-        $statusCode = (string)$session->get('exception_status_code'); $desc = (string)$session->get('exception_desc'); $isNdr = (string)$session->get('exception_is_ndr');
-        $filter = static function ($builder) use ($statusCode, $desc, $isNdr): void {
-            if ($statusCode !== '') $builder->like('status_code', $statusCode);
-            if ($desc !== '') $builder->like('desc', $desc);
-            if ($isNdr !== '') $builder->where('is_ndr', $isNdr);
-        };
-        $db = db_connect(); $counter = $db->table('exception_master'); $filter($counter); $total = $counter->countAllResults();
-        $page = max(1, $page); $perPage = 10; $builder = $db->table('exception_master'); $filter($builder);
-        return $this->render('admin/exception_master', ['page_title' => 'Exception Master', 'code' => $builder->orderBy('id', 'DESC')->limit($perPage, ($page - 1) * $perPage)->get()->getResult(), 'count' => ($page - 1) * $perPage, 'links' => service('pager')->makeLinks($page, $perPage, $total, 'admin_full'), 'selected_status_code' => $statusCode, 'selected_desc' => $desc, 'selected_is_ndr' => $isNdr]);
+
+        $selected_status_code = $this->input->post('status_code');
+        $selected_desc        = $this->input->post('desc');
+        $selected_is_ndr      = $this->input->post('is_ndr');
+
+        if (!empty($this->input->post('apply'))) {
+
+            $this->session->set_userdata('filter_status_code', $selected_status_code); 
+            $this->session->set_userdata('filter_desc', $selected_desc);
+            $this->session->set_userdata('filter_is_ndr', $selected_is_ndr);
+        }
+
+        $filter_status_code = $this->session->userdata('filter_status_code');
+        $filter_desc        = $this->session->userdata('filter_desc');
+        $filter_is_ndr      = $this->session->userdata('filter_is_ndr');
+
+        $condition = "1=1";
+
+        if (!empty($filter_status_code)) {
+            $status_code_search = $this->db->escape_like_str($filter_status_code);
+            $condition .= " AND (status_code LIKE '%".$status_code_search."%' ESCAPE '!'
+                            OR code_type LIKE '%".$status_code_search."%' ESCAPE '!')";
+        }
+
+        if (!empty($filter_desc)) {
+            $condition .= " AND `desc` LIKE '%".$filter_desc."%'";
+        }
+
+        if ($filter_is_ndr != '') {
+            $condition .= " AND is_ndr = '".$filter_is_ndr."'";
+        }
+
+        $config = array();
+        $config["base_url"] = base_url("admin/exceptionMaster/index");
+        $config["total_rows"] = $this->supportmodel->getRows('exception_master', $condition);
+        $config["per_page"] = 10;
+        $config["uri_segment"] = 4;
+
+        $this->pagination->initialize($config);
+
+        $page = ($this->uri->segment(4)) ? $this->uri->segment(4) : 0;
+
+        $data["count"] = $count;
+        $data["links"] = $this->pagination->create_links();
+
+        $data['code'] = $this->supportmodel->show_limit( 'exception_master', $config["per_page"], $page, 'DESC', $condition );
+
+        $data['selected_status_code'] = $filter_status_code;
+        $data['selected_desc'] = $filter_desc;
+        $data['selected_is_ndr'] = $filter_is_ndr;
+
+        $this->load->view('admin/header', ['page_title' => 'Exception Master']);
+        $this->load->view('admin/exception_master', $data);
+        $this->load->view('admin/footer');
+    }  
+
+    public function reset_filter()
+    {
+        $this->session->unset_userdata([
+            'filter_status_code',
+            'filter_desc',
+            'filter_is_ndr'
+        ]);
+
+        return redirect('admin/exceptionMaster/index');
     }
 
     public function add()
     {
-        if ($response = $this->guard('Add Exception Master')) return $response;
-        return $this->render('admin/add_exception_master', ['page_title' => 'Add Exception Master']);
+        if (!in_array("Add Access Control", $GLOBALS['permission'])) {
+            return redirect("admin/login/dashboard");
+        }
+
+        $this->load->view('admin/header', [
+            'page_title' => 'Add Exception Master'
+        ]);
+
+        $this->load->view('admin/add_exception_master');
+
+        $this->load->view('admin/footer');
     }
+
 
     public function insert()
     {
-        if ($response = $this->guard('Add Exception Master')) return $response;
-        if (! $this->validate($this->rules())) return $this->validationRedirect();
-        $data = $this->formData(); $data['created_at'] = date('Y-m-d H:i:s');
-        if ($this->supportModel->search('exception_master', ['status_code' => $data['status_code']])) return redirect()->back()->withInput()->with('error', 'Status code already exists.')->with('error_class', 'alert-warning');
-        if ($this->supportModel->insert('exception_master', $data)) { $this->log('INSERT', null, $data); return redirect()->to('/admin/exceptionMaster')->with('error', 'Successfully Added.')->with('error_class', 'alert-success'); }
-        return redirect()->back()->withInput()->with('error', 'Failed To Add.')->with('error_class', 'alert-danger');
+        $post = $this->input->post();
+
+        unset($post['submit']);
+
+        $record = $this->supportmodel->search('exception_master',array('status_code'=>$post['status_code'])); 
+
+        if ($record) {
+
+            $this->session->set_flashdata( 'error', 'Already inserted status code.' );
+
+            $this->session->set_flashdata('error_class','alert-danger');
+
+            return redirect('admin/exceptionMaster/add');
+        }
+
+        // CHECKBOX VALUES
+        $post['is_ndr'] = isset($post['is_ndr']) ? 1 : 0;
+
+        $post['create_ticket'] = isset($post['create_ticket']) ? 1 : 0;
+
+        // DROPDOWN VALUES
+        $post['ticket_department'] = $this->input->post('ticket_department');
+
+        $post['ticket_priority'] = $this->input->post('ticket_priority');
+
+        // STATUS
+        $post['status'] = $this->input->post('status');
+
+        // DATE & USER
+        $post['created_at'] =  date('Y-m-d H:i:s');
+
+        //$post['updated_by'] = $this->session->userdata('login_id');
+
+        $exceptionId = $this->supportmodel->insert('exception_master', $post);
+
+        if ($exceptionId) {
+
+            $this->activitylogger->log('Exception Master', 'INSERT', $exceptionId, null, $post);
+
+           $this->session->set_flashdata( 'error', 'Successfully Added.' );
+
+            $this->session->set_flashdata('error_class','alert-success');
+
+            return redirect('admin/exceptionMaster/');
+        }
+
+        else {
+
+            $this->session->set_flashdata( 'error', 'Failed To Add.' );
+
+            $this->session->set_flashdata('error_class','alert-danger');
+
+            return redirect('admin/exceptionMaster/add');
+        }
     }
 
-    public function edit(int $id)
+    public function edit($id)
     {
-        if ($response = $this->guard('Edit Exception Master')) return $response;
-        $row = $this->supportModel->find('exception_master', $id);
-        if (! $row) throw PageNotFoundException::forPageNotFound('Exception Master was not found.');
-        return $this->render('admin/edit_exception_master', ['page_title' => 'Edit Exception Master', 'exception' => $row]);
-    }
+        if (!in_array("Add Access Control", $GLOBALS['permission'])) {
+            return redirect("admin/login/dashboard");
+        }
 
-    public function update(int $id)
+        $this->load->view('admin/header', [
+            'page_title' => 'Edit Exception Master'
+        ]);
+
+        $data['exception'] = $this->supportmodel->find('exception_master', $id);
+
+        $this->load->view('admin/edit_exception_master',$data);
+
+        $this->load->view('admin/footer');
+    }
+    
+    public function update($id)
     {
-        if ($response = $this->guard('Edit Exception Master')) return $response;
-        $old = $this->supportModel->find('exception_master', $id);
-        if (! $old) throw PageNotFoundException::forPageNotFound('Exception Master was not found.');
-        if (! $this->validate($this->rules())) return $this->validationRedirect();
-        $data = $this->formData(); $data['updated_at'] = date('Y-m-d H:i:s'); $data['updated_by'] = (int)session()->get('admin_login_id');
-        $duplicate = db_connect()->table('exception_master')->where('status_code', $data['status_code'])->where('id !=', $id)->countAllResults();
-        if ($duplicate) return redirect()->back()->withInput()->with('error', 'Status code already exists.')->with('error_class', 'alert-warning');
-        if ($this->supportModel->update('exception_master', $data, $id)) { $this->log('UPDATE', (array)$old, $data); return redirect()->to('/admin/exceptionMaster')->with('error', 'Successfully Updated.')->with('error_class', 'alert-success'); }
-        return redirect()->back()->withInput()->with('error', 'Failed To Update.')->with('error_class', 'alert-danger');
+        $post = $this->input->post();
+
+        unset($post['submit']);
+
+        // STATUS CODE READONLY
+        unset($post['status_code']);
+
+        // CHECKBOX VALUES
+        $post['is_ndr'] = isset($post['is_ndr']) ? 1 : 0;
+
+        $post['create_ticket'] =  isset($post['create_ticket']) ? 1 : 0;
+
+        // IF CREATE TICKET UNCHECKED
+        if ($post['create_ticket'] == 0) {
+
+            $post['ticket_department'] = '';
+
+            $post['ticket_priority'] = '';
+        }
+
+        // UPDATED INFO
+        $post['updated_at'] = date('Y-m-d H:i:s');
+
+        $post['updated_by'] = $this->session->userdata('admin_user')->id;  
+      
+        // UPDATE
+        $oldData = $this->supportmodel->find('exception_master', $id);
+        $update = $this->supportmodel->update( 'exception_master', $post, $id );
+
+        if ($update) {
+
+            $this->activitylogger->log('Exception Master', 'UPDATE', $id, $oldData, $post);
+
+             $this->session->set_flashdata( 'error', 'Successfully Updated.' );
+
+            $this->session->set_flashdata('error_class','alert-success');
+
+            return redirect('admin/exceptionMaster/');
+        }
+        else {
+
+            $this->session->set_flashdata( 'error', 'Failed To Update.' );
+
+            $this->session->set_flashdata('error_class','alert-danger');
+
+            return redirect( 'admin/exceptionMaster/edit/'.$id );
+        }
     }
 
     public function delete()
     {
-        if ($response = $this->guard('Delete Exception Master')) return $response;
-        $id = (int)$this->request->getPost('id'); $old = $this->supportModel->find('exception_master', $id);
-        if ($old && $this->supportModel->delete('exception_master', $id)) { $this->log('DELETE', (array)$old, null); return redirect()->to('/admin/exceptionMaster')->with('error', 'Successfully Deleted.')->with('error_class', 'alert-success'); }
-        return redirect()->to('/admin/exceptionMaster')->with('error', 'Failed To Delete.')->with('error_class', 'alert-danger');
-    }
+        $id = (int)$this->input->post('id');
+        $oldData = $this->supportmodel->find('exception_master', $id);
+        $deleted = $this->supportmodel->delete('exception_master', $id);
 
-    public function import()
-    {
-        if ($response = $this->guard('Import Exception Master')) return $response;
-        $file = $this->request->getFile('file');
-        if (! $file || ! $file->isValid() || strtolower($file->getExtension()) !== 'csv') return redirect()->to('/admin/exceptionMaster')->with('error', 'Please upload a valid CSV file.')->with('error_class', 'alert-danger');
-        $handle = fopen($file->getTempName(), 'r'); $header = fgetcsv($handle);
-        if (! $header) return redirect()->to('/admin/exceptionMaster')->with('error', 'CSV file is empty.')->with('error_class', 'alert-danger');
-        $header = array_map(fn($v) => trim((string)$v, " \t\n\r\0\x0B\xEF\xBB\xBF"), $header); $inserted = $updated = $skipped = 0; $reasons = []; $line = 1;
-        while (($values = fgetcsv($handle)) !== false) {
-            $line++; if (! array_filter($values, fn($v) => trim((string)$v) !== '')) continue;
-            if (count($values) !== count($header)) { $skipped++; $reasons[] = "Row {$line}: column count mismatch"; continue; }
-            $row = array_combine($header, array_map('trim', $values)); $code = $row['Status Code'] ?? '';
-            if ($code === '' || ($row['Description'] ?? '') === '') { $skipped++; $reasons[] = "Row {$line}: Status Code or Description is empty"; continue; }
-            $data = ['status_code' => $code, 'status_type' => $row['Status Type'] ?? '', 'code_type' => $row['Code Type'] ?? '', 'desc' => $row['Description'], 'is_ndr' => strcasecmp($row['Add In NDR'] ?? '', 'Yes') === 0 ? 1 : 0, 'create_ticket' => strcasecmp($row['Create Ticket'] ?? '', 'Yes') === 0 ? 1 : 0, 'ticket_department' => $row['Ticket Department'] ?? '', 'ticket_priority' => $row['Ticket Priority'] ?? '', 'status' => strcasecmp($row['Status'] ?? '', 'Active') === 0 || ($row['Status'] ?? '') === '1' ? 1 : 0, 'updated_at' => date('Y-m-d H:i:s'), 'updated_by' => (int)session()->get('admin_login_id')];
-            if (! $data['create_ticket']) { $data['ticket_department'] = ''; $data['ticket_priority'] = ''; }
-            $existing = $this->supportModel->search('exception_master', ['status_code' => $code]);
-            if ($existing) { if ($this->supportModel->update('exception_master', $data, $existing->id)) { $updated++; $this->log('UPDATE WHILE IMPORT', (array)$existing, $data); } else { $skipped++; $reasons[] = "Row {$line}: update failed"; } }
-            else { $data['created_at'] = date('Y-m-d H:i:s'); if ($this->supportModel->insert('exception_master', $data)) { $inserted++; $this->log('INSERT WHILE IMPORT', null, $data); } else { $skipped++; $reasons[] = "Row {$line}: insert failed"; } }
+        if ($deleted) {
+            $this->activitylogger->log('Exception Master', 'DELETE', $id, $oldData, null);
         }
-        fclose($handle); $message = "Import complete. Inserted: {$inserted}, Updated: {$updated}, Skipped: {$skipped}.";
-        if ($reasons) $message .= '<br><strong>Skipped reasons:</strong><br>' . implode('<br>', array_map('esc', $reasons));
-        return redirect()->to('/admin/exceptionMaster')->with('error', $message)->with('error_class', $skipped ? 'alert-warning' : 'alert-success');
+
+        $this->session->set_flashdata('error','Successfully Deleted.');
+
+        $this->session->set_flashdata('error_class','alert-success');
+
+        return redirect('admin/exceptionMaster/');
     }
 
+     public function import()
+    {
+        if ($this->input->post('importSubmit')) {
+
+            if (!isset($_FILES['file']) || $_FILES['file']['error'] != 0) {
+
+                $this->session->set_flashdata('error', 'No file uploaded.');
+                $this->session->set_flashdata('error_class', 'alert-danger');
+
+                return redirect('admin/exceptionMaster');
+            }
+
+            $filePath = $_FILES['file']['tmp_name'];
+
+            $raw = file_get_contents($filePath);
+
+            $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw);
+
+            file_put_contents($filePath, $raw);
+
+            $csv = array_map('str_getcsv', file($filePath));
+
+            if (empty($csv) || count($csv) < 2) {
+
+                $this->session->set_flashdata('error', 'CSV file is empty.');
+                $this->session->set_flashdata('error_class', 'alert-danger');
+
+                return redirect('admin/exceptionMaster');
+            }
+
+            $header = array_map('trim', $csv[0]);
+
+            $csvData = [];
+
+            for ($i = 1; $i < count($csv); $i++) {
+
+                if (count($csv[$i]) == count($header)) {
+
+                    $csvData[] = array_combine($header, $csv[$i]);
+                }
+            }
+
+            $insertCount = 0;
+            $skipCount = 0;
+            $rowCount = 0;
+            $skipMsg = [];
+
+            foreach ($csvData as $row) {
+
+                $rowCount++;
+
+                $status = ($row['Status'] == 'Active') ? 1 : 0;
+
+                $is_ndr = (strcasecmp(trim((string)($row['Add In NDR'] ?? '')), 'yes') === 0) ? 1 : 0;
+
+                $create_ticket = (strcasecmp(trim((string)($row['Create Ticket'] ?? '')), 'yes') === 0) ? 1 : 0;
+
+                $status_code = trim((string)($row['Status Code'] ?? ''));
+                $status_type = trim((string)($row['Status Type'] ?? ''));
+
+                $memData = [
+                    'status_code' => $status_code,
+                    'status_type' => $status_type,
+                    'code_type' => trim($row['Code Type']),
+                    'desc' => trim($row['Description']),
+                    'is_ndr' => $is_ndr,
+                    'create_ticket' => $create_ticket,
+                    'ticket_department' => trim($row['Ticket Department']),
+                    'ticket_priority' => trim($row['Ticket Priority']),
+                    'status' => $status,
+                    'created_at' => date('Y-m-d H:i:s'),
+                    //'updated_at' => date('Y-m-d H:i:s'),
+                    //'updated_by' => $this->session->userdata('login_id')
+                ];
+
+                $condition = [
+                    'status_code' => $status_code,
+                    'status_type' => $status_type
+                ];
+
+                $prev = $this->supportmodel->getRows('exception_master', $condition);
+
+                if ($prev > 0) {
+
+                    $skipCount++;
+
+                    $skipMsg[] = $status_code . ' - ' . $status_type . ' already inserted';
+
+                } else {
+
+                    $insert = $this->supportmodel->insert('exception_master', $memData);
+
+                    if ($insert) {
+
+                        $insertCount++;
+                        $this->activitylogger->log('Exception Master', 'INSERT WHILE IMPORT', $insert, null, $memData);
+                    }
+                }
+            }
+
+            $msg  = "<b>Exception Master Import Summary:</b><br>";
+            $msg .= "Total Rows: $rowCount<br>";
+            $msg .= "Inserted: $insertCount<br>";
+            $msg .= "Skipped: $skipCount<br>";
+
+            if (!empty($skipMsg)) {
+
+                $msg .= "<br><b>Skipped Status Codes:</b><br>";
+                $msg .= implode('<br>', $skipMsg);
+            }
+
+            $this->session->set_flashdata('error', $msg);
+            $this->session->set_flashdata('error_class', 'alert-success');
+
+            return redirect('admin/exceptionMaster');
+        }
+
+        return redirect('admin/exceptionMaster');
+    } 
+ 
     public function export_sample_exception_master()
     {
-        if ($response = $this->guard('Import Exception Master')) return $response;
-        $path = ROOTPATH . 'assets/sample-import-exception-master.csv';
-        if (! is_file($path)) return redirect()->to('/admin/exceptionMaster')->with('error', 'Sample file was not found.')->with('error_class', 'alert-danger');
-        return $this->response->download($path, null);
+        $this->load->helper('download');
+
+        $file_path =
+            FCPATH . 'assets/sample-import-exception-master.csv';
+
+        if (file_exists($file_path)) {
+
+            force_download($file_path, NULL);
+
+        } else {
+
+            $this->session->set_flashdata(
+                'error',
+                'Some thing went wrong. Please try again.'
+            );
+
+            $this->session->set_flashdata(
+                'error_class',
+                'alert-danger'
+            );
+
+            return redirect('admin/exceptionMaster');
+        }
     }
 
-    public function export_all()
-    {
-        if ($response = $this->guard('Export Exception Master')) return $response;
-        $stream = fopen('php://temp', 'w+'); fputcsv($stream, ['Status Code','Status Type','Code Type','Description','Add In NDR','Create Ticket','Ticket Department','Ticket Priority','Status']);
-        foreach ($this->supportModel->show('exception_master', 'DESC') as $row) fputcsv($stream, [$row->status_code, $row->status_type, $row->code_type, $row->desc, $row->is_ndr ? 'Yes' : 'No', $row->create_ticket ? 'Yes' : 'No', $row->ticket_department, $row->ticket_priority, $row->status ? 'Active' : 'Inactive']);
-        rewind($stream); $csv = stream_get_contents($stream); fclose($stream);
-        return $this->response->setHeader('Content-Type', 'text/csv')->setHeader('Content-Disposition', 'attachment; filename="ExceptionMaster_' . date('Ymd_His') . '.csv"')->setBody($csv);
-    }
-
-    private function rules(): array { return ['status_code' => 'required|max_length[50]', 'status_type' => 'required|max_length[50]', 'code_type' => 'required|max_length[50]', 'desc' => 'required', 'status' => 'required|in_list[0,1]']; }
-    private function formData(): array { $ticket = $this->request->getPost('create_ticket') ? 1 : 0; return ['status_code' => trim((string)$this->request->getPost('status_code')), 'status_type' => trim((string)$this->request->getPost('status_type')), 'code_type' => trim((string)$this->request->getPost('code_type')), 'desc' => trim((string)$this->request->getPost('desc')), 'is_ndr' => $this->request->getPost('is_ndr') ? 1 : 0, 'create_ticket' => $ticket, 'ticket_department' => $ticket ? trim((string)$this->request->getPost('ticket_department')) : '', 'ticket_priority' => $ticket ? trim((string)$this->request->getPost('ticket_priority')) : '', 'status' => (int)$this->request->getPost('status')]; }
-    private function validationRedirect() { return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()))->with('error_class', 'alert-danger'); }
-    private function log(string $action, ?array $old, ?array $new): void { $admin = session()->get('admin_user'); $this->supportModel->insert('activity_logs', ['user_id' => session()->get('admin_login_id'), 'user_name' => $admin->userName ?? '', 'module_name' => 'Exception Master', 'action_type' => $action, 'old_data' => $old ? json_encode($old) : null, 'new_data' => $new ? json_encode($new) : null, 'ip_address' => $this->request->getIPAddress(), 'created_at' => date('Y-m-d H:i:s')]); }
-}
+} 
+ 

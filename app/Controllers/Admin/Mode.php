@@ -1,111 +1,245 @@
-<?php
+<?php include 'Secure.php';
+class Mode extends Secure{
+    function __construct() {  parent::__construct(); }
 
-namespace App\Controllers\Admin;
+    public function index($count=0){
+          if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
+        $condition='1=1';
+        $config = array();
+        $config["base_url"] = base_url() . "admin/mode/index";
+        $config["total_rows"] = $this->supportmodel->getRows('mode',$condition);
+        $config["per_page"] = 10;
+        $config["uri_segment"] = 4;
 
-use CodeIgniter\Exceptions\PageNotFoundException;
+        $this->pagination->initialize($config);
+        $page = ($this->uri->segment(4))? $this->uri->segment(4) : 0;
+        $data["count"] = $count;
+        $data["links"] = $this->pagination->create_links();
+        $data['code'] = $this->supportmodel->show_limit('mode',$config["per_page"], $page,'Desc',$condition);
 
-class Mode extends Secure
-{
-    private function guard(string $permission)
-    {
-        if (! in_array($permission, $this->permission, true)) return redirect()->to('/admin/dashboard')->with('error', 'You do not have permission to perform this action.')->with('error_class', 'alert-danger');
-        return null;
+        $data['key'] = $this->supportmodel->distinct_rows('mode','id','ASC');
+
+        $this->load->view('admin/header',['page_title'=>'mode']);
+        $this->load->view('admin/master/mode', $data);
+        $this->load->view('admin/footer');
     }
 
-    private function render(string $view, array $data): string
-    {
-        $data += ['wconfig' => $this->wconfig, 'permission' => $this->permission]; $GLOBALS['permission'] = $this->permission;
-        return view('admin/header', $data) . view($view, $data) . view('admin/footer');
+    public function add_mode(){
+        if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
+        $this->load->view('admin/header');
+        $this->load->view('admin/master/add_mode');
+        $this->load->view('admin/footer');
     }
 
-    public function index(int $page = 1)
-    {
-        if ($response = $this->guard('View Mode')) return $response;
-        $page = (int) ($this->request->getGet('page') ?? $page);
-        $page = max(1, $page); $perPage = 10; $db = db_connect(); $total = $db->table('mode')->countAllResults();
-        $rows = $db->table('mode')->orderBy('id', 'DESC')->limit($perPage, ($page - 1) * $perPage)->get()->getResult();
-        return $this->render('admin/master/mode', ['page_title' => 'Mode', 'code' => $rows, 'count' => ($page - 1) * $perPage, 'links' => service('pager')->makeLinks($page, $perPage, $total, 'admin_full')]);
+    public function insert_mode(){
+
+        $user = $this->session->userdata('admin_user');
+        $updated_by = $user->id;
+        $date = date('Y-m-d H:i:s');
+
+        $post = $this->input->post();
+        unset($post['submit']);
+
+        $data = [
+            'name'       => $post['name'],
+            'status'     => $post['status'],
+            'created_at' => $date
+        ];
+
+        if ($this->supportmodel->insert('mode', $data)) {
+            $activityData = [
+                'user_id' => $this->session->userdata('user_id'),
+                'user_name' => $this->session->userdata('admin_user')->userName,
+                'module_name' => 'Mode',
+                'action_type' => 'INSERT',
+                'old_data' => null,
+                'new_data' => json_encode($post),
+                'ip_address' => $this->input->ip_address(),
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+            
+            $this->supportmodel->save_activity_log($activityData);
+             
+            $this->session->set_flashdata('error','Successfully Added.');
+            $this->session->set_flashdata('error_class','alert-success');
+            return redirect('admin/mode');
+        } else {
+            $this->session->set_flashdata('error','Failed To Add.');
+            $this->session->set_flashdata('error_class','alert-danger');
+            return redirect('admin/mode/add_mode');
+        }
+
     }
 
-    public function add_mode()
-    {
-        if ($response = $this->guard('Add Mode')) return $response;
-        return $this->render('admin/master/add_mode', ['page_title' => 'Add Mode']);
+    public function edit_mode($id){
+        if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
+        $this->load->view('admin/header');
+        $data = $this->supportmodel->find('mode',$id);
+        $this->load->view('admin/master/edit_mode', compact('data'));
+         $this->load->view('admin/footer');
     }
 
-    public function insert_mode()
-    {
-        if ($response = $this->guard('Add Mode')) return $response;
-        if (! $this->validate($this->rules())) return $this->validationRedirect();
-        $data = $this->modeData(); $data['created_at'] = date('Y-m-d H:i:s');
-        if ($this->supportModel->insert('mode', $data)) { $this->log('INSERT', null, $data); return redirect()->to('/admin/mode')->with('error', 'Successfully Added.')->with('error_class', 'alert-success'); }
-        return redirect()->back()->withInput()->with('error', 'Failed To Add.')->with('error_class', 'alert-danger');
-    }
+    public function update_mode($id){
+         $post= $this->input->post();
+         $user = $this->session->userdata('admin_user');
+         $oldData = $this->supportmodel->find('mode', $id);
+         $updated_by = $user->id;
+         unset($post['submit']);
+         unset($post['Update']);
+            $data = [
+            'name'       => $post['name'],
+            'status'     => $post['status'],
+            'updated_by' => $updated_by,
+        ];
+         if($this->supportmodel->update('mode',$data,$id)){
+            
+            $logOldData = (array) $oldData;
+            $logNewData = $post;
+            $activityData = [
 
-    public function edit_mode(int $id)
-    {
-        if ($response = $this->guard('Edit Mode')) return $response;
-        $data = $this->supportModel->find('mode', $id); if (! $data) throw PageNotFoundException::forPageNotFound('Mode was not found.');
-        return $this->render('admin/master/edit_mode', ['page_title' => 'Edit Mode', 'data' => $data]);
-    }
+            'user_id' => $this->session->userdata('user_id'),
+            'user_name' => $this->session->userdata('admin_user')->userName,
+            'module_name' => 'Mode',
+            'action_type' => 'UPDATE',
+            'old_data' => json_encode($logOldData),
+            'new_data' => json_encode($logNewData),
+            'ip_address' => $this->input->ip_address(),
+            'created_at' => date('Y-m-d H:i:s')
+        ];
+     
+            // SAVE ACTIVITY LOG
+             $this->supportmodel->save_activity_log($activityData);
+             $this->session->set_flashdata('error','Successfully Updated.');
+             $this->session->set_flashdata('error_class','alert-success');
+            return redirect('admin/mode');
+         }
+        else {
+            $this->session->set_flashdata('error','Failed To Add.');
+            $this->session->set_flashdata('error_class','alert-danger');
+            return redirect("admin/mode/edit_mode/{$id}");
+        }
+    }  
 
-    public function update_mode(int $id)
-    {
-        if ($response = $this->guard('Edit Mode')) return $response;
-        $old = $this->supportModel->find('mode', $id); if (! $old) throw PageNotFoundException::forPageNotFound('Mode was not found.');
-        if (! $this->validate($this->rules())) return $this->validationRedirect();
-        $data = $this->modeData(); $data['updated_by'] = (int) session()->get('admin_login_id');
-        if ($this->supportModel->update('mode', $data, $id)) { $this->log('UPDATE', (array) $old, $data); return redirect()->to('/admin/mode')->with('error', 'Successfully Updated.')->with('error_class', 'alert-success'); }
-        return redirect()->back()->withInput()->with('error', 'Failed To Update.')->with('error_class', 'alert-danger');
-    }
+        public function delete_mode(){  
+            $id = $this->input->post('id');
+            $oldData = $this->supportmodel->find('mode', $id);
+            
+            if ($this->supportmodel->delete('mode', $id)) {
+                $logOldData = (array) $oldData;
+                $activityData = [
+                    'user_id' => $this->session->userdata('user_id'),
+                    'user_name' => $this->session->userdata('admin_user')->userName,
+                    'module_name' => 'Mode',
+                    'action_type' => 'DELETE',
+                    'old_data' => json_encode($logOldData),
+                    'new_data' => null,
+                    'ip_address' => $this->input->ip_address(),
+                    'created_at' => date('Y-m-d H:i:s')
+                ];
 
-    public function delete_mode()
-    {
-        if ($response = $this->guard('Delete Mode')) return $response;
-        $id = (int) $this->request->getPost('id'); $old = $this->supportModel->find('mode', $id);
-        if ($old && $this->supportModel->delete('mode', $id)) { $this->log('DELETE', (array) $old, null); return redirect()->to('/admin/mode')->with('error', 'Successfully Deleted.')->with('error_class', 'alert-success'); }
-        return redirect()->to('/admin/mode')->with('error', 'Failed To Delete.')->with('error_class', 'alert-danger');
-    }
+                $this->supportmodel->save_activity_log($activityData);
+                $this->session->set_flashdata('error','Successfully Delete.');
+                $this->session->set_flashdata('error_class','alert-success');
+            
+
+            }else{
+
+                $this->session->set_flashdata('error','Failed To Delete.');
+                $this->session->set_flashdata('error_class','alert-danger');
+            
+            }
+             return redirect('admin/mode');
+        }
+
 
     public function export_ticket_mode()
     {
-        if ($response = $this->guard('Export Mode')) return $response;
-        $stream = fopen('php://temp', 'w+'); fputcsv($stream, ['#','Name','Created At','Status']);
-        foreach ($this->supportModel->show('mode', 'DESC') as $i => $row) fputcsv($stream, [$i + 1, $row->name ?? '', $row->created_at ?? '', ($row->status ?? 0) == 1 ? 'Active' : 'Inactive']);
-        rewind($stream); $csv = stream_get_contents($stream); fclose($stream);
-        return $this->response->setHeader('Content-Type', 'text/csv')->setHeader('Content-Disposition', 'attachment; filename="mode_list_' . date('Ymd_His') . '.csv"')->setBody($csv);
-    }
+        $data = $this->supportmodel->show('mode',$order='DESC');
+        $filename = 'mode_list_' . date('Ymd_His') . '.csv';
+        header('Content-Type: text/csv');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
 
-    public function export_sample_mode()
-    {
-        if ($response = $this->guard('Import Mode')) return $response;
-        $path = ROOTPATH . 'assets/sample-import-mode.csv';
-        if (! is_file($path)) return redirect()->to('/admin/mode')->with('error', 'Sample file was not found.')->with('error_class', 'alert-danger');
-        return $this->response->download($path, null);
-    }
+        $output = fopen('php://output', 'w');
 
-    public function import_mode()
-    {
-        if ($response = $this->guard('Import Mode')) return $response;
-        $file = $this->request->getFile('file');
-        if (! $file || ! $file->isValid() || strtolower($file->getExtension()) !== 'csv') return redirect()->to('/admin/mode')->with('error', 'Please upload a valid CSV file.')->with('error_class', 'alert-danger');
-        $handle = fopen($file->getTempName(), 'r'); $header = fgetcsv($handle);
-        if (! $header) return redirect()->to('/admin/mode')->with('error', 'CSV file is empty.')->with('error_class', 'alert-danger');
-        $header = array_map(static fn ($value) => trim((string) $value), $header); $inserted = $updated = $skipped = 0;
-        while (($values = fgetcsv($handle)) !== false) {
-            if (count($values) !== count($header)) { $skipped++; continue; }
-            $row = array_combine($header, $values); $name = trim((string) ($row['Name'] ?? '')); if ($name === '') { $skipped++; continue; }
-            $statusValue = trim((string) ($row['Status'] ?? '')); $data = ['name' => $name, 'status' => $statusValue === '1' || strcasecmp($statusValue, 'Active') === 0 ? 1 : 0];
-            $existing = $this->supportModel->search('mode', ['name' => $name]);
-            if ($existing) { if ($this->supportModel->update('mode', $data, $existing->id)) { $this->log('UPDATE WHILE IMPORT', (array) $existing, $data); $updated++; } else $skipped++; }
-            else { $data['created_at'] = date('Y-m-d H:i:s'); if ($this->supportModel->insert('mode', $data)) { $this->log('INSERT WHILE IMPORT', null, $data); $inserted++; } else $skipped++; }
+        fputcsv($output, ['#','Name','Created At','Status']);
+        $i = 1;
+        foreach ($data as $row) {
+            $comments = $row->comment ?? '';
+            $fixed = preg_replace('/}\s*{/', '},{', trim($comments));
+            $decoded = json_decode($fixed);
+            $firstComment = '';
+            if (is_array($decoded) && isset($decoded[0]->comment)) {
+                $firstComment = $decoded[0]->comment;
+            }
+                fputcsv($output, [
+                   $i++,
+                    $row->name ?? '',
+                    $row->created_at ?? '',
+                    $row->status == 1 ? 'Active' : 'Inactive'
+                ]);
         }
-        fclose($handle);
-        return redirect()->to('/admin/mode')->with('error', "Import complete. Inserted: {$inserted}, Updated: {$updated}, Skipped: {$skipped}.")->with('error_class', $skipped > 0 ? 'alert-warning' : 'alert-success');
+
+        fclose($output);
+        exit;
     }
 
-    private function rules(): array { return ['name' => 'required', 'status' => 'required|in_list[0,1]']; }
-    private function modeData(): array { return ['name' => trim((string) $this->request->getPost('name')), 'status' => (int) $this->request->getPost('status')]; }
-    private function validationRedirect() { return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()))->with('error_class', 'alert-danger'); }
-    private function log(string $action, ?array $old, ?array $new): void { $admin = session()->get('admin_user'); $this->supportModel->insert('activity_logs', ['user_id' => session()->get('admin_login_id'), 'user_name' => $admin->userName ?? '', 'module_name' => 'Mode', 'action_type' => $action, 'old_data' => $old ? json_encode($old) : null, 'new_data' => $new ? json_encode($new) : null, 'ip_address' => $this->request->getIPAddress(), 'created_at' => date('Y-m-d H:i:s')]); }
+    public function export_sample_mode(){
+          $this->load->helper('download');
+        $file_path = FCPATH . 'assets/sample-import-mode.csv';
+        if (file_exists($file_path)) {
+            force_download($file_path, NULL);
+        } else {
+            $this->session->set_flashdata('error', 'Some thing went wrong. Please try again.');
+            $this->session->set_flashdata('error_class','alert-danger');
+            redirect('admin/mode');
+        }
+    }
+
+    public function import_mode(){
+        $memData = array();
+        if($this->input->post('importSubmit')){
+             $this->form_validation->set_rules('file', 'CSV file', 'callback_file_check');
+             if($this->form_validation->run() == true){
+                $insertCount = $updateCount = $rowCount = $notAddCount = 0;
+                 if(is_uploaded_file($_FILES['file']['tmp_name'])){
+                     $this->load->library('CSVReader');
+                     $csvData = $this->csvreader->parse_csv($_FILES['file']['tmp_name']);
+                    // / print_r($csvData); die();
+                     if(!empty($csvData)){
+                         $date = date('Y-m-d H:i:s');
+                        foreach($csvData as $row){ $rowCount++;
+                            $status =  $row['Status'] == 'Active' ? 1 : 0;
+                            $memData = array(
+
+                                'name' => $row['Name'],
+                                'status'=> $status,
+                                'created_at' => $date
+                            );
+                             $condition = array('name' => $row['Name']);
+                             $prevCount = $this->supportmodel->getRows('mode',$condition);
+                             if($prevCount > 0){
+                                  $update = $this->supportmodel->update_condition('mode',$memData, $condition);
+                                  if($update){  $updateCount++; }
+                            }else{
+                                 $insert = $this->supportmodel->insert('mode',$memData);
+                                 if($insert){ $insertCount++;}
+                            }
+                        }
+                        $notAddCount = ($rowCount - ($insertCount + $updateCount));
+                        $successMsg = 'mode imported successfully. Total Rows ('.$rowCount.') | Inserted ('.$insertCount.') | Updated ('.$updateCount.') | Not Inserted ('.$notAddCount.')';
+                         $this->session->set_flashdata('error', $successMsg);
+                         $this->session->set_flashdata('error_class','alert-success');
+                    }
+                }else{
+                    $this->session->set_flashdata('error', 'Error on file upload, please try again.');
+                    $this->session->set_flashdata('error_class','alert-danger');
+                }
+            }else{
+                $this->session->set_flashdata('error', 'Invalid file, please select only CSV file.');
+                $this->session->set_flashdata('error_class','alert-danger');
+            }
+
+        }
+        redirect('admin/mode');
+    }
 }

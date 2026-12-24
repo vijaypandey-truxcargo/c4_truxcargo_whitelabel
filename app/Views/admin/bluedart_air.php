@@ -1,45 +1,160 @@
-<?php
+<script>
+function validate(form) {
+    return confirm('Do you really want to delete this record ?');
+}
+</script>
 
-echo view('admin/pincode/list', [
-    'page_title' => $page_title ?? 'Bluedart Air Pincodes',
-    'code' => $code ?? [],
-    'count' => $count ?? 0,
-    'links' => $links ?? '',
-    'permission' => $permission ?? ($GLOBALS['permission'] ?? []),
-    'selected_pincode' => $selected_pincode ?? '',
-    'import_title' => 'Import Bluedart Air',
-    'sample_title' => 'Sample Format',
-    'sample_headers' => [
-        'CPINCODE',
-        'CAREA',
-        'CAREADESC',
-        'CBRANCH',
-        'CSTATE',
-        'PURCHASE ZONE',
-        'CAPESERV',
-        'APEX_SERV_LOC_INB',
-        'APEX_SERV_LOC_OUTB',
-        'CTCLSERV',
-        'CAPTDD12',
-        'APEX TAT',
-        'EDL_APEX',
-        'EDL_APEX_DIST',
-    ],
-    'sample_rows' => [
-        ['700000', 'CCU', 'KOLKATA', 'ERO', 'EAST REGIONAL OFFICE', 'E2', 'E2', 'BOM', 'AVN', 'ERO', 'PST', '168', 'No', '0'],
-        ['700004', 'CCU', 'KOLKATA', 'BTR', 'B T ROAD SERVICE CENTRE', 'E2', 'E2', 'DEL', 'SGZ', 'ERO', 'PST', '168', 'YES', '10'],
-    ],
-    'columns' => [
-        ['label' => 'CPINCODE', 'value' => 'pincode'],
-        ['label' => 'CAREA', 'value' => 'area'],
-        ['label' => 'CAREADESC', 'value' => 'area_desc'],
-        ['label' => 'CBRANCH', 'value' => 'branch'],
-        ['label' => 'CSTATE', 'value' => 'state'],
-        ['label' => 'PURCHASE ZONE', 'value' => 'purchase_zone'],
-    ],
-    'search_placeholder' => 'Search By Pincode',
-    'search_route' => 'admin/pincode/bluedart_air',
-    'import_route' => 'admin/pincode/import_bluedart_air',
-    'delete_route' => 'admin/pincode/delete_bluedart_air',
-    'export_route' => 'admin/pincode/export_bluedart_air',
-]);
+
+<div id="page-wrapper">
+    <div class="col-md-12 graphs">
+        <div class="xs">
+            <div style="margin-bottom:15px; width:100%; display:flex; justify-content:space-between; align-items:center;">
+            <h3 class="pull-left"><?= $page_title;?></h3>
+
+            <!-- RIGHT SIDE BUTTONS -->
+            <div style="display:flex; align-items:center; gap:10px;">
+
+                    <button id="exportBtn" type="button" class="btn btn-success">
+                        Export All
+                    </button>
+
+                <?= form_close(); ?>
+
+            </div>
+        </div>
+        <div class="clearfix"></div>
+
+        <!-- ERROR MESSAGE -->
+        <div class="row">
+            <div class="col-lg-12">
+                <?php
+                $error = $this->session->flashdata('error');
+                $error_class = $this->session->flashdata('error_class');
+                if ($error): ?>
+                    <div class="alert alert-dismissible <?= $error_class; ?>">
+                        <strong><?= $error; ?></strong>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+            <!-- Import Form -->
+            <div class="col-md-12" id="importFrm1" style="margin:20px 0 40px">
+                <label>Import Bluedart AIR</label>
+
+                <div class="col-md-12">
+                    <?= form_open_multipart('admin/pincode/import_bluedart_air'); ?>
+                        <div class="col-lg-4">
+                            <input type="file" name="file" />
+                        </div>
+                        <div class="col-lg-8">
+                            <input type="submit" class="btn btn-primary" name="importSubmit" value="IMPORT">
+                        </div>
+                    <?= form_close(); ?>
+                </div>
+
+                <div class="clearfix"></div><div class="clearfix"></div>
+
+                <!-- Sample Sheet -->
+                <div class="form-group">
+                    <label class="control-label">Sample Format</label>
+                    <div style="width:100%; overflow-x:auto; border:1px solid #ddd; padding:5px;">
+                        <table class="table table-bordered" style="min-width:1800px;">
+                            <thead>
+                                <tr>
+                                   <th>CPINCODE</th> <th>CAREA</th> <th>CAREADESC</th> <th>CBRANCH</th> <th>CSTATE</th>
+                                   <th>CSTATECD</th> <th>PURCHASE ZONE</th> <th>CAPESERV</th> <th>APEX_SERV_LOC_INB</th>
+                                   <th>APEX_SERV_LOC_OUTB</th> <th>CTCLSERV</th> <th>CAPTDD12</th> <th>APEX TAT</th> <th>EDL_APEX</th>
+                                   <th>EDL_APEX_DIST</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>700000</td><td>CCU</td><td>KOLKATA</td><td>ERO</td>
+                                    <td>EAST REGIONAL OFFICE</td><td>CCU</td><td>E2</td>
+                                    <td>E2</td><td>BOM</td><td>AVN</td><td>ERO</td>
+                                    <td>PST</td><td>168</td><td>No</td><td>0</td>
+                                </tr>
+                                <tr>
+                                    <td>700004</td><td>CCU</td><td>KOLKATA</td><td>BTR</td>
+                                    <td>B T ROAD SERVICE CENTRE</td><td>CCU</td><td>E2</td>
+                                    <td>E2</td><td>DEL</td><td>SGZ</td><td>ERO</td>
+                                    <td>PST</td><td>168</td><td>YES</td><td>10</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Search -->
+           <div class="bs-example4" data-example-id="contextual-table">
+                <div class="clearfix"></div>
+
+                <?= form_open('admin/pincode/bluedart_air'); ?>
+                    <div class="col-lg-4">
+                        <input type='text' name='pincode' placeholder='Search By Pincode'
+                               class='form-control' required="required">
+                    </div>
+                    <div class="col-lg-4">
+                        <input type='submit' name='submit' value='Search' class="btn btn-danger">
+                        <a href="<?= base_url('admin/pincode/bluedart_air'); ?>" class="btn btn-default">Reset</a> 
+                    </div>
+                <?= form_close(); ?>
+
+                <!-- Table -->
+                <table class="table" id="example">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>CPINCODE</th>
+                            <th>CAREA</th>
+                            <th>CAREADESC</th>
+                            <th>CBRANCH</th>
+                            <th>CSTATE</th>
+                            <th>PURCHASE ZONE</th>
+                            <th style="width:80px;">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <?php
+                        if (empty($count)) { $count = 0; }
+
+                        foreach ($code as $row):
+                            $count++;
+                        ?>
+                            <tr class="active">
+                                <td><?= $count; ?></td>
+                                <td><?= $row->pincode; ?></td>
+                                <td><?= $row->area; ?></td>
+                                <td><?= $row->area_desc; ?></td>
+                                <td><?= $row->branch; ?></td>
+                                <td><?= $row->state; ?></td>
+                                <td><?= $row->purchase_zone; ?></td>
+                                <td style="width:80px; text-align:center;">
+                                    <?php
+                                        echo form_open('admin/pincode/delete_bluedart_air',['onsubmit'=>'return validate(this);']);
+                                        echo form_hidden('id',$row->id);
+                                        echo form_submit(['name'=>'submit','value'=>'X','class'=>'btn btn-danger']);
+                                        echo form_close();
+                                    ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+
+                <p class="pagination"><?= $links; ?></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('exportBtn').addEventListener('click', function() {
+        window.location.href = "<?= base_url('admin/export/export_bluedart_air'); ?>";
+    });
+
+</script>

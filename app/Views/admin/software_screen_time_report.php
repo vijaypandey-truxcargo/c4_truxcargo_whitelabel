@@ -20,12 +20,12 @@
             <div class="row">
                 <div class="col-lg-12">
                     <?php
-                    $error = session()->getFlashdata('error');
-                    $error_class = session()->getFlashdata('error_class');
+                    $error = $this->session->flashdata('error');
+                    $error_class = $this->session->flashdata('error_class');
 
                     if ($error): ?>
                         <div class="alert alert-dismissible <?= $error_class; ?>">
-                            <strong><?= $error; ?></strong>
+                            <strong><?= $error; ?></strong> 
                         </div>
                     <?php endif; ?>
                 </div>
@@ -92,17 +92,17 @@
 
                                 <tr class="active">
                                     <td><?= $count; ?></td>
-                                    <td><?= esc($user_map[$key->user_id] ?? 'N/A'); ?></td>
+                                    <td> <?= isset($user_map[$key->user_id]) ? $user_map[$key->user_id] : 'N/A'; ?></td>
 
                                     <td>
                                         <?= !empty($key->module_name)
-                                            ? esc($key->module_name)
+                                            ? html_escape($key->module_name)
                                             : '-'; ?>
                                     </td>
 
                                     <td>
                                         <?= !empty($key->page_title)
-                                            ? esc($key->page_title)
+                                            ? html_escape($key->page_title)
                                             : '-'; ?>
                                     </td>
 

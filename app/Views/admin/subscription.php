@@ -84,9 +84,9 @@
               <div class="col-lg-3">
                    <p class="input-group">
                       <select class="form-control" name="login_id">
-                          <option value="All" <?php if(session()->get('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
+                          <option value="All" <?php if($this->session->userdata('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
                          <?php foreach ($key as $key){ ?>
-                          <option value="<?php echo $key->id;?>" <?php if(session()->get('login_id')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
+                          <option value="<?php echo $key->id;?>" <?php if($this->session->userdata('login_id')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
                          <?php }?>
                       </select>   
                   </p>
@@ -95,45 +95,45 @@
                <div class="col-lg-3">
                    <p class="input-group">
                       <select class="form-control" name="plan">
-                          <option value="All" <?php if(session()->get('plan')=='All'){echo 'selected="selected"';}?>>All Plans </option>
-                          <option value="Startup" <?php if(session()->get('plan')=='Startup'){echo 'selected="selected"';}?>>Startup</option>
-                          <option value="Small Business" <?php if(session()->get('plan')=='Small Business'){echo 'selected="selected"';}?>>Small Business</option>
-                          <option value="Enterprise" <?php if(session()->get('plan')=='Enterprise'){echo 'selected="selected"';}?>>Enterprise</option>
+                          <option value="All" <?php if($this->session->userdata('plan')=='All'){echo 'selected="selected"';}?>>All Plans </option>
+                          <option value="Startup" <?php if($this->session->userdata('plan')=='Startup'){echo 'selected="selected"';}?>>Startup</option>
+                          <option value="Small Business" <?php if($this->session->userdata('plan')=='Small Business'){echo 'selected="selected"';}?>>Small Business</option>
+                          <option value="Enterprise" <?php if($this->session->userdata('plan')=='To-Pay'){echo 'selected="selected"';}?>>Enterprise</option>
                        </select>                     
                   </p>
                 </div> 
                <div class="col-lg-3">
                   <p class="input-group">
                       <select class="form-control" name="status">
-                          <option value="All" <?php if(session()->get('status')=='All'){echo 'selected="selected"';}?>>All Status</option>
-                          <option value="Active" <?php if(session()->get('status')=='Active'){echo 'selected="selected"';}?>>Active</option>
-                          <option value="Expire" <?php if(session()->get('status')=='Expire'){echo 'selected="selected"';}?>>Expire</option>
+                          <option value="All" <?php if($this->session->userdata('status')=='All'){echo 'selected="selected"';}?>>All Status</option>
+                          <option value="Active" <?php if($this->session->userdata('status')=='Active'){echo 'selected="selected"';}?>>Active</option>
+                          <option value="Expire" <?php if($this->session->userdata('status')=='Expire'){echo 'selected="selected"';}?>>Expire</option>
                       </select>                 
                   </p>
                 </div>   
                 <div class="col-lg-3">
                   <p class="input-group">  
                       <select class="form-control" name="date" id="date" onchange="dateSearch()">
-                          <option value="All" <?php if(session()->get('date')=='All'){echo 'selected="selected"';}?>>All</option>
-                          <option value="Today" <?php if(session()->get('date')=='Today'){echo 'selected="selected"';}?>>Today</option>
-                          <option value="Yesterday" <?php if(session()->get('date')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
-                          <option value="7 Days" <?php if(session()->get('date')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
-                          <option value="30 Days" <?php if(session()->get('date')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
-                          <option value="This Month" <?php if(session()->get('date')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
-                          <option value="Last Month" <?php if(session()->get('date')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
-                          <option value="Custom Range" <?php if(session()->get('date')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
+                          <option value="All" <?php if($this->session->userdata('date')=='All'){echo 'selected="selected"';}?>>All</option>
+                          <option value="Today" <?php if($this->session->userdata('date')=='Today'){echo 'selected="selected"';}?>>Today</option>
+                          <option value="Yesterday" <?php if($this->session->userdata('date')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
+                          <option value="7 Days" <?php if($this->session->userdata('date')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
+                          <option value="30 Days" <?php if($this->session->userdata('date')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
+                          <option value="This Month" <?php if($this->session->userdata('date')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
+                          <option value="Last Month" <?php if($this->session->userdata('date')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
+                          <option value="Custom Range" <?php if($this->session->userdata('date')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
                       </select>                     
                   </p>
                   </div> 
                       
-                   <div class="col-lg-3" id="show" style="display:<?php if(session()->get('date1')){echo 'block';} else {echo 'none';}?>">
+                   <div class="col-lg-3" id="show" style="display:<?php if($this->session->userdata('date1')){echo 'block';} else {echo 'none';}?>">
                      <p class="input-group">
-                      <input type="date" name="date1" class="form-control" value="<?= session()->get('date1');?>">        
+                      <input type="date" name="date1" class="form-control" value="<?= $this->session->userdata('date1');?>">        
                      </p>
                   </div>
-                  <div class="col-lg-3" id="show1" style="display:<?php if(session()->get('date2')){echo 'block';} else {echo 'none';}?>">
+                  <div class="col-lg-3" id="show1" style="display:<?php if($this->session->userdata('date2')){echo 'block';} else {echo 'none';}?>">
                     <p class="input-group">
-                      <input type="date" name="date2" class="form-control" value="<?= session()->get('date2');?>">        
+                      <input type="date" name="date2" class="form-control" value="<?= $this->session->userdata('date2');?>">        
                      </p>
                   </div>
                           

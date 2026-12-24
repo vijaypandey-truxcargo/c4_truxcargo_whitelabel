@@ -153,31 +153,45 @@ class Export extends Secure{
 
     public function export_sales_pincode()
     {
-        $data = $this->supportmodel->show('sales_pincode',$order='DESC');
+        $data = $this->supportmodel->show('sales_pincode', $order = 'DESC');
+        $services = $this->db->select('id,code')->get('service')->result_array();
+        $serviceMap = [];
+        foreach ($services as $service) $serviceMap[(string) $service['id']] = $service['code'];
+
+        $customers = $this->db->select('id,code')->get('registration')->result_array();
+        $customerCodeMap = [];
+        foreach ($customers as $customer) $customerCodeMap[(string) $customer['id']] = $customer['code'];
+
+        $customerCodes = function ($json) use ($customerCodeMap) {
+            $ids = json_decode((string) $json, true);
+            if (!is_array($ids)) return '';
+            $codes = [];
+            foreach ($ids as $id) {
+                $id = (string) $id;
+                if (isset($customerCodeMap[$id]) && trim((string) $customerCodeMap[$id]) !== '') {
+                    $codes[] = trim((string) $customerCodeMap[$id]);
+                }
+            }
+            return implode(',', array_unique($codes));
+        };
+
         $filename = 'SalesPincode_' . date('Ymd_His') . '.csv';
         header('Content-Type: text/csv');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
         $output = fopen('php://output', 'w');
-        fputcsv($output, ['#','CPINCODE','CAREA','CSCRCD','CSCRCDDESC', 'CREGION', 'CSTATECD', 'CSTATE', 'CPRODUCT', 'SFCZONE', 'EDL', 'CEDLDISTANCE', 'TAT', 'SURFACE SERVICE', 'SALE ZONE']);
-        $i = 1;
+        fputcsv($output, ['PINCODE', 'STATE', 'ODA', 'SALE_ZONE', 'SERVICE_CODE', 'ODA KM', 'ODA_ALLOWED_CUS_CODE', 'ODA_BLOCKED_CUS_CODE']);
         foreach ($data as $row) {
-                fputcsv($output, [
-                $i++,
-                    $row->pincode ?? '',
-                    $row->area ?? '',
-                    $row->scrcd ?? '',
-                    $row->scrcd_desc  ?? '',
-                    $row->region ?? '',
-                    $row->state_code ?? '',
-                    $row->state ?? '',
-                    $row->product ?? '',
-                    $row->sfc_zone ?? '',
-                    $row->edl ?? '',
-                    $row->edl_distance ?? '',
-                    $row->tat ?? '',
-                    $row->surface_service ?? '',
-                    $row->sale_zone ?? '',
-                ]);
+            $odaValue = in_array(strtoupper(trim((string) ($row->oda ?? ''))), ['1', 'Y', 'YES', 'ODA'], true) ? 'ODA' : 'REGULAR';
+            fputcsv($output, [
+                $row->pincode ?? '',
+                $row->state ?? '',
+                $odaValue,
+                $row->sale_zone ?? '',
+                $serviceMap[(string) ($row->service_id ?? '')] ?? '',
+                $row->oda_distance ?? '',
+                $customerCodes($row->oda_allowed_customers ?? ''),
+                $customerCodes($row->oda_blocked_customers ?? '')
+            ]);
         }
         fclose($output);
         exit;
@@ -234,10 +248,145 @@ class Export extends Secure{
         exit;
     }
 
-    public function export_rate_modifier()
+    // public function export_rate_modifier()
+    // {
+    //     $this->db->select('rm.*,c.name AS charge_name');
+    //     $this->db->from('rate_modifier rm');
+    //     $this->db->join('charge c', 'c.id = rm.charge_id', 'left');
+    //     $this->db->order_by('rm.id', 'DESC');
+
+    //     $data = $this->db->get()->result();
+
+    //     $filename = 'RateModifier_' . date('Ymd_His') . '.csv';
+
+    //     header('Content-Type: text/csv');
+    //     header('Content-Disposition: attachment; filename="' . $filename . '"');
+
+    //     $output = fopen('php://output', 'w');
+
+    //     /* ================= CSV HEADER ================= */
+
+    //     fputcsv($output, [
+    //         '#',
+    //         'charge_name',
+    //         'billing_type',
+    //         'fixed_amount',
+    //         'min_amount',
+    //         'percentage_on_freight',
+    //         'percentage_on_shipment_value',
+    //         'min_chargeable_weight',
+    //         'max_chargeable_weight',
+    //         'min_actual_weight',
+    //         'max_actual_weight',
+    //         'min_volume_weight',
+    //         'max_volume_weight',
+    //         'min_no_of_boxes',
+    //         'max_no_of_boxes',
+    //         'min_per_box_actual_weight',
+    //         'max_per_box_actual_weight',
+    //         'min_dimension',
+    //         'max_dimension',
+    //         'is_origin_oda',
+    //         'is_destination_oda',
+    //         'min_dimension_per_pcs',
+    //         'max_dimension_per_pcs',
+    //         'customer_code',
+    //         'service_code',
+    //         'vendor_code',
+    //         'effective_from',
+    //         'effective_to',
+    //         'rate_mode',
+    //         'status'
+    //     ]);
+
+    //     /* ================= RATE MODE MAP ================= */
+
+    //     $rateModeMap = [
+    //         1 => 'RATE PER PCS',
+    //         2 => 'RATE PER KG',
+    //         3 => 'RATE PER HALF KG',
+    //         4 => 'RATE MIN PER BOX WEIGHT',
+    //         5 => 'RATE PER UNIT TYPE',
+    //         6 => 'RATE PER TOTAL AWB',
+    //         7 => 'RATE PER TOTAL BAGS',
+    //         8 => 'RATE MONTHLY TOTAL BAGS'
+    //     ];
+
+    //     /* ================= DATA ROWS ================= */
+
+    //     $i = 1;
+    //     foreach ($data as $row) {
+    //         if($row->effective_to == '0000-00-00' || $row->effective_to = ''){
+    //             $row->effective_to = '';
+    //         }
+    //         $customer_codes = '';
+    //         if (!empty($row->customer_id)) {
+    //             $customers = $this->db ->select('code') ->where_in('id', explode(',', $row->customer_id))->get('registration')->result_array();
+    //             $customer_codes = implode(',', array_column($customers, 'code'));
+    //         }
+    //         $service_codes = '';
+    //         if (!empty($row->service_id)) {
+    //             $services = $this->db ->select('code') ->where_in('id', explode(',', $row->service_id))->get('service')->result_array();
+    //             $service_codes = implode(',', array_column($services, 'code'));
+    //         }
+    //         $vendor_codes = '';
+    //         if (!empty($row->vendor_id)) {
+    //             $vendors = $this->db ->select('code') ->where_in('id', explode(',', $row->vendor_id))->get('vendor')->result_array();
+    //             $vendor_codes = implode(',', array_column($vendors, 'code'));
+    //         }
+    //         fputcsv($output, [
+    //             $i++,
+    //             $row->charge_name ?? '',
+    //             $row->billing_type ?? '',
+    //             $row->fixed_amount ?? '',
+    //             $row->min_amount ?? '',
+    //             $row->percentage_on_freight ?? '',
+    //             $row->percentage_on_shipment_value ?? '',
+    //             $row->min_chargeable_weight ?? '',
+    //             $row->max_chargeable_weight ?? '',
+    //             $row->min_actual_weight ?? '',
+    //             $row->max_actual_weight ?? '',
+    //             $row->min_volume_weight ?? '',
+    //             $row->max_volume_weight ?? '',
+    //             $row->min_no_of_boxes ?? '',
+    //             $row->max_no_of_boxes ?? '',
+    //             $row->min_per_box_actual_weight ?? '',
+    //             $row->max_per_box_actual_weight ?? '',
+    //             $row->min_dimension ?? '',
+    //             $row->max_dimension ?? '',
+    //             ($row->is_origin_oda == 1) ? "TRUE" : "FALSE",
+    //             ($row->is_destination_oda == 1) ? "TRUE" : "FALSE",
+    //             ($row->min_dimension_per_pcs  == 1)  ? "TRUE" : "FALSE",
+    //             ($row->max_dimension_per_pcs  == 1)  ? "TRUE" : "FALSE",
+    //             $customer_codes,
+    //             $service_codes,
+    //             $vendor_codes,
+    //             !empty($row->effective_from)
+    //                 ? date('d-m-Y', strtotime($row->effective_from))
+    //                 : '',
+    //             !empty($row->effective_to)
+    //                 ? date('d-m-Y', strtotime($row->effective_to))
+    //                 : '',
+    //             $rateModeMap[$row->rate_mod] ?? '',
+    //             ($row->status == 1 ? 'Active' : 'Inactive')
+    //         ]);
+    //     }
+
+    //     fclose($output);
+    //     exit;
+    // }
+    
+    public function export_rate_modifier($scope = '')
     {
+        if ($scope === 'master') {
+            if (!in_array('Export Rate Modifier', $GLOBALS['permission'])) {
+                show_error('Access denied', 403);
+            }
+            $this->db->where("COALESCE(rm.customer_id, '') REGEXP '^[0,[:space:]]*$'", null, false);
+        }
         $this->db->select('rm.*,c.name AS charge_name');
         $this->db->from('rate_modifier rm');
+        $this->db->where('COALESCE(rm.status,0) <> 2', null, false);
         $this->db->join('charge c', 'c.id = rm.charge_id', 'left');
         $this->db->order_by('rm.id', 'DESC');
 
@@ -274,6 +423,7 @@ class Export extends Secure{
             'max_dimension',
             'is_origin_oda',
             'is_destination_oda',
+            'is_fuel_surcharge_applicable',
             'min_dimension_per_pcs',
             'max_dimension_per_pcs',
             'customer_code',
@@ -302,7 +452,7 @@ class Export extends Secure{
 
         $i = 1;
         foreach ($data as $row) {
-            if($row->effective_to == '0000-00-00' || $row->effective_to = ''){
+            if($row->effective_to == '0000-00-00' || $row->effective_to == ''){
                 $row->effective_to = '';
             }
             $customer_codes = '';
@@ -342,16 +492,17 @@ class Export extends Secure{
                 $row->max_dimension ?? '',
                 ($row->is_origin_oda == 1) ? "TRUE" : "FALSE",
                 ($row->is_destination_oda == 1) ? "TRUE" : "FALSE",
+                $row->is_fuel_surcharge_applicable ? "Yes" : "No",
                 ($row->min_dimension_per_pcs  == 1)  ? "TRUE" : "FALSE",
                 ($row->max_dimension_per_pcs  == 1)  ? "TRUE" : "FALSE",
                 $customer_codes,
                 $service_codes,
                 $vendor_codes,
                 !empty($row->effective_from)
-                    ? date('d-m-Y', strtotime($row->effective_from))
+                    ? "'" . date('d-m-Y', strtotime($row->effective_from))
                     : '',
                 !empty($row->effective_to)
-                    ? date('d-m-Y', strtotime($row->effective_to))
+                    ? "'" . date('d-m-Y', strtotime($row->effective_to))
                     : '',
                 $rateModeMap[$row->rate_mod] ?? '',
                 ($row->status == 1 ? 'Active' : 'Inactive')
@@ -507,8 +658,6 @@ class Export extends Secure{
             'POD Link'
         ]);
 
-        // Maps
-       // $registration = $this->db->get('registration')->result();
         $registration = $this->supportmodel->show('registration');
         $registration_map = [];
         foreach ($registration as $row) {
@@ -553,17 +702,18 @@ class Export extends Secure{
                 isset($service_map[$row->service_id]) ? $service_map[$row->service_id]->name : 'N/A',
 
                 $row->delivered,
-                 
+                  
                 $pod_link
 
-            ]);
+            ]); 
         }
 
         fclose($output);
         exit;
-    }
-
-    public function export_software_screen_time_report(){
+    }   
+    
+    public function export_software_screen_time_report()
+    {
 
         $data = $this->supportmodel->show('user_screen_time', $order = 'DESC');
 
@@ -597,7 +747,7 @@ class Export extends Secure{
             
         ]);
 
-        $i = 1;
+        $i = 1; 
 
         foreach ($data as $row) {
             $user_name = isset($user_map[$row->user_id]) ? $user_map[$row->user_id] : '';
@@ -611,13 +761,14 @@ class Export extends Secure{
                 $row->last_active_time ?? ''
             ]);
         }
-
+ 
         fclose($output);
 
         exit;
     }
 
-    public function export_user_login_activity(){
+    public function export_user_login_activity()
+    {
 
         $data = $this->supportmodel->show('user_login_activity', $order = 'DESC');
 

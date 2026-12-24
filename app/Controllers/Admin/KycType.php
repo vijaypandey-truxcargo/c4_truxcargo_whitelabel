@@ -1,133 +1,207 @@
-<?php
+<?php include 'Secure.php'; 
+class KycType extends Secure{
+    function __construct() {  parent::__construct(); }
 
-namespace App\Controllers\Admin;
+    public function index($count=0){
+       
+          if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
+        $condition='1=1';
+        $config = array();
+        $config["base_url"] = base_url() . "admin/kycType";
+        $config["total_rows"] = $this->supportmodel->getRows('kyc_type',$condition);
+        $config["per_page"] = 10;
+        $config["uri_segment"] = 4;
 
-use CodeIgniter\Exceptions\PageNotFoundException;
+        $this->pagination->initialize($config);
+        $page = ($this->uri->segment(4))? $this->uri->segment(4) : 0;
+        $data["count"] = $count;
+        $data["links"] = $this->pagination->create_links();
+        $data['code'] = $this->supportmodel->show_limit('kyc_type',$config["per_page"], $page,'Desc',$condition);
 
-class KycType extends Secure
-{
-    private function guard(string $permission)
-    {
-        if (! in_array($permission, $this->permission, true)) {
-            return redirect()->to('/admin/dashboard')->with('error', 'You do not have permission to perform this action.')->with('error_class', 'alert-danger');
+        $data['key'] = $this->supportmodel->distinct_rows('kyc_type','id','ASC');
+
+        $this->load->view('admin/header',['page_title'=>'Kyc Type']);
+        $this->load->view('admin/master/kyc_type', $data);
+        $this->load->view('admin/footer');
+    }
+
+    public function add_kyc(){
+        if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
+        $this->load->view('admin/header');
+        $this->load->view('admin/master/add_kyc');
+        $this->load->view('admin/footer');
+    }
+ 
+    public function insert_kyc(){
+
+        $user = $this->session->userdata('admin_user');
+        $updated_by = $user->id;
+        $date = date('Y-m-d H:i:s');
+
+        $post = $this->input->post();
+        unset($post['submit']);
+
+        $data = [
+            'name'       => $post['name'],
+            'status'     => $post['status'],
+            'created_at' => $date
+        ];
+
+        $kycId = $this->supportmodel->insert('kyc_type', $data);
+
+        if ($kycId) {
+            $this->activitylogger->log('KYC Type', 'INSERT', $kycId, null, $data);
+            $this->session->set_flashdata('error','Successfully Added.');
+            $this->session->set_flashdata('error_class','alert-success');
+            return redirect('admin/kycType');
+        } else {
+            $this->session->set_flashdata('error','Failed To Add.');
+            $this->session->set_flashdata('error_class','alert-danger');
+            return redirect('admin/kycType/add_kyc');
+        } 
+
+    }
+ 
+    public function edit_kyc($id){
+        if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
+        $this->load->view('admin/header');
+        $data = $this->supportmodel->find('kyc_type',$id);
+        $this->load->view('admin/master/edit_kyc', compact('data'));
+         $this->load->view('admin/footer');
+    }
+
+    public function update_kyc($id){
+         $post= $this->input->post();
+         $oldData = $this->supportmodel->find('kyc_type', $id);
+         $user = $this->session->userdata('admin_user');
+         $updated_by = $user->id;
+         unset($post['submit']);
+         unset($post['Update']);
+            $data = [
+            'name'       => $post['name'],
+            'status'     => $post['status'],
+            'updated_by' => $updated_by,
+        ];
+         if($this->supportmodel->update('kyc_type',$data,$id)){
+             $this->activitylogger->log('KYC Type', 'UPDATE', $id, $oldData, $data);
+             $this->session->set_flashdata('error','Successfully Updated.');
+             $this->session->set_flashdata('error_class','alert-success');
+            return redirect('admin/kycType');
+         }
+        else {
+            $this->session->set_flashdata('error','Failed To Add.');
+            $this->session->set_flashdata('error_class','alert-danger');
+            return redirect("admin/kycType/edit_kyc/{$id}");
         }
-        return null;
     }
 
-    private function render(string $view, array $data): string
-    {
-        $data += ['wconfig' => $this->wconfig, 'permission' => $this->permission];
-        $GLOBALS['permission'] = $this->permission;
-        return view('admin/header', $data) . view($view, $data) . view('admin/footer');
-    }
-
-    public function index(int $page = 1)
-    {
-        if ($response = $this->guard('View KYC')) return $response;
-        $page = (int) ($this->request->getGet('page') ?? $page);
-        $page = max(1, $page); $perPage = 10; $db = db_connect();
-        $total = $db->table('kyc_type')->countAllResults();
-        $rows = $db->table('kyc_type')->orderBy('id', 'DESC')->limit($perPage, ($page - 1) * $perPage)->get()->getResult();
-        return $this->render('admin/master/kyc_type', ['page_title' => 'KYC Type', 'code' => $rows, 'count' => ($page - 1) * $perPage, 'links' => service('pager')->makeLinks($page, $perPage, $total, 'admin_full')]);
-    }
-
-    public function add_kyc()
-    {
-        if ($response = $this->guard('Add KYC')) return $response;
-        return $this->render('admin/master/add_kyc', ['page_title' => 'Add KYC Type']);
-    }
-
-    public function insert_kyc()
-    {
-        if ($response = $this->guard('Add KYC')) return $response;
-        if (! $this->validate($this->rules())) return $this->validationRedirect();
-        $data = $this->kycData(); $data['created_at'] = date('Y-m-d H:i:s');
-        if ($this->supportModel->insert('kyc_type', $data)) {
-            $this->log('INSERT', null, $data);
-            return redirect()->to('/admin/kycType')->with('error', 'Successfully Added.')->with('error_class', 'alert-success');
+        public function delete_kyc(){
+            $id = (int)$this->input->post('id');
+            $oldData = $this->supportmodel->find('kyc_type', $id);
+            $deleted = $this->supportmodel->delete('kyc_type', $id);
+            if ($deleted) {
+                $this->activitylogger->log('KYC Type', 'DELETE', $id, $oldData, null);
+            }
+            $this->session->set_flashdata('error','Successfully Delete.');
+            $this->session->set_flashdata('error_class','alert-success');
+            return redirect('admin/kycType');
         }
-        return redirect()->back()->withInput()->with('error', 'Failed To Add.')->with('error_class', 'alert-danger');
-    }
 
-    public function edit_kyc(int $id)
-    {
-        if ($response = $this->guard('Edit KYC')) return $response;
-        $data = $this->supportModel->find('kyc_type', $id);
-        if (! $data) throw PageNotFoundException::forPageNotFound('KYC type was not found.');
-        return $this->render('admin/master/edit_kyc', ['page_title' => 'Edit KYC Type', 'data' => $data]);
-    }
-
-    public function update_kyc(int $id)
-    {
-        if ($response = $this->guard('Edit KYC')) return $response;
-        $old = $this->supportModel->find('kyc_type', $id);
-        if (! $old) throw PageNotFoundException::forPageNotFound('KYC type was not found.');
-        if (! $this->validate($this->rules())) return $this->validationRedirect();
-        $data = $this->kycData(); $data['updated_by'] = (int) session()->get('admin_login_id');
-        if ($this->supportModel->update('kyc_type', $data, $id)) {
-            $this->log('UPDATE', (array) $old, $data);
-            return redirect()->to('/admin/kycType')->with('error', 'Successfully Updated.')->with('error_class', 'alert-success');
-        }
-        return redirect()->back()->withInput()->with('error', 'Failed To Update.')->with('error_class', 'alert-danger');
-    }
-
-    public function delete_kyc()
-    {
-        if ($response = $this->guard('Delete KYC')) return $response;
-        $id = (int) $this->request->getPost('id'); $old = $this->supportModel->find('kyc_type', $id);
-        if (! $old) return redirect()->to('/admin/kycType')->with('error', 'KYC type was not found.')->with('error_class', 'alert-danger');
-        if ($this->supportModel->getRows('users', ['kyc_type' => $id]) > 0) return redirect()->to('/admin/kycType')->with('error', 'KYC type is assigned to users and cannot be deleted.')->with('error_class', 'alert-danger');
-        if ($this->supportModel->delete('kyc_type', $id)) {
-            $this->log('DELETE', (array) $old, null);
-            return redirect()->to('/admin/kycType')->with('error', 'Successfully Deleted.')->with('error_class', 'alert-success');
-        }
-        return redirect()->to('/admin/kycType')->with('error', 'Failed To Delete.')->with('error_class', 'alert-danger');
-    }
 
     public function export_ticket_kyc()
     {
-        if ($response = $this->guard('Export KYC')) return $response;
-        $stream = fopen('php://temp', 'w+'); fputcsv($stream, ['#','Kyc Name','Created At','Status']);
-        foreach ($this->supportModel->show('kyc_type', 'DESC') as $i => $row) fputcsv($stream, [$i + 1, $row->name ?? '', $row->created_at ?? '', ($row->status ?? 0) == 1 ? 'Active' : 'Inactive']);
-        rewind($stream); $csv = stream_get_contents($stream); fclose($stream);
-        return $this->response->setHeader('Content-Type', 'text/csv')->setHeader('Content-Disposition', 'attachment; filename="Kyc_list_' . date('Ymd_His') . '.csv"')->setBody($csv);
-    }
+        $data = $this->supportmodel->show('kyc_type',$order='DESC');
+        $filename = 'Kyc_list_' . date('Ymd_His') . '.csv';
+        header('Content-Type: text/csv');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
 
-    public function export_sample_kyc()
-    {
-        if ($response = $this->guard('Import KYC')) return $response;
-        $path = ROOTPATH . 'assets/sample-import-kyc.csv';
-        if (! is_file($path)) return redirect()->to('/admin/kycType')->with('error', 'Sample file was not found.')->with('error_class', 'alert-danger');
-        return $this->response->download($path, null);
-    }
+        $output = fopen('php://output', 'w');
 
-    public function import_kyc()
-    {
-        if ($response = $this->guard('Import KYC')) return $response;
-        $file = $this->request->getFile('file');
-        if (! $file || ! $file->isValid() || strtolower($file->getExtension()) !== 'csv') return redirect()->to('/admin/kycType')->with('error', 'Please upload a valid CSV file.')->with('error_class', 'alert-danger');
-        $handle = fopen($file->getTempName(), 'r'); $header = fgetcsv($handle);
-        if (! $header) return redirect()->to('/admin/kycType')->with('error', 'CSV file is empty.')->with('error_class', 'alert-danger');
-        $header = array_map(static fn ($value) => trim((string) $value), $header); $inserted = $updated = $skipped = 0;
-        while (($values = fgetcsv($handle)) !== false) {
-            if (count($values) !== count($header)) { $skipped++; continue; }
-            $row = array_combine($header, $values); $name = trim((string) ($row['Kyc Name'] ?? $row['Name'] ?? ''));
-            if ($name === '') { $skipped++; continue; }
-            $data = ['name' => $name, 'status' => strcasecmp(trim((string) ($row['Status'] ?? '')), 'Active') === 0 ? 1 : 0];
-            $existing = $this->supportModel->search('kyc_type', ['name' => $name]);
-            if ($existing) {
-                if ($this->supportModel->update('kyc_type', $data, $existing->id)) { $this->log('UPDATE WHILE IMPORT', (array) $existing, $data); $updated++; } else $skipped++;
-            } else {
-                $data['created_at'] = date('Y-m-d H:i:s');
-                if ($this->supportModel->insert('kyc_type', $data)) { $this->log('INSERT WHILE IMPORT', null, $data); $inserted++; } else $skipped++;
+        fputcsv($output, ['#','Kyc Name','Created At','Status']);
+        $i = 1;
+        foreach ($data as $row) {
+            $comments = $row->comment ?? '';
+            $fixed = preg_replace('/}\s*{/', '},{', trim($comments));
+            $decoded = json_decode($fixed);
+            $firstComment = '';
+            if (is_array($decoded) && isset($decoded[0]->comment)) {
+                $firstComment = $decoded[0]->comment;
             }
+                fputcsv($output, [
+                   $i++,
+                    $row->name ?? '',
+                    $row->created_at ?? '',
+                    $row->status == 1 ? 'Active' : 'Inactive'
+                ]);
         }
-        fclose($handle);
-        return redirect()->to('/admin/kycType')->with('error', "Import complete. Inserted: {$inserted}, Updated: {$updated}, Skipped: {$skipped}.")->with('error_class', 'alert-success');
+
+        fclose($output);
+        exit;
     }
 
-    private function rules(): array { return ['name' => 'required', 'status' => 'required|in_list[0,1]']; }
-    private function kycData(): array { return ['name' => trim((string) $this->request->getPost('name')), 'status' => (int) $this->request->getPost('status')]; }
-    private function validationRedirect() { return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()))->with('error_class', 'alert-danger'); }
-    private function log(string $action, ?array $old, ?array $new): void { $admin = session()->get('admin_user'); $this->supportModel->insert('activity_logs', ['user_id' => session()->get('admin_login_id'), 'user_name' => $admin->userName ?? '', 'module_name' => 'KYC Type', 'action_type' => $action, 'old_data' => $old ? json_encode($old) : null, 'new_data' => $new ? json_encode($new) : null, 'ip_address' => $this->request->getIPAddress(), 'created_at' => date('Y-m-d H:i:s')]); }
+    public function export_sample_kyc(){
+          $this->load->helper('download');
+        $file_path = FCPATH . 'assets/sample-import-kyc.csv';
+        if (file_exists($file_path)) {
+            force_download($file_path, NULL);
+        } else {
+            $this->session->set_flashdata('error', 'Some thing went wrong. Please try again.');
+            $this->session->set_flashdata('error_class','alert-danger');
+            redirect('admin/kycType');
+        }
+    }
+
+    public function import_kyc(){
+        $memData = array();
+        if($this->input->post('importSubmit')){
+             $this->form_validation->set_rules('file', 'CSV file', 'callback_file_check');
+             if($this->form_validation->run() == true){
+                $insertCount = $updateCount = $rowCount = $notAddCount = 0;
+                 if(is_uploaded_file($_FILES['file']['tmp_name'])){
+                     $this->load->library('CSVReader');
+                     $csvData = $this->csvreader->parse_csv($_FILES['file']['tmp_name']);
+                     if(!empty($csvData)){
+                         $date = date('Y-m-d H:i:s');
+                        foreach($csvData as $row){ $rowCount++;
+                            $status =  $row['Status'] == 'Active' ? 1 : 0;
+                            $memData = array(
+
+                                'name' => $row['Kyc Name'],
+                                'status'=> $status,
+                                'created_at' => $date
+                            );
+                             $condition = array('name' => $row['Name']);
+                             $prevCount = $this->supportmodel->getRows('kyc_type',$condition);
+                             if($prevCount > 0){
+                                  $oldData = $this->supportmodel->search('kyc_type', $condition);
+                                  $update = $this->supportmodel->update_condition('kyc_type',$memData, $condition);
+                                  if($update){
+                                      $updateCount++;
+                                      $this->activitylogger->log('KYC Type', 'UPDATE WHILE IMPORT', $oldData->id, $oldData, $memData);
+                                  }
+                            }else{
+                                 $insert = $this->supportmodel->insert('kyc_type',$memData);
+                                 if($insert){
+                                     $insertCount++;
+                                     $this->activitylogger->log('KYC Type', 'INSERT WHILE IMPORT', $insert, null, $memData);
+                                 }
+                            }
+                        }
+                        $notAddCount = ($rowCount - ($insertCount + $updateCount));
+                        $successMsg = 'Kyc imported successfully. Total Rows ('.$rowCount.') | Inserted ('.$insertCount.') | Updated ('.$updateCount.') | Not Inserted ('.$notAddCount.')';
+                         $this->session->set_flashdata('error', $successMsg);
+                         $this->session->set_flashdata('error_class','alert-success');
+                    }
+                }else{
+                    $this->session->set_flashdata('error', 'Error on file upload, please try again.');
+                    $this->session->set_flashdata('error_class','alert-danger');
+                }
+            }else{
+                $this->session->set_flashdata('error', 'Invalid file, please select only CSV file.');
+                $this->session->set_flashdata('error_class','alert-danger');
+            }
+
+        }
+        redirect('admin/kycType');
+    }
 }

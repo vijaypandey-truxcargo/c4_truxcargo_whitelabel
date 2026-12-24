@@ -108,11 +108,11 @@
 <footer class="footer">
     <div class="footer-body">
         <ul class="left-panel list-inline mb-0 p-0">
-            <li class="list-inline-item"><a href="<?= $wconfig->website ?? '';?>/privacypolicy" target="_blank">Privacy Policy</a></li>
-            <li class="list-inline-item"><a href="<?= $wconfig->website ?? '';?>/termandcondition"  target="_blank">Terms of Use</a></li>
+             <li class="list-inline-item"><a href="<?= base_url('privacy');?>" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
+            <li class="list-inline-item"><a href="<?= base_url('terms');?>" target="_blank" rel="noopener noreferrer">Terms of Use</a></li>
         </ul>
         <div class="right-panel">
-            Copyright &copy; <?= date('Y');?> <?= $wconfig->company ?? '';?> &nbsp; &nbsp;&nbsp; &nbsp;
+            Copyright &copy; <?= date('Y');?> <?= $this->wconfig->company;?> &nbsp; &nbsp;&nbsp; &nbsp;
             <span class="fp">  Made In <img src="<?= base_url('assets/images/india.png');?>" width="20"> with
               <span style="color:red">
                   <svg class="icon-16" width="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

@@ -51,8 +51,8 @@ function validate(form) {
             <div class="col-lg-12">
 
                 <?php
-                $error = session()->getFlashdata('error');
-                $error_class = session()->getFlashdata('error_class');
+                $error = $this->session->flashdata('error');
+                $error_class = $this->session->flashdata('error_class');
 
                 if ($error): ?>
 
@@ -111,6 +111,12 @@ function validate(form) {
                            value="Apply"
                            class="btn btn-primary"
                            style="width:100%;">
+                </div>
+
+                <div class="col-md-1">
+                    <a href="<?= base_url('admin/exceptionMaster/reset_filter'); ?>"
+                       class="btn btn-default"
+                       style="width:100%;">Reset</a>
                 </div>
 
             </div>
@@ -214,13 +220,11 @@ function validate(form) {
 </div>
 
 <script>
-    const exportBtn = document.getElementById('exportBtn');
-    if (exportBtn) exportBtn.addEventListener('click', function() {
-        window.location.href = "<?= base_url('admin/exceptionMaster/export_all'); ?>";
+    document.getElementById('exportBtn').addEventListener('click', function() {
+        window.location.href = "<?= base_url('admin/export/export_exception'); ?>";
     });
 
-    const exportSampleBtn = document.getElementById('exportSampleBtn');
-    if (exportSampleBtn) exportSampleBtn.addEventListener('click', function() {
+    document.getElementById('exportSampleBtn').addEventListener('click', function() {
         window.location.href ="<?= base_url('admin/exceptionMaster/export_sample_exception_master'); ?>"; 
     });
-</script>    
+</script>

@@ -1,51 +1,160 @@
-<?php
+<script>
+function validate(form) {
+    return confirm('Do you really want to delete this record ?');
+}
+</script>
+<div id="page-wrapper">
+    <div class="col-md-12 graphs">
+        <div class="xs">
+            <div style="margin-bottom:15px; width:100%; display:flex; justify-content:space-between; align-items:center;">
+            <h3 class="pull-left"><?= $page_title;?></h3>
 
-$yesNo = static function ($value): string {
-    return in_array(strtoupper(trim((string) $value)), ['1', 'Y', 'YES', 'TRUE', 'ODA', 'EDL'], true) ? 'Yes' : 'No';
-};
+            <!-- RIGHT SIDE BUTTONS -->
+            <div style="display:flex; align-items:center; gap:10px;">
 
-echo view('admin/pincode/list', [
-    'page_title' => $page_title ?? 'Bluedart Surface Pincodes',
-    'code' => $code ?? [],
-    'count' => $count ?? 0,
-    'links' => $links ?? '',
-    'permission' => $permission ?? ($GLOBALS['permission'] ?? []),
-    'selected_pincode' => $selected_pincode ?? '',
-    'import_title' => 'Import Bluedart Surface',
-    'sample_title' => 'Sample Format',
-    'sample_headers' => [
-        'PINCODE',
-        'AREA',
-        'AREADESC',
-        'BRANCH',
-        'STATE',
-        'STATE_CODE',
-        'PURCHASE_ZONE',
-        'SFC_SERVICE',
-        'SFC_SERV_LOC_INB',
-        'SFC_SERV_LOC_OUTB',
-        'SFC_TAT',
-        'EDL_SFC',
-        'SFC_EDL_DIST',
-    ],
-    'sample_rows' => [
-        ['700000', 'CCU', 'KOLKATA', 'CCU', 'WEST BENGAL', 'WB', 'E2', 'Both', 'ERO', 'PST', '168', 'True', '10'],
-        ['700004', 'CCU', 'KOLKATA', 'CCU', 'WEST BENGAL', 'WB', 'E2', 'Both', 'ERO', 'PST', '168', 'False', '0'],
-    ],
-    'columns' => [
-        ['label' => 'Pincode', 'value' => 'pincode'],
-        ['label' => 'Area', 'value' => 'area'],
-        ['label' => 'Area Desc', 'value' => 'area_desc'],
-        ['label' => 'Branch', 'value' => 'branch'],
-        ['label' => 'State', 'value' => 'state'],
-        ['label' => 'State Code', 'value' => 'state_code'],
-        ['label' => 'Purchase Zone', 'value' => 'purchase_zone'],
-        ['label' => 'EDL SFC', 'value' => static fn ($row): string => $yesNo($row->eld_sfc ?? '')],
-        ['label' => 'SFC EDL DIST', 'value' => 'sfc_eld_dist'],
-    ],
-    'search_placeholder' => 'Search By Pincode',
-    'search_route' => 'admin/pincode/bluedart_surface',
-    'import_route' => 'admin/pincode/import_bluedart_surface',
-    'delete_route' => 'admin/pincode/delete_bluedart_surface',
-    'export_route' => 'admin/pincode/export_bluedart_surface',
-]);
+                    <button id="exportBtn" type="button" class="btn btn-success">
+                        Export All
+                    </button>
+
+                <?= form_close(); ?>
+
+            </div>
+        </div>
+        <div class="clearfix"></div>
+
+        <!-- ERROR MESSAGE -->
+        <div class="row">
+            <div class="col-lg-12">
+                <?php
+                $error = $this->session->flashdata('error');
+                $error_class = $this->session->flashdata('error_class');
+                if ($error): ?>
+                    <div class="alert alert-dismissible <?= $error_class; ?>">
+                        <strong><?= $error; ?></strong>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+
+            <!-- Import Form -->
+            <div class="col-md-12" id="importFrm1" style="margin:20px 0 40px">
+                <label>Import Bluedart Surface</label>
+
+                <div class="col-md-12">
+                    <?= form_open_multipart('admin/pincode/import_bluedart_surface'); ?>
+                        <div class="col-lg-4">
+                            <input type="file" name="file" />
+                        </div>
+                        <div class="col-lg-8">
+                            <input type="submit" class="btn btn-primary" name="importSubmit" value="IMPORT">
+                        </div>
+                    <?= form_close(); ?>
+                </div>
+
+                <div class="clearfix"></div><div class="clearfix"></div>
+
+                <!-- Sample Sheet -->
+                <div class="form-group">
+                    <label class="control-label">Sample Format</label>
+                    <table class="table table-bordered pull-right">
+                        <thead>
+                            <tr>
+                                <th>PINCODE</th> <th>AREA</th> <th>AREADESC</th><th>BRANCH</th>
+                                <th>STATE</th> <th>STATE_CODE</th> <th>PURCHASE_ZONE</th> <th>SFC_SERVICE</th>
+                                <th>SFC_SERV_LOC_INB</th> <th>SFC_SERV_LOC_OUTB</th> <th>SFC_TAT</th><th>EDL_SFC</th><th>SFC_EDL_DIST</th>
+
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>700000</td><td>CCU</td> <td>KOLKATA</td><td>CCU</td>  <td>WEST BENGAL</td>
+                               <td>WB</td><td>E2</td><td>Both</td><td>ERO</td><td>PST</td><td>168</td><td>True</td><td>10</td>
+                            </tr>
+                            <tr>
+                                <td>700004</td><td>CCU</td> <td>KOLKATA</td> <td>CCU</td><td>WEST BENGAL</td>
+                               <td>WB</td><td>E2</td><td>Both</td><td>ERO</td><td>PST</td><td>168</td><td>False</td><td>0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div class="bs-example4" data-example-id="contextual-table">
+                <div class="clearfix"></div>
+
+                <?= form_open('admin/pincode/bluedart_surface'); ?>
+                    <div class="col-lg-4">
+                        <input type='text' name='pincode' placeholder='Search By Pincode'
+                               class='form-control' required="required">
+                    </div>
+                    <div class="col-lg-4">
+                        <input type='submit' name='submit' value='Search' class="btn btn-danger">
+                        <a href="<?= base_url('admin/pincode/bluedart_surface'); ?>" class="btn btn-default">Reset</a>
+                    </div>
+                <?= form_close(); ?>
+
+                <!-- Table -->
+               <table class="table" id="example">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Pincode</th>
+                            <th>Area</th>
+                            <th>Area Desc</th>
+                            <th>Branch</th>
+                            <th>State</th>
+                            <th>State Code</th>
+                            <th>Purchase Zone</th>
+                            <th>EDL SFC</th>
+                            <th>SFC EDL DIST</th>
+                            <th style="width:80px;">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <?php
+                        if (empty($count)) { $count = 0; }
+
+                        foreach ($code as $row):
+                            $count++;
+                        ?>
+                            <tr class="active">
+                                <td><?= $count; ?></td>
+                                <td><?= $row->pincode; ?></td>
+                                <td><?= $row->area; ?></td>
+                                <td><?= $row->area_desc; ?></td>
+                                <td><?= $row->branch; ?></td>
+                                <td><?= $row->state; ?></td>
+                                <td><?= $row->state_code; ?></td>
+                                <td><?= $row->purchase_zone; ?></td>
+                                <td><?= $row->eld_sfc == 1 ? 'True' : 'False'; ?></td>
+                                <td><?= $row->sfc_eld_dist; ?></td>
+                                <td style="width:80px; text-align:center;">
+                                    <?php
+                                    //if(in_array("Delete Bluedart Surface", $GLOBALS['permission'])) {
+                                        echo form_open('admin/pincode/delete_bluedart_surface',['onsubmit'=>'return validate(this);']);
+                                        echo form_hidden('id',$row->id);
+                                        echo form_submit(['name'=>'submit','value'=>'X','class'=>'btn btn-danger']);
+                                        echo form_close();
+                                    // }
+                                    ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+
+
+                <p class="pagination"><?= $links; ?></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('exportBtn').addEventListener('click', function() {
+        window.location.href = "<?= base_url('admin/export/export_bluedart_surface'); ?>";
+    });
+
+</script>

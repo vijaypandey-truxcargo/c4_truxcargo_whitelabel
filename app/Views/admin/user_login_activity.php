@@ -18,8 +18,8 @@
             <div class="row">
                 <div class="col-lg-12">
                     <?php
-                    $error = session()->getFlashdata('error');
-                    $error_class = session()->getFlashdata('error_class');
+                    $error = $this->session->flashdata('error');
+                    $error_class = $this->session->flashdata('error_class');
 
                     if ($error): ?>
                         <div class="alert alert-dismissible <?= $error_class; ?>">
@@ -44,12 +44,12 @@
                         <option value="">ALL Login Type</option>
 
                         <option value="Admin"
-                            <?= (($selected_user_type ?? '') == 'Admin') ? 'selected' : '' ?>>
+                            <?= ($selected_user_type == 'Admin') ? 'selected' : '' ?>>
                             Admin
                         </option>
 
                         <option value="Customer"
-                            <?= (($selected_user_type ?? '') == 'Customer') ? 'selected' : '' ?>>
+                            <?= ($selected_user_type == 'Customer') ? 'selected' : '' ?>>
                             Customer
                         </option>
 
@@ -74,7 +74,7 @@
                         <tr>
                             <th>Sr.No.</th>
                             <th>Name</th>
-                            <th>Login As</th>
+                            <th>Login As</th> 
                             <th>Login Time</th>
                             <th>IP Address</th>
                             <th>Browser / Device</th>
@@ -82,7 +82,7 @@
                             <th>Created At</th>
                         </tr>
                     </thead>
-
+ 
                     <tbody>
                         <?php if (empty($count)) { $count = 0; } ?>
 
@@ -92,9 +92,9 @@
                                 <tr class="active">
                                     <td><?= $count; ?></td>
 
-                                    <td><?= esc($key->name); ?></td>
+                                    <td><?= html_escape($key->name); ?></td>
 
-                                    <td><?= esc($key->login_as); ?></td>
+                                    <td><?= html_escape($key->login_as); ?></td>
 
                                     <td>
                                         <?= !empty($key->login_time)
@@ -102,10 +102,10 @@
                                             : '-'; ?>
                                     </td>
 
-                                    <td><?= esc($key->ip_address); ?></td>
+                                    <td><?= html_escape($key->ip_address); ?></td>
 
                                     <td style="max-width:250px; word-break:break-word;">
-                                        <?= esc($key->user_agent); ?>
+                                        <?= html_escape($key->user_agent); ?>
                                     </td>
 
                                     <td>

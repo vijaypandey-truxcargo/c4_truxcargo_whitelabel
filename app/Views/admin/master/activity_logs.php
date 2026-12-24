@@ -94,8 +94,8 @@
                 <div class="col-lg-12">
 
                     <?php
-               $error = session()->getFlashdata('error');
-                    $error_class = session()->getFlashdata('error_class');
+                    $error = $this->session->flashdata('error');
+                    $error_class = $this->session->flashdata('error_class');
 
                     if ($error):
                     ?>
@@ -108,6 +108,30 @@
             </div>
 
             <div class="bs-example4" data-example-id="contextual-table">
+                <form method="get" action="<?= site_url('admin/activityLog'); ?>" class="row" style="margin-bottom: 15px;">
+                    <div class="form-group col-sm-3">
+                        <label for="activity-user">User Name</label>
+                        <input id="activity-user" class="form-control" type="search" name="user_name"
+                               placeholder="Search by user name" value="<?= html_escape($filters['user_name']); ?>">
+                    </div>
+                    <?php foreach (['module_name' => ['Module', $modules], 'action_type' => ['Action', $actions]] as $field => [$label, $options]): ?>
+                        <div class="form-group col-sm-3">
+                            <label for="activity-<?= $field; ?>"><?= $label; ?></label>
+                            <select id="activity-<?= $field; ?>" class="form-control" name="<?= $field; ?>">
+                                <option value="">All</option>
+                                <?php foreach ($options as $option): $value = $option->$field; ?>
+                                    <option value="<?= html_escape($value); ?>" <?= $filters[$field] === $value ? 'selected' : ''; ?>>
+                                        <?= html_escape($value); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    <?php endforeach; ?>
+                    <div class="col-sm-3" style="padding-top: 24px;">
+                        <button type="submit" class="btn btn-primary">Apply</button>
+                        <?= anchor('admin/activityLog', 'Reset', ['class' => 'btn btn-default']); ?>
+                    </div>
+                </form>
 
                 <table class="table table-bordered table-hover log-table" id="example">
 
@@ -252,6 +276,8 @@
 
 <script>
 
+var activityCustomerMap = <?= json_encode(isset($activity_customer_map) ? $activity_customer_map : [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT); ?>;
+
 function escapeHtml(value)
 {
     return $('<div>').text(
@@ -286,6 +312,43 @@ function formatActivityFieldValue(key, value)
         }
     }
 
+    if (key === 'customer_id') {
+        var customerLabels = String(value).split(',').map(function(customerId) {
+            customerId = $.trim(customerId);
+            return activityCustomerMap[customerId] || customerId;
+        }).filter(function(label) {
+            return label !== '';
+        });
+
+        var visibleCustomerCount = 5;
+        if (customerLabels.length > visibleCustomerCount) {
+            return customerLabels.slice(0, visibleCustomerCount).join(', ') +
+                ' +' + (customerLabels.length - visibleCustomerCount) + ' more customers';
+        }
+
+        return customerLabels.join(', ');
+    }
+
+    if (key === 'rate_modifier_charges' || key === 'extra_charges') {
+        var charges = value;
+        if (typeof charges === 'string') {
+            try {
+                charges = JSON.parse(charges);
+            } catch (error) {
+                return 'Charge details unavailable';
+            }
+        }
+        if (charges && typeof charges === 'object') {
+            return Object.keys(charges).map(function(index) {
+                var charge = charges[index];
+                var details = charge && typeof charge === 'object' ? charge : {amount: charge};
+                var name = details.charge_name || details.name || (Array.isArray(charges) ? 'Charge' : index);
+                return name + ' - ' + (details.amount ?? '') + (details.disabled ? ' (removed)' : '');
+            }).join('\n') || 'No charges';
+        }
+        return 'No charges';
+    }
+
     if (typeof value === 'object') {
         return JSON.stringify(value, null, 2);
     }
@@ -299,13 +362,27 @@ function formatActivityFieldValue(key, value)
 |--------------------------------------------------------------------------
 | Aapke logs me mostly name / userName aa raha hai.
 */
-function getRecordTitle(oldData, newData)
+function getRecordTitle(oldData, newData, moduleName)
 {
     var data = {};
 
     // New first, then old overwrite: old data full DB record hota hai
     $.extend(data, newData);
     $.extend(data, oldData);
+
+    var lr = newData.lr_no || oldData.lr_no || newData.lrnum || oldData.lrnum;
+    if (lr) {
+        return 'LR ' + String(lr).trim();
+    }
+
+    if (
+        String(moduleName).toLowerCase() === 'customer service charge' &&
+        data.customer_id !== undefined &&
+        data.customer_id !== null &&
+        String(data.customer_id).trim() !== ''
+    ) {
+        return formatActivityFieldValue('customer_id', data.customer_id);
+    }
 
     if (
         data.name !== undefined &&
@@ -343,7 +420,9 @@ function getRecordTitle(oldData, newData)
         'login_token',
         'is_login',
         'last_activity',
-        'date'
+        'date',
+        'rate_modifier_charges',
+        'extra_charges'
     ];
 
     var title = '';
@@ -421,7 +500,7 @@ $(document).on('click', '.view-changes-btn', function() {
         return;
     }
 
-    var recordTitle = getRecordTitle(oldData, newData);
+    var recordTitle = getRecordTitle(oldData, newData, moduleName);
 
     $('#activityLogModal .modal-title').text(
         moduleName +
@@ -569,6 +648,19 @@ $(document).on('click', '.view-changes-btn', function() {
         var oldText = formatActivityFieldValue(key, oldValue);
         var newText = formatActivityFieldValue(key, newValue);
 
+        if (key === 'rate_modifier_charges' || key === 'extra_charges') {
+            var oldCharges = (oldText === 'No charges' ? '' : oldText).split('\n').filter(Boolean);
+            var newCharges = (newText === 'No charges' ? '' : newText).split('\n').filter(Boolean);
+            oldCharges = oldCharges.filter(function(charge) {
+                var match = newCharges.indexOf(charge);
+                if (match === -1) return true;
+                newCharges.splice(match, 1);
+                return false;
+            });
+            oldText = oldCharges.join('\n');
+            newText = newCharges.join('\n');
+        }
+
         /*
         | updated_by same ho tab bhi show hoga.
         | Name / Code same ho to show nahi hoga, only actual change dikhega.
@@ -627,6 +719,6 @@ $(document).on('click', '.view-changes-btn', function() {
 
     });
 
-});
+}); 
 
 </script>

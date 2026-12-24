@@ -1,8 +1,8 @@
 <main class="main-content">
     <div class="position-relative ">
-       <?php $planName = $plan ?? ''; if(empty($planName)){$pic=base_url('assets/images/avatars/01.png');}
-             else if($planName=='Startup'){$pic=base_url('assets/images/medal.png');}
-             else if($planName=='Enterprise'){$pic=base_url('assets/images/crown.png');}
+       <?php if(empty($this->plan)){$pic=base_url('assets/images/avatars/01.png');}
+             else if($this->plan=='Startup'){$pic=base_url('assets/images/medal.png');}
+             else if($this->plan=='Enterprise'){$pic=base_url('assets/images/crown.png');}
              else {$pic=base_url('assets/images/trophy.png');}?>
         <nav class="nav navbar navbar-expand-xl navbar-light iq-navbar">
                 <div class="container-fluid navbar-inner">
@@ -10,7 +10,7 @@
                         <!--Logo start-->
                         <div class="logo-main d-flex justify-content-between gap-5">
                             <div class="logo-normal ms-3">
-                                <a href="<?= base_url();?>"> <img src="<?= base_url('uploads/profile/' . ($wconfig->logo ?? '')) ?>" class="w-25" alt="" srcset="">   </a>         
+                                <a href="<?= base_url();?>"> <img src="<?= base_url("uploads/profile/{$this->wconfig->logo}")?>" class="w-25" alt="" srcset="">   </a>         
                             </div>                            
                         </div>
                         <div>
@@ -32,7 +32,7 @@
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profile-setting">
                                     <li> <a class="dropdown-item" href="<?= base_url('dashboard/profile');?>"><i class="fa fa-user text-primary"></i>My Profile</a></li>
                                     <li>  <a class="dropdown-item" href="<?= base_url('plans/');?>"><i class="fa fa-bookmark  text-primary"></i>Shipping Plans</a>    </li>
-                                    <?php  if($user->oauth_provider=="google" && $user->gpass==0){?>
+                                    <?php  if($this->user->oauth_provider=="google" && $this->user->gpass==0){?>
                                         <li> <a class="dropdown-item" href="<?= base_url('dashboard/create_password');?>"><i class="fa fa-key  text-primary"></i>Create Password</a></li>
                                     <?php } else {?>
                                     <li> <a class="dropdown-item" href="<?= base_url('dashboard/change_password');?>"><i class="fa fa-key  text-primary"></i>Change Password</a></li>
@@ -101,11 +101,11 @@
                                     </svg> &nbsp;
                                      
                                     <span> 
-                                        <i class="fa fa-inr " style="font-size: 13px"></i> <?= number_format((float) ($wallet ?? 0), 2);?>
+                                        <i class="fa fa-inr " style="font-size: 13px"></i> <?= number_format($wallet,2);?>
                                     </span>
                                 </a>
                         </li>
-                        <?php $n=0; if($bank==0){$n++;} if(empty($user->gst) || $user->gst=='NA'){$n++;} 
+                        <?php $n=0; if($bank==0){$n++;} if(empty($this->user->gst) || $this->user->gst=='NA'){$n++;} 
                              $n=2;if($n>0){
                         ?>  
                                   <li class="nav-item dropdown border-end">
@@ -141,7 +141,7 @@
                                                     </div>
                                                 </div>
                                             </a><?php }?>
-                                            <?php if(empty($user->gst) || $user->gst=='NA'){  ?>
+                                            <?php if(empty($this->user->gst) || $this->user->gst=='NA'){  ?>
                                             <a href="<?= base_url('kyc');?>" class="iq-sub-card">
                                                 <div class="d-flex align-items-center">                                                     
                                                     <div class="ms-3 w-100">
@@ -178,15 +178,15 @@
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profile-setting">
                                     <li> <a class="dropdown-item" href="<?= base_url('dashboard/profile');?>"><i class="fa fa-user text-primary"></i>My Profile</a></li>
-                                    <?php if(empty($user->gst)  || $user->gst=='NA'){?>
+                                    <?php if(empty($user->gst)  || $this->user->gst=='NA'){?>
                                     <li> <a class="dropdown-item" href="<?= base_url('kyc');?>"><i class="fa fa-user text-primary"></i>KYC</a></li>
-                                    <?php }?>
-                                    <li> <a class="dropdown-item" href="<?= base_url('dashboard/bank');?>"><i class="fa fa-bank  text-primary"></i>Bank Info</a></li>
+                                    <?php }?> 
+                                    <!--<li> <a class="dropdown-item" href="<?= base_url('dashboard/bank');?>"><i class="fa fa-bank  text-primary"></i>Bank Info</a></li>-->
                                     <li> <a class="dropdown-item" href="<?= base_url('plans/');?>"><i class="fa fa-bookmark  text-primary"></i>Shipping Plans</a>    </li>
                                     <li> <a class="dropdown-item" href="<?= base_url('dashboard/agreement');?>"><i class="fa fa-briefcase  text-primary"></i>Agreement</a></li>
                                     <li> <a class="dropdown-item" href="<?= base_url('training');?>"><i class="fa fa-desktop  text-primary"></i>Training</a></li>
                                     <li> <a class="dropdown-item" href="<?= base_url('dashboard/setting');?>"><i class="fa fa-cogs  text-primary"></i>Settings</a></li>
-                                     <?php  if($user->oauth_provider=="google" && $user->gpass==0){?>
+                                     <?php  if($this->user->oauth_provider=="google" && $this->user->gpass==0){?>
                                         <li> <a class="dropdown-item" href="<?= base_url('dashboard/create_password');?>"><i class="fa fa-key  text-primary"></i>Create Password</a></li>
                                     <?php } else {?>
                                     <li> <a class="dropdown-item" href="<?= base_url('dashboard/change_password');?>"><i class="fa fa-key  text-primary"></i>Change Password</a></li>

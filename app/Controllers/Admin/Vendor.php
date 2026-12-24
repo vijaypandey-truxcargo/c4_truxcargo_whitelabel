@@ -1,131 +1,561 @@
-<?php
+<?php include 'Secure.php';
+class vendor extends Secure{
+    function __construct() {  parent::__construct(); }
 
-namespace App\Controllers\Admin;
-
-use CodeIgniter\Exceptions\PageNotFoundException;
-
-class Vendor extends Secure
-{
-    private function guard(string $permission)
+    public function index($count = 0)
     {
-        if (! in_array($permission, $this->permission, true)) return redirect()->to('/admin/dashboard')->with('error', 'You do not have permission to perform this action.')->with('error_class', 'alert-danger');
-        return null;
-    }
-
-    private function render(string $view, array $data): string
-    {
-        $data += ['wconfig' => $this->wconfig, 'permission' => $this->permission]; $GLOBALS['permission'] = $this->permission;
-        return view('admin/header', $data) . view($view, $data) . view('admin/footer');
-    }
-
-    public function index(int $page = 1)
-    {
-        if ($response = $this->guard('View Vendor')) return $response;
-        $page = (int) ($this->request->getGet('page') ?? $page);
-        $session = session();
-        if (strtolower($this->request->getMethod()) === 'post') {
-            $session->set(['filter_vendor_name' => trim((string) $this->request->getPost('name')), 'filter_vendor_code' => trim((string) $this->request->getPost('code')), 'filter_vendor_status' => (string) $this->request->getPost('status')]); $page = 1;
+        if (!in_array("Add Access Control", $GLOBALS['permission'])) {
+            return redirect("admin/login/dashboard");
         }
-        $name = (string) $session->get('filter_vendor_name'); $code = (string) $session->get('filter_vendor_code'); $status = (string) $session->get('filter_vendor_status');
-        $filter = static function ($builder) use ($name, $code, $status): void { if ($name !== '' && $name !== 'All') $builder->where('name', $name); if ($code !== '' && $code !== 'All') $builder->where('code', $code); if ($status !== '' && $status !== 'All') $builder->where('status', $status); };
-        $db = db_connect(); $countBuilder = $db->table('vendor'); $filter($countBuilder); $total = $countBuilder->countAllResults();
-        $page = max(1, $page); $perPage = 10; $builder = $db->table('vendor'); $filter($builder);
-        $rows = $builder->orderBy('id', 'DESC')->limit($perPage, ($page - 1) * $perPage)->get()->getResult();
-        return $this->render('admin/master/vendor', ['page_title' => 'Vendor', 'code' => $rows, 'count' => ($page - 1) * $perPage, 'links' => service('pager')->makeLinks($page, $perPage, $total, 'admin_full'), 'vendor_list' => $this->supportModel->show('vendor', 'ASC'), 'selected_name' => $name, 'selected_code' => $code, 'selected_status' => $status]);
+
+        // FILTER VALUES
+        $selected_name   = $this->input->post('name');
+        $selected_code   = $this->input->post('code');
+        $selected_status = $this->input->post('status');
+
+        if (!empty($this->input->post('apply'))) {
+            $this->session->set_userdata('filter_vendor_name', $selected_name);
+            $this->session->set_userdata('filter_vendor_code', $selected_code);
+            $this->session->set_userdata('filter_vendor_status', $selected_status);
+        }
+
+        $filter_name   = $this->session->userdata('filter_vendor_name');
+        $filter_code   = $this->session->userdata('filter_vendor_code');
+        $filter_status = $this->session->userdata('filter_vendor_status');
+
+        $condition = "1=1";
+
+        if (!empty($filter_name) && $filter_name != "All") {
+            $condition .= " AND name = '".$filter_name."'";
+        }
+
+        if (!empty($filter_code) && $filter_code != "All") {
+            $condition .= " AND code = '".$filter_code."'";
+        }
+
+        if ($filter_status !== "" && $filter_status !== null && $filter_status != "All") {
+            $condition .= " AND status = '".$filter_status."'";
+        }
+
+        // PAGINATION
+        $config["base_url"] = base_url("admin/vendor/index");
+        $config["total_rows"] = $this->supportmodel->getRows('vendor', $condition);
+        $config["per_page"] = 10;
+        $config["uri_segment"] = 4;
+
+        $this->pagination->initialize($config);
+
+        $page = ($this->uri->segment(4)) ? $this->uri->segment(4) : 0;
+
+        $data["count"] = $page;
+        $data["links"] = $this->pagination->create_links();
+
+        $data['code'] = $this->supportmodel->show_limit(
+            'vendor',
+            $config["per_page"],
+            $page,
+            'DESC',
+            $condition
+        );
+
+        // dropdown lists
+        $data['vendor_list'] = $this->supportmodel->show('vendor');
+
+        // selected values 
+        $data['selected_name']   = $filter_name;
+        $data['selected_code']   = $filter_code;
+        $data['selected_status'] = $filter_status;
+
+        $this->load->view('admin/header', ['page_title' => 'Vendor']);
+        $this->load->view('admin/master/vendor', $data);
+        $this->load->view('admin/footer');
     }
 
-    public function add_vendor()
-    {
-        if ($response = $this->guard('Add Vendor')) return $response;
-        return $this->render('admin/master/add_vendor', ['page_title' => 'Add Vendor'] + $this->formLists());
+    public function add_vendor(){
+        if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
+        $companies =   $this->supportmodel->show_condition('company','ASC',array('status'=> 1));
+        $hub =   $this->supportmodel->show_condition('hub','ASC',array('status'=> 1));
+        $this->load->view('admin/header',  ['page_title' => 'Add Vendor']); 
+        $this->load->view('admin/master/add_vendor',compact('companies','hub')); 
+        $this->load->view('admin/footer'); 
     }
 
-    public function insert_vendor()
-    {
-        if ($response = $this->guard('Add Vendor')) return $response;
-        if (! $this->validate($this->rules())) return $this->validationRedirect();
-        $data = $this->vendorData(); $data['created_at'] = date('Y-m-d H:i:s');
-        if ($this->supportModel->insert('vendor', $data)) { $this->log('INSERT', null, $data); return redirect()->to('/admin/vendor')->with('error', 'Successfully Added.')->with('error_class', 'alert-success'); }
-        return redirect()->back()->withInput()->with('error', 'Failed To Add.')->with('error_class', 'alert-danger');
+    public function insert_vendor(){
+        $post = $this->input->post();    
+        
+        if (!$this->normalizeVendorMinimums($post)) {
+            $this->session->set_flashdata('error', 'Enter at least one of Minimum Weight or Min Freight. Values must be non-negative numbers.');
+            $this->session->set_flashdata('error_class', 'alert-danger');
+            return redirect('admin/vendor/add_vendor');
+        }
+        if (!$this->normalizeAirService($post)) {
+            return redirect('admin/vendor/add_vendor');
+        }
+        unset($post['max_weight'], $post['mode'], $post['min_weight'], $post['min_freight']);
+        $post['mode'] = '0';
+        $post['min_weight'] = 0;
+        $post['max_weight'] = 0;
+        $air_divisor = $this->input->post('air_divisor');
+        $sfc_divisor = $this->input->post('sfc_divisor');
+
+       if (
+            ($air_divisor !== '' && !preg_match('/^\d{4}$/', $air_divisor)) ||
+            ($sfc_divisor !== '' && !preg_match('/^\d{4}$/', $sfc_divisor))
+        )
+        { 
+            $this->session->set_flashdata('error', 'Divisor must be exactly 4 digits.');
+            $this->session->set_flashdata('error_class', 'alert-danger');
+            return redirect('admin/vendor/add_vendor');
+        }
+        
+       
+        unset($post['submit']);
+
+        if ($this->supportmodel->insert('vendor', $post)) {
+             
+            $activityData = [
+                'user_id' => $this->session->userdata('user_id'),
+                'user_name' => $this->session->userdata('admin_user')->userName,
+                'module_name' => 'Vendor',
+                'action_type' => 'INSERT',
+                'old_data' => null,
+                'new_data' => json_encode($post),
+                'ip_address' => $this->input->ip_address(),
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+    
+            $this->supportmodel->save_activity_log($activityData);
+            $this->session->set_flashdata('error','Successfully Added.');
+            $this->session->set_flashdata('error_class','alert-success');
+            return redirect('admin/vendor');
+        }else{
+            $this->session->set_flashdata('error','Failed To Add.');
+            $this->session->set_flashdata('error_class','alert-danger');
+            return redirect('admin/vendor/add_vendor');
+        }
+
     }
 
-    public function edit_vendor(int $id)
-    {
-        if ($response = $this->guard('Edit Vendor')) return $response;
-        $vendor = $this->supportModel->find('vendor', $id); if (! $vendor) throw PageNotFoundException::forPageNotFound('Vendor was not found.');
-        return $this->render('admin/master/edit_vendor', ['page_title' => 'Edit Vendor', 'vendor' => $vendor] + $this->formLists());
+    public function edit_vendor($id){
+        if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
+        $this->load->view('admin/header');
+        $vendor = $this->supportmodel->find('vendor',$id);
+        $companies =   $this->supportmodel->show_condition('company','ASC',array('status'=> 1));
+        $hub =   $this->supportmodel->show_condition('hub','ASC',array('status'=> 1));
+        $this->load->view('admin/master/edit_vendor', compact('vendor','companies','hub'));
+        $this->load->view('admin/footer');
     }
 
-    public function update_vendor(int $id)
-    {
-        if ($response = $this->guard('Edit Vendor')) return $response;
-        $old = $this->supportModel->find('vendor', $id); if (! $old) throw PageNotFoundException::forPageNotFound('Vendor was not found.');
-        if (! $this->validate($this->rules())) return $this->validationRedirect();
-        $data = $this->vendorData();
-        if ($this->supportModel->update('vendor', $data, $id)) { $this->log('UPDATE', (array) $old, $data); return redirect()->to('/admin/vendor')->with('error', 'Successfully Updated.')->with('error_class', 'alert-success'); }
-        return redirect()->back()->withInput()->with('error', 'Failed To Update.')->with('error_class', 'alert-danger');
+    public function update_vendor($id){
+
+        $post= $this->input->post();
+        $oldData = $this->supportmodel->find('vendor', $id);
+        if (!$this->normalizeVendorMinimums($post)) {
+            $this->session->set_flashdata('error', 'Enter at least one of Minimum Weight or Min Freight. Values must be non-negative numbers.');
+            $this->session->set_flashdata('error_class', 'alert-danger');
+            return redirect('admin/vendor/edit_vendor/'.(int) $id);
+        }
+        if (!$this->normalizeAirService($post)) {
+            return redirect('admin/vendor/edit_vendor/'.(int)$id);
+        }
+        unset($post['max_weight'], $post['mode'], $post['min_weight'], $post['min_freight']);
+        $air_divisor = $this->input->post('air_divisor');
+        $sfc_divisor = $this->input->post('sfc_divisor');
+
+        if (
+            ($air_divisor !== '' && !preg_match('/^\d{4}$/', $air_divisor)) ||
+            ($sfc_divisor !== '' && !preg_match('/^\d{4}$/', $sfc_divisor))
+        )
+        {
+            $this->session->set_flashdata('error', 'Divisor must be exactly 4 digits.');
+            $this->session->set_flashdata('error_class', 'alert-danger');
+            return redirect("admin/vendor/edit_vendor/{$id}");
+        }
+
+         unset($post['submit']);
+         unset($post['Update']);
+         if($this->supportmodel->update('vendor',$post,$id)){
+
+            $logOldData = (array) $oldData;
+                $logNewData = $post;
+                $activityData = [
+    
+                'user_id' => $this->session->userdata('user_id'),
+                'user_name' => $this->session->userdata('admin_user')->userName,
+                'module_name' => 'Vendor',
+                'action_type' => 'UPDATE',
+                'old_data' => json_encode($logOldData),
+                'new_data' => json_encode($logNewData),
+                'ip_address' => $this->input->ip_address(),
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+    
+            // SAVE ACTIVITY LOG
+            $this->supportmodel->save_activity_log($activityData);
+
+             $this->session->set_flashdata('error','Successfully Updated.');
+             $this->session->set_flashdata('error_class','alert-success');
+            return redirect('admin/vendor');
+         }
+        else {
+            $this->session->set_flashdata('error','Failed To Add.');
+            $this->session->set_flashdata('error_class','alert-danger');
+            return redirect("admin/vendor/edit_vendor/{$id}");
+        }
     }
 
-    public function delete_vendor()
-    {
-        if ($response = $this->guard('Delete Vendor')) return $response;
-        $id = (int) $this->request->getPost('id'); $old = $this->supportModel->find('vendor', $id);
-        if ($old && $this->supportModel->delete('vendor', $id)) { $this->log('DELETE', (array) $old, null); return redirect()->to('/admin/vendor')->with('error', 'Successfully Deleted.')->with('error_class', 'alert-success'); }
-        return redirect()->to('/admin/vendor')->with('error', 'Failed To Delete.')->with('error_class', 'alert-danger');
+    public function delete_vendor(){
+        $id = $this->input->post('id');
+        $oldData = $this->supportmodel->find('vendor', $id);
+        if ($this->supportmodel->delete('vendor', $id)) {
+            $logOldData = (array) $oldData;
+            $activityData = [
+
+                'user_id' => $this->session->userdata('user_id'),
+                'user_name' => $this->session->userdata('admin_user')->userName,
+                'module_name' => 'Vendor',
+                'action_type' => 'DELETE',
+                'old_data' => json_encode($logOldData),
+                'new_data' => null,
+                'ip_address' => $this->input->ip_address(),
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+            $this->supportmodel->save_activity_log($activityData);
+            $this->session->set_flashdata('error','Successfully Delete.');
+            $this->session->set_flashdata('error_class','alert-success');
+            
+
+        }else{
+
+            $this->session->set_flashdata('error','Failed To Delete.');
+            $this->session->set_flashdata('error_class','alert-danger');
+        
+        }
+            return redirect('admin/vendor');
+        
     }
+
 
     public function export_all()
     {
-        if ($response = $this->guard('Export Vendor')) return $response;
-        $companies = []; foreach ($this->supportModel->show('company', 'ASC') as $item) $companies[$item->id] = $item->name;
-        $hubs = []; foreach ($this->supportModel->show('hub', 'ASC') as $item) $hubs[$item->id] = $item->name;
-        $stream = fopen('php://temp', 'w+'); fputcsv($stream, ['#','Vendor Name','Vendor Code','Email','Phone','Address','Vendor Type','Company Name','Destination Hub','AIR Divisor','SFC Divisor','FREIGHT','Min Weight','Max Weight','Status','Created At']);
-        foreach ($this->supportModel->show('vendor', 'DESC') as $i => $row) fputcsv($stream, [$i + 1, $row->name ?? '', $row->code ?? '', $row->email ?? '', $row->phone ?? '', $row->address ?? '', $row->vendor_type ?? '', $companies[$row->company ?? 0] ?? '', $hubs[$row->destination_hub ?? 0] ?? '', $row->air_divisor ?? '', $row->sfc_divisor ?? '', $row->min_freight ?? '', $row->min_weight ?? '', $row->max_weight ?? '', ($row->status ?? 0) == 1 ? 'Active' : 'Inactive', $row->created_at ?? '']);
-        rewind($stream); $csv = stream_get_contents($stream); fclose($stream);
-        return $this->response->setHeader('Content-Type', 'text/csv')->setHeader('Content-Disposition', 'attachment; filename="vendor_' . date('Ymd_His') . '.csv"')->setBody($csv);
+        $vendors = $this->supportmodel->show('vendor', 'DESC');
+
+        $filename = 'vendor_' . date('Ymd_His') . '.csv';
+
+        header('Content-Type: text/csv');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+
+        $output = fopen('php://output', 'w');
+
+        // CSV Header (Correct Fields)
+        fputcsv($output, [
+            '#',
+            'Vendor Name',
+            'Vendor Code',
+            'Email',
+            'Phone',
+            'Address',
+            'Vendor Type',
+            'Company Name',
+            'Company Code',
+            'Destination Hub',
+            'Hub Code',
+            'AIR-Divisor',
+            'SFC-Divisor',
+            'Surface Minimum Weight',
+            'Surface Min Freight',
+            'DP Minimum Weight',
+            'DP Min Freight',
+            'APEX Minimum Weight',
+            'APEX Min Freight',
+            'Status',
+            'Created At'
+        ]);
+
+        $i = 1;
+
+        foreach ($vendors as $row) {
+
+            // Fetch Company Name
+            $company = $this->supportmodel->search('company', ['id' => $row->company]);
+            $company = is_array($company) ? ($company[0] ?? null) : $company;
+            $company_name = $company->name ?? '';
+
+            // Fetch Hub Name
+            $hub = $this->supportmodel->search('hub', ['id' => $row->destination_hub]);
+            $hub = is_array($hub) ? ($hub[0] ?? null) : $hub;
+            $hub_name = $hub->name ?? '';
+
+            fputcsv($output, [
+                $i++,
+                $row->name ?? '',
+                $row->code ?? '',
+                $row->email ?? '',
+                $row->phone ?? '',
+                $row->address ?? '',
+                $row->vendor_type ?? '',
+                $company_name,
+                $company->code ?? '',
+                $hub_name,
+                $hub->code ?? '',
+                $row->air_divisor ?? '',
+                $row->sfc_divisor ?? '',
+                $row->surface_min_weight ?? '',
+                $row->surface_min_freight ?? '',
+                $row->dp_min_weight ?? '',
+                $row->dp_min_freight ?? '',
+                $row->apex_min_weight ?? '',
+                $row->apex_min_freight ?? '',
+                $row->status == 1 ? 'Active' : 'Inactive',
+                $row->created_at ?? ''
+            ]);
+        }
+
+        fclose($output);
+        exit;
     }
 
-    public function export_sample_vendor()
-    {
-        if ($response = $this->guard('Add Vendor')) return $response;
-        $path = ROOTPATH . 'assets/sample-import-vendor.csv';
-        if (! is_file($path)) return redirect()->to('/admin/vendor')->with('error', 'Sample file was not found.')->with('error_class', 'alert-danger');
-        return $this->response->download($path, null);
+
+    public function export_sample_vendor(){
+        $this->load->helper('download');
+        $file_path = FCPATH . 'assets/sample-import-vendor.csv';
+        if (file_exists($file_path)) {
+            force_download($file_path, NULL);
+        } else {
+            $this->session->set_flashdata('error', 'Some thing went wrong. Please try again.');
+            $this->session->set_flashdata('error_class','alert-danger');
+            redirect('admin/vendor');
+        }
     }
 
     public function import_vendor()
     {
-        if ($response = $this->guard('Add Vendor')) return $response;
-        $file = $this->request->getFile('file');
-        if (! $file || ! $file->isValid() || strtolower($file->getExtension()) !== 'csv') return redirect()->to('/admin/vendor')->with('error', 'Please upload a valid CSV file.')->with('error_class', 'alert-danger');
-        $handle = fopen($file->getTempName(), 'r'); $header = fgetcsv($handle);
-        if (! $header) return redirect()->to('/admin/vendor')->with('error', 'CSV file is empty.')->with('error_class', 'alert-danger');
-        $header = array_map(static fn ($value) => trim((string) $value), $header); $inserted = $updated = $skipped = 0; $rowNumber = 1; $skipReasons = [];
-        while (($values = fgetcsv($handle)) !== false) {
-            $rowNumber++;
-            if (count($values) !== count($header)) { $skipped++; $skipReasons[] = "Row {$rowNumber}: column count does not match the header"; continue; }
-            $row = array_combine($header, $values); $code = trim((string) ($row['Vendor Code'] ?? '')); $air = trim((string) ($row['AIR-Divisor'] ?? '')); $sfc = trim((string) ($row['SFC-Divisor'] ?? ''));
-            $companyCode = trim((string) ($row['Company Code'] ?? '')); $hubCode = trim((string) ($row['Hub Code'] ?? ''));
-            $company = $this->supportModel->search('company', ['code' => $companyCode]); $hub = $this->supportModel->search('hub', ['code' => $hubCode]);
-            if ($code === '') { $skipped++; $skipReasons[] = "Row {$rowNumber}: Vendor Code is empty"; continue; }
-            if (! $company) { $skipped++; $skipReasons[] = "Row {$rowNumber} ({$code}): Company Code '{$companyCode}' was not found"; continue; }
-            if (! $hub) { $skipped++; $skipReasons[] = "Row {$rowNumber} ({$code}): Hub Code '{$hubCode}' was not found"; continue; }
-            if ($air !== '' && ! preg_match('/^\d{4}$/', $air)) { $skipped++; $skipReasons[] = "Row {$rowNumber} ({$code}): AIR-Divisor must be exactly 4 digits"; continue; }
-            if ($sfc !== '' && ! preg_match('/^\d{4}$/', $sfc)) { $skipped++; $skipReasons[] = "Row {$rowNumber} ({$code}): SFC-Divisor must be exactly 4 digits"; continue; }
-            $statusValue = trim((string) ($row['Status'] ?? '')); $data = ['name' => trim((string) ($row['Vendor Name'] ?? '')), 'code' => $code, 'email' => trim((string) ($row['Email'] ?? '')), 'phone' => trim((string) ($row['Phone'] ?? '')), 'address' => trim((string) ($row['Address'] ?? '')), 'vendor_type' => trim((string) ($row['Vendor Type'] ?? '')), 'destination_hub' => $hub->id, 'company' => $company->id, 'air_divisor' => $air, 'sfc_divisor' => $sfc, 'min_weight' => trim((string) ($row['Min-Weight'] ?? '')), 'max_weight' => trim((string) ($row['Max-Weight'] ?? '')), 'min_freight' => trim((string) ($row['Freight'] ?? '')), 'status' => $statusValue === '1' || strcasecmp($statusValue, 'Active') === 0 ? 1 : 0];
-            $existing = $this->supportModel->search('vendor', ['code' => $code]);
-            if ($existing) { if ($this->supportModel->update('vendor', $data, $existing->id)) { $this->log('UPDATE WHILE IMPORT', (array) $existing, $data); $updated++; } else $skipped++; }
-            else { $data['created_at'] = date('Y-m-d H:i:s'); if ($this->supportModel->insert('vendor', $data)) { $this->log('INSERT WHILE IMPORT', null, $data); $inserted++; } else $skipped++; }
+        if ($this->input->post('importSubmit')) {
+
+            if (!isset($_FILES['file']) || $_FILES['file']['error'] != 0) {
+                $this->session->set_flashdata('error', 'No file uploaded.');
+                $this->session->set_flashdata('error_class', 'alert-danger');
+                redirect('admin/vendor');
+            }
+
+            $filePath = $_FILES['file']['tmp_name'];
+
+            $raw = file_get_contents($filePath);
+            $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw);
+            file_put_contents($filePath, $raw);
+
+            $csv = array_map('str_getcsv', file($filePath));
+
+            if (empty($csv) || count($csv) < 2) {
+                $this->session->set_flashdata('error', 'CSV file is empty.');
+                $this->session->set_flashdata('error_class', 'alert-danger');
+                redirect('admin/vendor');
+            }
+
+            $header = array_map('trim', $csv[0]);
+            $serviceColumns = ["Surface Minimum Weight","Surface Min Freight","DP Minimum Weight","DP Min Freight","APEX Minimum Weight","APEX Min Freight"];
+            $usesServiceColumns = (bool) array_intersect($serviceColumns, $header);
+            if ($usesServiceColumns && array_diff($serviceColumns, $header)) {
+                $this->session->set_flashdata('error', 'Missing service minimum columns. Please use the vendor sample CSV.');
+                $this->session->set_flashdata('error_class', 'alert-danger');
+                return redirect('admin/vendor');
+            }
+            $csvData = [];
+
+            for ($i = 1; $i < count($csv); $i++) {
+                if (count($csv[$i]) == count($header)) {
+                    $csvData[] = array_combine($header, $csv[$i]);
+                }
+            }
+
+            $insertCount = $updateCount = $rowCount = $invalidDivisorCount = 0;
+            $companyNotFoundCount = $hubNotFoundCount = 0;
+
+            $missingCompanies = [];
+            $missingHubs = [];
+            $invalidDivisors = [];
+            $invalidModeCount = 0;
+            $invalidMinimumCount = 0;
+
+            foreach ($csvData as $row) {
+
+                $rowCount++;
+
+                $divisor = '';
+
+                $airDivisor = trim($row['AIR-Divisor']);
+                $sfcDivisor = trim($row['SFC-Divisor']);
+
+                if (
+                    ($airDivisor !== '' && !preg_match('/^\d{4}$/', $airDivisor)) ||
+                    ($sfcDivisor !== '' && !preg_match('/^\d{4}$/', $sfcDivisor))
+                ) {
+                    $invalidDivisorCount++;
+                    $invalidDivisors[] = $row['Vendor Code'];
+                    continue;
+                }
+
+                $modeName = strtoupper(trim((string) ($row['Mode'] ?? '')));
+                $vendorMode = in_array($modeName, ['AIR', '1'], TRUE) ? 1 : (in_array($modeName, ['SURFACE', '2'], TRUE) ? 2 : 0);
+                $airService = $vendorMode === 1 ? strtoupper(trim((string) ($row['Air Service'] ?? ''))) : NULL;
+                if (!$usesServiceColumns && (!$vendorMode || ($vendorMode === 1 && !in_array($airService, ['APEX', 'DP'], TRUE)))) {
+                    $invalidModeCount++;
+                    continue;
+                }
+                $status = ($row['Status'] == 'Active') ? 1 : 0;
+
+                $company = $this->supportmodel->search('company',['code' => trim($row['Company Code'])] );
+
+                if (empty($company)) {
+                    $companyNotFoundCount++;
+                    $missingCompanies[] = $row['Company Code'];
+                    continue;
+                }
+
+                $company = is_array($company) ? $company[0] : $company;
+                $company_id = $company->id;
+
+                $hub = $this->supportmodel->search('hub', ['code' => trim($row['Hub Code'])]);
+
+                if (empty($hub)) {
+                    $hubNotFoundCount++;
+                    $missingHubs[] = $row['Hub Code'];
+                    continue;
+                }
+
+                $hub = is_array($hub) ? $hub[0] : $hub;
+                $hub_id = $hub->id;
+
+                $memData = [
+                    'name'            => $row['Vendor Name'],
+                    'code'            => $row['Vendor Code'],
+                    'email'           => $row['Email'],
+                    'phone'           => $row['Phone'],
+                    'address'         => $row['Address'],
+                    'vendor_type'     => $row['Vendor Type'],
+                    'destination_hub' => $hub_id,
+                    'company'         => $company_id,
+                    'air_divisor'         => $airDivisor,
+                    'sfc_divisor'         => $sfcDivisor,
+                    'status'          => $status
+                ];
+
+                if ($usesServiceColumns) {
+                    foreach ($serviceColumns as $column) {
+                        $field = strtolower(str_replace(['Minimum', ' '], ['Min', '_'], $column));
+                        $memData[$field] = $row[$column];
+                    }
+                } else {
+                    $prefix = $vendorMode === 2 ? 'surface' : strtolower($airService);
+                    $memData[$prefix . '_min_weight'] = $row['Minimum Weight'] ?? $row['Min-Weight'] ?? '';
+                    $memData[$prefix . '_min_freight'] = $row['Min Freight'] ?? $row['Freight'] ?? '';
+                }
+                if (!$this->normalizeVendorMinimums($memData)) {
+                    $invalidMinimumCount++;
+                    continue;
+                }
+
+                // Check vendor exists
+                $condition = ['code' => $row['Vendor Code']];
+                $prev = $this->supportmodel->getRows('vendor', $condition);
+                $prevVendor = $this->db->where($condition)->get('vendor')->row_array();
+
+                if ($prev > 0) {
+
+                    if ($this->supportmodel->update_condition('vendor', $memData, $condition)) {
+                        $updateCount++;
+
+                        $activityData = [
+                            'user_id'     => $this->session->userdata('user_id'),
+                            'user_name'   => $this->session->userdata('admin_user')->userName,
+                            'module_name' => 'UPDATE WHILE IMPORT VENDOR',
+                            'action_type' => 'UPDATE',
+                            'old_data'    => json_encode($prevVendor),
+                            'new_data'    => json_encode($memData),
+                            'ip_address'  => $this->input->ip_address(),
+                            'created_at'  => date('Y-m-d H:i:s')
+                        ];
+
+                        $this->supportmodel->save_activity_log($activityData);
+                    }
+
+                } else {
+
+                    $memData['max_weight'] = 0;
+                    $memData += ['mode' => '0', 'min_weight' => 0, 'max_weight' => 0];
+                    if ($this->supportmodel->insert('vendor', $memData)) {
+                        $insertCount++;
+
+                        $activityData = [
+                            'user_id'     => $this->session->userdata('user_id'),
+                            'module_name' => 'INSERT WHILE IMPORT VENDOR',
+                            'action_type' => 'INSERT',
+                            'old_data'    => null,
+                            'new_data'    => json_encode($memData),
+                            'ip_address'  => $this->input->ip_address(),
+                            'created_at'  => date('Y-m-d H:i:s')
+                        ];
+
+                        $this->supportmodel->save_activity_log($activityData); 
+                    }
+                }
+            }
+
+            $msg  = "<b>Vendor Import Summary:</b><br>";
+            $msg .= "Total Rows: $rowCount<br>";
+            $msg .= "Inserted: $insertCount<br>";
+            $msg .= "Updated: $updateCount<br>";
+            $msg .= "Invalid Divisor ($invalidDivisorCount)<br>";
+            $msg .= "Missing/invalid Minimum Weight or Min Freight: $invalidMinimumCount<br>";
+            $msg .= "Invalid Mode/Air Service: $invalidModeCount (Air requires APEX or DP)<br>";
+            $msg .= "Company Not Found: $companyNotFoundCount<br>";
+            $msg .= "Hub Not Found: $hubNotFoundCount<br>";
+            if (!empty($invalidDivisors)) {
+                $msg .= "<br><b>Invalid Divisor (Must be 4 digits) – Service Codes:</b> " . implode(', ', $invalidDivisors);
+            }
+            if (!empty($missingCompanies)) {
+                $msg .= "<b>Missing Companies:</b> " . implode(', ', $missingCompanies) . "<br>";
+            }
+            if (!empty($missingHubs)) {
+                $msg .= "<b>Missing Hubs:</b> " . implode(', ', $missingHubs) . "<br>";
+            }
+
+            $this->session->set_flashdata('error', $msg);
+            $this->session->set_flashdata('error_class', 'alert-success');
+
+            redirect('admin/vendor');
         }
-        fclose($handle);
-        $message = "Import complete. Inserted: {$inserted}, Updated: {$updated}, Skipped: {$skipped}.";
-        if ($skipReasons !== []) $message .= '<br><strong>Skipped reasons:</strong><br>' . implode('<br>', array_map('esc', $skipReasons));
-        return redirect()->to('/admin/vendor')->with('error', $message)->with('error_class', $skipped > 0 ? 'alert-warning' : 'alert-success');
+
+        redirect('admin/vendor');
     }
 
-    private function formLists(): array { return ['companies' => $this->supportModel->show_condition('company', 'ASC', ['status' => 1]), 'hub' => $this->supportModel->show_condition('hub', 'ASC', ['status' => 1]), 'mode' => $this->supportModel->show_condition('mode', 'ASC', ['status' => 1])]; }
-    private function rules(): array { return ['name' => 'required', 'code' => 'required', 'email' => 'required|valid_email', 'phone' => 'required', 'address' => 'required', 'vendor_type' => 'required', 'destination_hub' => 'required|integer', 'company' => 'required|integer', 'air_divisor' => 'permit_empty|exact_length[4]|numeric', 'sfc_divisor' => 'permit_empty|exact_length[4]|numeric', 'min_weight' => 'required|decimal', 'max_weight' => 'required|decimal', 'status' => 'required|in_list[0,1]']; }
-    private function vendorData(): array { $data = []; foreach (['name','code','email','phone','address','vendor_type','air_divisor','sfc_divisor','min_freight','min_weight','max_weight'] as $field) $data[$field] = trim((string) $this->request->getPost($field)); $data['destination_hub'] = (int) $this->request->getPost('destination_hub'); $data['company'] = (int) $this->request->getPost('company'); $data['status'] = (int) $this->request->getPost('status'); return $data; }
-    private function validationRedirect() { return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()))->with('error_class', 'alert-danger'); }
-    private function log(string $action, ?array $old, ?array $new): void { $admin = session()->get('admin_user'); $this->supportModel->insert('activity_logs', ['user_id' => session()->get('admin_login_id'), 'user_name' => $admin->userName ?? '', 'module_name' => 'Vendor', 'action_type' => $action, 'old_data' => $old ? json_encode($old) : null, 'new_data' => $new ? json_encode($new) : null, 'ip_address' => $this->request->getIPAddress(), 'created_at' => date('Y-m-d H:i:s')]); }
+
+    private function normalizeAirService(array &$post)
+    {
+        if (!array_key_exists('air_service', $post)) return true;
+        if (!in_array($post['air_service'], ['', 'DP', 'APEX'], true)) {
+            $this->session->set_flashdata('error', 'Select a valid Blue Dart air service.');
+            $this->session->set_flashdata('error_class', 'alert-danger');
+            return false;
+        }
+        if ($post['air_service'] === '') $post['air_service'] = null;
+        return true;
+    }
+
+    private function normalizeVendorMinimums(array &$post)
+    {
+        $hasMinimum = false;
+        foreach (['surface', 'dp', 'apex'] as $service) {
+            foreach (['min_weight' => 8, 'min_freight' => 9] as $suffix => $digits) {
+                $field = $service . '_' . $suffix;
+                if (!array_key_exists($field, $post)) continue;
+                if (!is_scalar($post[$field])) return false;
+                $value = trim((string) $post[$field]);
+                if ($value !== '' && !preg_match('/^\d{1,' . $digits . '}(?:\.\d{1,2})?$/D', $value)) return false;
+                $post[$field] = $value === '' ? null : $value;
+                if ($value !== '') $hasMinimum = true;
+            }
+        }
+        return $hasMinimum;
+    }
 }

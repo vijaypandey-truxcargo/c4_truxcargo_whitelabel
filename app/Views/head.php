@@ -41,8 +41,7 @@
               ob.value = ob.value.replace(invalidChars,"");
             }
         }
-        var csrfName = '<?= csrf_token() ?>';
-        var csrfHash = '<?= csrf_hash() ?>';
+        var csrfName = '<?php echo $this->security->get_csrf_token_name(); ?>', csrfHash = '<?php echo $this->security->get_csrf_hash(); ?>';
         document.addEventListener("contextmenu", function(e){
             e.preventDefault();
         }, false);   

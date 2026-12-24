@@ -8,8 +8,8 @@
             <div class="clearfix"></div>
             <div class="col-lg-12">
                 <?php
-                    $error = session()->getFlashdata('error');
-                    $error_class = session()->getFlashdata('error_class');
+                    $error = $this->session->flashdata('error');
+                    $error_class = $this->session->flashdata('error_class');
                     if ($error):
                 ?>
                 <div class="alert alert-dismissible <?= $error_class; ?>">
@@ -109,11 +109,11 @@
                                   <select name="mode" class="form-control" required>
                                 <option value="">SELECT...</option>
                                     <?php foreach ($mode as $c): ?>
-                                        <option value="<?= $c->name ?>" <?= ($service->mode == $c->name) ? 'selected' : '' ?>>
-                                            <?= $c->name ?>
+                                        <?php $modeName = trim($c->name); ?>
+                                        <option value="<?= html_escape($modeName) ?>" <?= strcasecmp(trim((string) $service->mode), $modeName) === 0 ? 'selected' : '' ?>>
+                                            <?= html_escape($modeName) ?>
                                         </option>
                                     <?php endforeach; ?>
-                                </option>    
                             </select>
                             </div>
 

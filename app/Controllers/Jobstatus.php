@@ -1,17 +1,7 @@
-<?php
-
-namespace App\Controllers;
-
-use App\Models\SupportModel;
-
-class Jobstatus extends BaseController
-{
-    protected $supportmodel;
-
-    public function __construct()
-    {
-        helper(['url', 'form', 'common', 'download']);
-        $this->supportmodel = new SupportModel();
+<?php   include 'Common.php';
+class Jobstatus extends Common{
+    function __construct() {
+        parent::__construct();  
     }
     public function index(){  
       $num = $this->supportmodel->getRows('order_waybills',array('status'=>'Processing')); 
@@ -50,8 +40,8 @@ class Jobstatus extends BaseController
           $data = array('username'=>$detail->username, 'password'=>$detail->password);
           $data_json = json_encode($data);
           $output = $this->curl_post($apiurl, '',$data_json);
-        //      echo '<pre>';
-        //  print_r($output);
+             echo '<pre>';
+         print_r($output);
            if(array_key_exists("success",$output) && $output['success']==1){
                  echo '<br>'.$detail->username.'<br>';
           echo   $jwt= $output['data']['jwt'];
@@ -60,7 +50,44 @@ class Jobstatus extends BaseController
            else { echo '<br>'.$detail->username.'<br>';}
       }
        $this->supportmodel->update('xprestoken',array('token'=>'token_generate '.date('Y-m-d h:i:s')), 8);
+       $this->dtdc_token();
       $this->bluedart_token();
+    }
+    
+    protected function fetch_dtdc_token($username, $password) {
+        $url = 'https://blktracksvc.dtdc.com/dtdc-api/api/dtdc/authenticate?'.http_build_query([
+            'username'=>$username, 'password'=>$password
+        ], '', '&', PHP_QUERY_RFC3986);
+        $curl = curl_init($url);
+        curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_CONNECTTIMEOUT=>10,
+            CURLOPT_TIMEOUT=>30, CURLOPT_SSL_VERIFYPEER=>true, CURLOPT_SSL_VERIFYHOST=>2,
+            CURLOPT_HTTPHEADER=>['Accept: text/plain']]);
+        $raw = curl_exec($curl);
+        $http = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        curl_close($curl);
+        if ($raw === false || $http !== 200) return false;
+        $token = trim($raw);
+        // Authentication returns plain text, not JSON. Never save an error page as a token.
+        if (!preg_match('/^'.preg_quote($username, '/').':[A-Za-z0-9_-]+$/D', $token)) return false;
+        return $token;
+    }
+ 
+    public function dtdc_token() {
+        $accounts = $this->supportmodel->select_rows('b2b-partner', 'id,username,password', 'ASC', "UPPER(title) LIKE '%DTDC%'");
+        if (!$accounts) { echo 'DTDC account not configured.'; return; }
+        foreach ($accounts as $account) {
+            if (empty($account->username) || empty($account->password)) {
+                echo 'DTDC username/password missing. Existing token unchanged.<br>';
+                continue;
+            }
+            $token = $this->fetch_dtdc_token($account->username, $account->password);
+            if ($token === false) {
+                echo 'DTDC authentication failed. Existing token unchanged.<br>';
+                continue;
+            }
+            $saved = $this->db->where('id', $account->id)->update('b2b-partner', ['jwt'=>$token]);
+            echo $saved ? 'DTDC token updated successfully.<br>' : 'DTDC token could not be saved.<br>';
+        }
     }
     
      public function bluedart_token(){
@@ -1038,32 +1065,19 @@ class Jobstatus extends BaseController
                 $this->supportmodel->insert('b2b_memo_billing',$memo);
                 $this->supportmodel->delete_condition('cn_pro',$con);
             
-            $this->load->library('email'); 
-          
-            $config = array(
-                'protocol'  => 'ssmtp',
-                'smtp_host' => 'ssl://ssmtp.googlemail.com',
-                'smtp_port' => 465,
-                'smtp_user' => $wconfig->email,
-                'smtp_pass' => $wconfig->password,
-                'mailtype'  => 'html',
-                'charset'   => 'utf-8',
-                'starttls'  => true,
-                'newline'   => "\r\n"
-            );
-            $this->email->initialize($config);
-            $this->email->set_mailtype("html");
+            $this->load->helper('email_configuration');
             $subject = 'CN against Invoice NO :'.$invoice->title.$invoice->invoice_no;
-            $htmlContent = '<p>Dear '.$user->first.',</p>';
-            $htmlContent .= '<p>We have issued CN number '.$prefix.$cn.' for the sum of Rs. '.$amount.' with reference to invoice number '.$invoice->title.$invoice->invoice_no.'.</p>';
-             $htmlContent .= '<p>You are requested to acknowledge the receipt of the letter.</p><p>Please feel free to contact us @ +91-'.$wconfig->phone.'</p><br><p>Thank You,<br> Warm Regards,<br> '.$wconfig->company.' TEAM</p>';
+            $htmlContent = '<p>Dear '.html_escape((string) $user->first).',</p>';
+            $htmlContent .= '<p>We have issued CN number '.html_escape((string) $prefix).html_escape((string) $cn).' for the sum of Rs. '.html_escape((string) $amount).' with reference to invoice number '.html_escape((string) $invoice->title).html_escape((string) $invoice->invoice_no).'.</p>';
+             $htmlContent .= '<p>You are requested to acknowledge the receipt of the letter.</p><p>Please feel free to contact us @ +91-'.html_escape((string) $wconfig->phone).'</p><br><p>Thank You,<br> Warm Regards,<br> '.html_escape((string) $wconfig->company).' TEAM</p>';
 
-            $this->email->to($user->email);
-            $this->email->from($wconfig->email,$wconfig->company);
-            $this->email->subject($subject);
-            $this->email->message($htmlContent); 
-            if($this->email->send()){$msg1 = 'Successfully  Created CN and mail too !'; }
-           
+            if (send_configured_email($user->email, $subject, $htmlContent)) {
+                $msg1 = 'Successfully created CN and notification email accepted by server.';
+            } else {
+                $msg1 = 'Successfully created CN, but notification email could not be sent.';
+                log_message('error', 'Processed credit note notification email failed for invoice ID '.(int) $invoice->id.'.');
+            }
+
             $contacts=$user->phone;
             if($contacts!='9999999999' && !empty($contacts) &&  $contacts!='9999999990'){
               $event='CN';
@@ -1123,8 +1137,17 @@ class Jobstatus extends BaseController
         $condition = "panel like '%Bluedart%' and status='Complete' and awb_status IN ('Pending','Dispatched')";
         $data = $this->supportmodel->select_rows('order_waybills','login_id,lrnum,waybills,panel,d_mode,topay,ftopay','asc' ,$condition);  
         foreach ($data as $order){
-            $api =$this->supportmodel->search_col('b2b-partner','username,password,jwt',array('title'=>$order->panel));  
-            $url = 'https://api.bluedart.com/servlet/RoutingServlet?handler=tnt&action=custawbquery&loginid=BOM93254&awb=awb&numbers='.$order->lrnum.'&format=json&lickey=urguig2prhposn0tnpqnjjeroortgvn9&verno=1&scan=1';
+            // $api =$this->supportmodel->search_col('b2b-partner','username,password,jwt',array('title'=>$order->panel));  
+            // $url = 'https://api.bluedart.com/servlet/RoutingServlet?handler=tnt&action=custawbquery&loginid=BOM93254&awb=awb&numbers='.$order->lrnum.'&format=json&lickey=urguig2prhposn0tnpqnjjeroortgvn9&verno=1&scan=1';
+            $api = $this->supportmodel->search_col('b2b-partner','username,tracking_api_key,jwt',array('title'=>$order->panel));
+            if (!$api || empty($api->username) || empty($api->tracking_api_key)) { continue; }
+            
+            $url = 'https://api.bluedart.com/servlet/RoutingServlet?' . http_build_query([
+                'handler'=>'tnt', 'action'=>'custawbquery', 'loginid'=>$api->username,
+                'awb'=>'awb', 'numbers'=>$order->lrnum, 'format'=>'json',
+                'lickey'=>$api->tracking_api_key, 'verno'=>1, 'scan'=>1
+            ], '', '&', PHP_QUERY_RFC3986);
+            
             $htoken = "JWTToken: ".$api->jwt;
             $fetch = $this->curl_get($url,'',$htoken);
             if(!empty($fetch) && array_key_exists("Shipment",$fetch['ShipmentData'])){
@@ -1684,9 +1707,15 @@ class Jobstatus extends BaseController
                     $customer_name =  $customer->first;
                 }
     
-                $api = $this->supportmodel->search_col( 'b2b-partner', 'username,password,jwt', ['title' => $order->panel] );
+                $api = $this->supportmodel->search_col( 'b2b-partner', 'username,tracking_api_key,jwt', ['title' => $order->panel] );
+                if (!$api || empty($api->username) || empty($api->tracking_api_key)) { continue; }
     
                 $url = 'https://api.bluedart.com/servlet/RoutingServlet?handler=tnt&action=custawbquery&loginid=BOM93254&awb=awb&numbers='.$order->lrnum.'&format=json&lickey=urguig2prhposn0tnpqnjjeroortgvn9&verno=1&scan=1';
+                $url = 'https://api.bluedart.com/servlet/RoutingServlet?' . http_build_query([
+                    'handler'=>'tnt', 'action'=>'custawbquery', 'loginid'=>$api->username,
+                    'awb'=>'awb', 'numbers'=>$order->lrnum, 'format'=>'json',
+                    'lickey'=>$api->tracking_api_key, 'verno'=>1, 'scan'=>1
+                ], '', '&', PHP_QUERY_RFC3986);
     
                 $htoken = "JWTToken: ".$api->jwt;
     
@@ -2003,7 +2032,7 @@ class Jobstatus extends BaseController
         }
         else
         {
-            helper('download');
+            $this->load->helper('download');
 
             $pdf_path = FCPATH.'uploads/epod/pod_not_available.pdf';
 
@@ -2014,70 +2043,68 @@ class Jobstatus extends BaseController
             exit;
         }
     }
+    
+    public function eway_authentication(){
+        
+        $curl = curl_init();
 
-    protected function curl_get(string $url, string $accessToken = '', string $extraHeader = ''): array
-    {
-        $headers = [];
-
-        if ($accessToken !== '') {
-            $headers[] = str_contains($accessToken, ':') ? $accessToken : 'Authorization: ' . $accessToken;
-        }
-
-        if ($extraHeader !== '') {
-            $headers[] = $extraHeader;
-        }
-
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
+        curl_setopt_array($curl, array(
+            CURLOPT_URL => 'https://gsp.adaequare.com/gsp/authenticate?grant_type=token',
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_ENCODING => '',
+            CURLOPT_MAXREDIRS => 10,
             CURLOPT_TIMEOUT => 30,
-        ]);
-
-        if ($headers !== []) {
-            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-        }
-
-        $response = curl_exec($ch);
-        curl_close($ch);
-
-        $decoded = json_decode((string) $response, true);
-
-        return is_array($decoded) ? $decoded : [];
-    }
-
-    protected function curl_post(string $url, string $accessToken = '', string $dataJson = '', string $extraHeader = ''): array
-    {
-        $headers = ['Content-Type: application/json'];
-
-        if ($accessToken !== '') {
-            $headers[] = str_contains($accessToken, ':') ? $accessToken : 'Authorization: ' . $accessToken;
-        }
-
-        if ($extraHeader !== '') {
-            $headers[] = $extraHeader;
-        }
-
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 15,
             CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => $dataJson,
-            CURLOPT_HTTPHEADER => $headers,
-            CURLOPT_TIMEOUT => 30,
-        ]);
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => 'POST',
+            CURLOPT_HTTPHEADER => array(
+                'gspappid: 1F8DB25CC4924691A73F3E6A40564584',
+                'gspappsecret: 3B4FB337GE9D3G4E55G8E70G52A90105E924'
+            )
+        ));
 
-        $response = curl_exec($ch);
-        curl_close($ch);
+        $response = curl_exec($curl);
+        $curl_error = curl_error($curl);
+        $http_code = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        curl_close($curl);
 
-        $decoded = json_decode((string) $response, true);
+        $this->output->set_content_type('application/json');
 
-        return is_array($decoded) ? $decoded : [];
+        if ($response === false || !empty($curl_error)) {
+            return $this->output
+                ->set_status_header(502)
+                ->set_output(json_encode(array(
+                    'status' => false,
+                    'message' => 'E-Way authentication request failed',
+                    'error' => $curl_error
+                )));
+        }
+
+        $result = json_decode($response, true);
+
+        if ($http_code < 200 || $http_code >= 300 || !is_array($result) || empty($result['access_token'])) {
+            return $this->output
+                ->set_status_header(502)
+                ->set_output(json_encode(array(
+                    'status' => false,
+                    'message' => 'Access token not received',
+                    'http_code' => $http_code
+                )));
+        }
+
+        $this->supportmodel->update(
+            'eway_authentication',
+            array('authorization' => $result['access_token'],'last_update_time' => date('Y-m-d H:i:s')), 
+            1
+        ); 
+ 
+        return $this->output->set_output(json_encode(array(
+            'status' => true,
+            'message' => 'E-Way authentication token updated successfully',
+            'expires_in' => isset($result['expires_in']) ? $result['expires_in'] : null
+        )));
     }
-
-    protected function job_status($jobId, $token): array
-    {
-        return function_exists('job_status') ? job_status($jobId, $token) : [];
-    }
-}
+ 
+    
+ }

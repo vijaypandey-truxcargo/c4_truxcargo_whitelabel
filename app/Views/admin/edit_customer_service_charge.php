@@ -36,6 +36,11 @@
 
                 <div class="clearfix"></div>
 
+                <?php $error = $this->session->flashdata('error'); $error_class = $this->session->flashdata('error_class'); ?>
+                <?php if ($error): ?>
+                    <div class="alert <?= html_escape($error_class ?: 'alert-danger'); ?>"><strong><?= html_escape($error); ?></strong></div>
+                <?php endif; ?>
+
                 <div class="well1 white form-container">
 
                                         <?= form_open('admin/CustomerServiceCharge/update/'.$customer_charge->id) ?>
@@ -74,7 +79,7 @@
                             <!-- SERVICE -->
                             <div class="form-group">
                                 <label>Service <span style="color:red">*</span></label>
-                                <select name="service" class="form-control" required>
+                                <select name="service" id="service_id" class="form-control" required>
                                     <option value="">Select Anyone</option>
                                     <?php foreach($services as $s): ?>
                                         <option value="<?= $s->id ?>" <?=( $customer_charge->service_id == $s->id) ? 'selected' : '' ?>>
@@ -87,8 +92,8 @@
                             <!-- VENDOR -->
                             <div class="form-group">
                                 <label>Vendor</label>
-                                <select name="vendor" class="form-control">
-                                    <option value="">Select Anyone</option>
+                                <select name="vendor" id="vendor_id" class="form-control" data-selected-vendor="<?= (int) $customer_charge->vendor_id ?>">
+                                    <option value="">Loading vendors...</option>
                                     <?php foreach($vendors as $v): ?>
                                         <option value="<?= $v->id ?>" <?=( $customer_charge->vendor_id == $v->id) ? 'selected' : '' ?>>
                                             <?= $v->name ?>
@@ -97,31 +102,12 @@
                                 </select>
                             </div>
 
-                            <!-- MIN CHARGE -->
                             <div class="form-group">
-                                <label>Minimum Charge <span style="color:red">*</span></label>
-                                <input class="form-control" type="number" step="0.01" name="min_charge" value="<?= $customer_charge->min_charge ?>" required>
-                            </div>
+                            <label for="fuel_percent">Fuel Surcharge (%)</label>
+                            <input class="form-control" type="number" id="fuel_percent" name="fuel_percent" min="0" max="99999.99" step="0.01" required value="<?= html_escape($customer_charge->fuel_percent ?? '0') ?>">
+                        </div>
 
-                            <!-- DIVISOR -->
-                            <div class="form-group">
-                                <label>Divisor <span style="color:red">*</span></label>
-                                <input class="form-control" type="text" maxlength="5" name="divisor" value="<?= $customer_charge->divisor ?>" required>
-                            </div>
-
-                            <!-- MIN WEIGHT -->
-                            <div class="form-group">
-                                <label>Minimum Weight <span style="color:red">*</span></label>
-                                <input class="form-control" type="number" step="0.01" name="min_weight" value="<?= $customer_charge->min_weight ?>" required>
-                            </div>
-
-                             <!-- FUEL PERCENTAGE -->
-                            <div class="form-group">
-                                <label>Fuel Percentage <span style="color:red">*</span></label>
-                                <input class="form-control" type="number" step="0.01" name="fuel_percent" value="<?= $customer_charge->fuel_percent ?>" required>
-                            </div>
-
-                            <!-- STATUS -->
+                        <!-- STATUS -->
                             <div class="form-group">
                                 <label>Status</label>
                                 <div>
@@ -154,6 +140,30 @@
 
 <script>
 $(document).ready(function(){
+
+    function loadAssignedVendors(selectCurrent) {
+        var serviceId = $('#service_id').val();
+        var $vendor = $('#vendor_id');
+        var selectedVendor = selectCurrent ? String($vendor.data('selected-vendor') || '') : '';
+        if (!serviceId) {
+            $vendor.html('<option value="">Select Service First</option>');
+            return;
+        }
+        $vendor.html('<option value="">Loading vendors...</option>');
+        $.post('<?= base_url('admin/CustomerServiceCharge/vendors_by_service'); ?>', {
+            [csrfName]: csrfHash,
+            service_id: serviceId
+        }, function (options) {
+            $vendor.html(options);
+            if (selectedVendor && $vendor.find('option[value="' + selectedVendor + '"]').length) {
+                $vendor.val(selectedVendor);
+            }
+        }).fail(function () {
+            $vendor.html('<option value="">Unable to load vendors</option>');
+        });
+    }
+    $('#service_id').on('change', function () { loadAssignedVendors(false); });
+    loadAssignedVendors(true);
 
 
     $('#customer_select').on('select2:select', function (e) { 

@@ -33,9 +33,9 @@ if (!empty($data->assign_hub)) {
     <?= anchor('admin/users/', 'List Users', ['class'=>'btn btn-danger']); ?>
 </div>
 
-<?php if(session()->getFlashdata('error')): ?>
-    <div class="alert <?= session()->getFlashdata('error_class') ?>">
-        <strong><?= session()->getFlashdata('error') ?></strong>
+<?php if($this->session->flashdata('error')): ?>
+    <div class="alert <?= $this->session->flashdata('error_class') ?>">
+        <strong><?= $this->session->flashdata('error') ?></strong>
     </div>
 <?php endif; ?>
 
@@ -129,17 +129,17 @@ if (!empty($data->assign_hub)) {
 
     <div class="form-group">
         <label>KYC Document</label>
-        <input type="file" name="kycDoc" class="form-control" accept=".jpg,.jpeg,.png,.webp,.pdf">
+        <input type="file" name="kycDoc" class="form-control">
         <?php if($data->kyc_document): ?>
-            <br><a href="<?= base_url('uploads/users/kyc/'.$data->kyc_document) ?>" target="_blank">View KYC Document</a>
+            <br><a href="<?= base_url('uploads/kyc/'.$data->kyc_document) ?>" target="_blank">View</a>
         <?php endif; ?>
     </div>
 
     <div class="form-group">
         <label>Profile Photo</label>
-        <input type="file" name="profilePhoto" class="form-control" accept=".jpg,.jpeg,.png,.webp">
+        <input type="file" name="profilePhoto" class="form-control">
         <?php if($data->profile_photo): ?>
-            <br><img src="<?= base_url('uploads/users/profile_photo/'.$data->profile_photo) ?>" width="80" alt="Profile Photo">
+            <br><img src="<?= base_url('uploads/profile/'.$data->profile_photo) ?>" width="80">
         <?php endif; ?>
     </div>
     <div class="form-group">

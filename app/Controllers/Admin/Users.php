@@ -1,344 +1,446 @@
-<?php
-
-namespace App\Controllers\Admin;
-
-use CodeIgniter\Exceptions\PageNotFoundException;
-
-class Users extends Secure
-{
-    private function allowed()
-    {
-        if (! in_array('Add Access Control', $this->permission, true)) {
-            return redirect()->to('/admin/dashboard')
-                ->with('error', 'You do not have permission to manage admin users.')
-                ->with('error_class', 'alert-danger');
+<?php include 'Secure.php';
+class Users extends Secure{
+    public function index($count=0){
+        if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
+        $selected_role = $this->input->post('role');
+        $selected_hub  = $this->input->post('hub');
+        $selected_email = $this->input->post('email');
+        $selected_name = $this->input->post('username');
+        $selected_mobile = trim((string) $this->input->post('mobile'));
+        $condition = "1=1";
+        $config = array();
+        if($count==='all'){
+            $count=0;
+            $this->session->unset_userdata(['apply', 'filter_role', 'filter_hub', 'filter_email', 'filter_name', 'filter_mobile']);
+            return redirect('admin/users');
         }
-
-        return null;
-    }
-
-    private function render(string $view, array $data = []): string
-    {
-        $data += [
-            'wconfig' => $this->wconfig,
-            'permission' => $this->permission,
-        ];
-        $GLOBALS['permission'] = $this->permission;
-
-        return view('admin/header', $data)
-            . view($view, $data)
-            . view('admin/footer');
-    }
-
-    public function index(int $page = 1)
-    {
-        if ($response = $this->allowed()) {
-            return $response;
+        $config["base_url"] = base_url() . "admin/users/index";
+        if(!empty($this->input->post('apply'))){
+            $this->session->set_userdata('apply','apply');
+            $this->session->set_userdata('filter_role', $selected_role);
+            $this->session->set_userdata('filter_hub', $selected_hub);
+            $this->session->set_userdata('filter_email', $selected_email);
+            $this->session->set_userdata('filter_name', $selected_name);
+            $this->session->set_userdata('filter_mobile', $selected_mobile);
         }
+        $filter_role = $this->session->userdata('filter_role');
+        $filter_hub  = $this->session->userdata('filter_hub');
+        $filter_email = $this->session->userdata('filter_email');
+        $filter_name  = $this->session->userdata('filter_name');
+        $filter_mobile = (string) $this->session->userdata('filter_mobile');
 
-        $page = (int) ($this->request->getGet('page') ?? $page);
-
-        $session = session();
-        if ($this->request->getGetPost('clear') || $page === 0) {
-            $session->remove(['user_filter_role', 'user_filter_hub', 'user_filter_email', 'user_filter_name']);
-            $page = 1;
+        if (!empty($filter_role) && $filter_role != "All") {
+            $condition .= " AND role = '".$filter_role."'";
         }
-
-        if (strtolower($this->request->getMethod()) === 'post') {
-            $session->set([
-                'user_filter_role' => trim((string) $this->request->getPost('role')),
-                'user_filter_hub' => trim((string) $this->request->getPost('hub')),
-                'user_filter_email' => trim((string) $this->request->getPost('email')),
-                'user_filter_name' => trim((string) $this->request->getPost('username')),
-            ]);
-            $page = 1;
+        if(!empty($filter_hub) && $filter_hub != "All") {
+            $condition .= " AND user_assigned_hub IN (" . $filter_hub . ")";
         }
+        if (!empty($filter_email)) {
+             $filter_email = trim($filter_email);
+            $condition .= " AND userEmail LIKE '%" . $filter_email . "%'";
+        }
+        if (!empty(trim($filter_name))) {
+            $filter_name = trim($filter_name);
+            $condition .= " AND userName LIKE '%".$filter_name."%'";
+        }
+        if ($filter_mobile !== '') {
+            $condition .= " AND userPhone LIKE " . $this->db->escape('%' . $this->db->escape_like_str($filter_mobile) . '%') . " ESCAPE '!'";
+        }
+        $config["total_rows"] = $this->supportmodel->getRows('users',$condition);
+        $config["per_page"] = 10;
+        $config["uri_segment"] = 4;
 
-        $filters = [
-            'role' => (string) $session->get('user_filter_role'),
-            'hub' => (string) $session->get('user_filter_hub'),
-            'email' => (string) $session->get('user_filter_email'),
-            'name' => (string) $session->get('user_filter_name'),
-        ];
-
-        $db = db_connect();
-        $applyFilters = static function ($builder) use ($filters, $db): void {
-            if ($filters['role'] !== '' && $filters['role'] !== 'All') {
-                $builder->where('role', $filters['role']);
-            }
-            if ($filters['hub'] !== '') {
-                $builder->where("FIND_IN_SET(" . $db->escape($filters['hub']) . ", user_assigned_hub) > 0", null, false);
-            }
-            if ($filters['email'] !== '') {
-                $builder->like('userEmail', $filters['email']);
-            }
-            if ($filters['name'] !== '') {
-                $builder->like('userName', $filters['name']);
-            }
-        };
-
-        $countBuilder = $db->table('users');
-        $applyFilters($countBuilder);
-        $total = $countBuilder->countAllResults();
-        $perPage = 10;
-        $page = max(1, $page);
-
-        $builder = $db->table('users');
-        $applyFilters($builder);
-        $users = $builder->orderBy('id', 'DESC')->limit($perPage, ($page - 1) * $perPage)->get()->getResult();
-        $rolesList = $this->supportModel->show('role', 'ASC');
+        $this->pagination->initialize($config);
+        $page = ($this->uri->segment(4))? $this->uri->segment(4) : 0;
+        $data["count"] = $count;
+        $data["links"] = $this->pagination->create_links();
+        $data['code'] = $this->supportmodel->show_limit('users',$config["per_page"], $page,'Desc',$condition);
+        $data['selected_role'] = $selected_role ?? '';
+        $data['selected_hub']  = $filter_hub;
+        $data['selected_email'] = $filter_email;
+        $data['selected_name']  = $filter_name;
+        $data['selected_mobile'] = $filter_mobile;
+        $data['key'] = $this->supportmodel->distinct_rows('users','id','ASC');
+        $rolesList = $this->supportmodel->show('role');
+        $hubList = $this->supportmodel->show('hub');
         $roles = [];
-        foreach ($rolesList as $role) {
-            $roles[$role->id] = $role->name;
+        foreach ($rolesList as $r) {
+            $roles[$r->id] = $r->name;
         }
+        $data['selected_role'] = $filter_role;
+        $this->load->view('admin/header',['page_title'=>'Users']);
+        $this->load->view('admin/user/list_user', ['data' => $data, 'roles' => $roles,'all_role' => $rolesList,'hub_list' =>$hubList]);
+        $this->load->view('admin/footer');
+    } 
 
-        $pager = service('pager');
-        $data = [
-            'page_title' => 'Admin Users',
-            'data' => [
-                'code' => $users,
-                'links' => $pager->makeLinks($page, $perPage, $total, 'admin_full'),
-                'selected_role' => $filters['role'],
-                'selected_hub' => $filters['hub'],
-                'selected_email' => $filters['email'],
-                'selected_name' => $filters['name'],
-            ],
-            'count' => ($page - 1) * $perPage,
-            'roles' => $roles,
-            'all_role' => $rolesList,
-            'hub_list' => $this->supportModel->show('hub', 'ASC'),
-        ];
-
-        return $this->render('admin/user/list_user', $data);
-    }
 
     public function add()
     {
-        if ($response = $this->allowed()) {
-            return $response;
+
+        if(!in_array("Add Access Control", $GLOBALS['permission'])){
+            return redirect("admin/login/dashboard");
         }
 
-        $admin = session()->get('admin_user');
-        $roleCondition = ['status' => 1];
-        if (($admin->role ?? 1) != 1) {
-            $roleCondition['parent_id'] = $admin->role;
+        $hubs = $this->supportmodel->show_condition(
+            'hub',
+            'DESC',
+            ['status'=>1]
+        );
+
+        $kyc = $this->supportmodel->show_condition(
+            'kyc_type',
+            'DESC',
+            ['status'=>1]
+        );
+
+        $get_user = $this->session->userdata('admin_user');
+
+        if($get_user->role == 1){
+
+           $role = $this->supportmodel->show_condition( 'role', 'ASC', [ 'status'=> 1 ] );
+
+        }else{
+            
+            $role = $this->supportmodel->show_condition( 'role', 'ASC', [ 'status'=>1, 'parent_id'=>$get_user->role ] );
         }
 
-        return $this->render('admin/user/add_user', [
-            'page_title' => 'Add Admin User',
-            'role' => $this->supportModel->show_condition('role', 'ASC', $roleCondition),
-            'hubs' => $this->supportModel->show_condition('hub', 'ASC', ['status' => 1]),
-            'kyc' => $this->supportModel->show_condition('kyc_type', 'ASC', ['status' => 1]),
-        ]);
+        $this->load->view('admin/header',['page_title' => 'Add Admin User']); 
+        $this->load->view(
+            'admin/user/add_user',
+            compact('role','hubs','kyc')
+        );
+        $this->load->view('admin/footer');
+    }
+
+    public function getChildRoles($parent_id)
+    {
+        $roles = $this->db->where('parent_id', $parent_id)
+                        ->where('status', 1)
+                        ->get('role')
+                        ->result();
+
+        $all = [];
+
+        foreach ($roles as $r) {
+            $all[] = $r;
+            $all = array_merge($all, $this->getChildRoles($r->id));
+        }
+
+        return $all;
     }
 
     public function insert()
     {
-        if ($response = $this->allowed()) {
-            return $response;
+        $post = $this->input->post();
+        $date = date('Y-m-d H:i:s');
+
+        $email = $post['userEmail'];
+        $exists_email = $this->supportmodel->getRows('users',array('userEmail'=> $post['userEmail']));
+
+        if($exists_email > 0){
+            $this->session->set_flashdata('error', 'Email Is already taken');
+            $this->session->set_flashdata('error_class', 'alert-danger');
+            return redirect('admin/users/add');
         }
 
-        $rules = [
-            'userName' => 'required',
-            'userEmail' => 'required|valid_email|is_unique[users.userEmail]',
-            'userPhone' => 'required',
-            'userRole' => 'required|integer',
-            'password' => 'required',
-            'confirmPassword' => 'required|matches[password]',
+        $config1 = [
+            'upload_path'   => './uploads/users/profile_photo/',
+            'max_size'      => '5000',
+            'allowed_types' => 'jpg|jpeg|png'
         ];
-        if (! $this->validate($rules)) {
-            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()))->with('error_class', 'alert-danger');
-        }
+        $this->load->library('upload', $config1);
 
-        $post = $this->request->getPost();
-        $data = $this->userData($post, true);
-        try {
-            if ($fileName = $this->upload('profilePhoto', 'users/profile_photo', ['jpg', 'jpeg', 'png', 'webp'])) {
-                $data['profile_photo'] = $fileName;
+        if(!empty($_FILES["profilePhoto"]["name"])){
+            if($this->upload->do_upload('profilePhoto')){
+                $file1 = $this->upload->data();
+                $post['profile_photo'] = $file1["file_name"];
+            } else {
+                $upload_error = $this->upload->display_errors();
             }
-            if ($fileName = $this->upload('kycDoc', 'users/kyc', ['jpg', 'jpeg', 'png', 'webp', 'pdf'])) {
-                $data['kyc_document'] = $fileName;
+        }
+        $config2 = [
+            'upload_path'   => './uploads/users/kyc/',
+            'max_size'      => '5000',
+            'allowed_types' => 'jpg|jpeg|png|pdf'
+        ];
+        $this->upload->initialize($config2);
+
+        if(!empty($_FILES["kycDoc"]["name"])){
+            if($this->upload->do_upload('kycDoc')){
+                $file2 = $this->upload->data();
+                $post['kyc_document'] = $file2["file_name"];
+            } else {
+                $upload_error = $this->upload->display_errors();
             }
-        } catch (\RuntimeException $exception) {
-            return redirect()->back()->withInput()->with('error', $exception->getMessage())->with('error_class', 'alert-danger');
         }
 
-        if ($this->supportModel->insert('users', $data)) {
-            $this->logActivity('INSERT', null, $data);
-            return redirect()->to('/admin/users')->with('error', 'Successfully Added.')->with('error_class', 'alert-success');
-        }
+        $data = [
+            'userName'           => $post['userName'],
+            'userEmail'          => $post['userEmail'],
+            'userPhone'          => $post['userPhone'],
+            'password'           => $post['password'],
+            'confirm_passowrd'   => $post['confirmPassword'],
+            'role'               => $post['userRole'],
+            'dob'                => $post['birthDate'] ?? '',
+            'joining_date'       => $post['joinDate'],
+            'default_user_hub'   => $post['user_assign_hub'] ? implode(',', $post['user_assign_hub']) : '',
+            'kyc_type'           => $post['kycType'],
+            'kyc_no'             => $post['kycNo'],
+            'user_assigned_hub'  => implode(',', $post['userHubs']),
+            'profile_photo'      => $post['profile_photo'] ?? '',
+            'kyc_document'       => $post['kyc_document'] ?? '',
+            'date'               => $date
+        ];
 
-        return redirect()->back()->withInput()->with('error', 'Failed To Add.')->with('error_class', 'alert-danger');
+        if ($this->supportmodel->insert('users', $data)) {
+            
+            $activityData = [
+
+            'user_id' => $this->session->userdata('user_id'),
+
+            'user_name' => $this->session->userdata('admin_user')->userName,
+
+            'module_name' => 'Users',
+
+            'action_type' => 'INSERT',
+
+            'old_data' => null,
+
+            'new_data' => json_encode($data),
+
+            'ip_address' => $this->input->ip_address(),
+
+            'created_at' => date('Y-m-d H:i:s')
+        ];
+
+            $this->supportmodel->save_activity_log($activityData);
+
+            $this->session->set_flashdata('error', 'Successfully Added.');
+            $this->session->set_flashdata('error_class', 'alert-success');
+            return redirect('admin/users/');
+
+        } else {
+
+            $this->session->set_flashdata('error', 'Failed To Add.');
+            $this->session->set_flashdata('error_class', 'alert-danger');
+            return redirect('admin/users/add');
+        }
     }
 
-    public function edit_user(int $id)
-    {
-        if ($response = $this->allowed()) {
-            return $response;
-        }
-        $user = $this->supportModel->find('users', $id);
-        if (! $user) {
-            throw PageNotFoundException::forPageNotFound('Admin user was not found.');
-        }
+    public function edit_user($id){
+        if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
+        $this->load->view('admin/header');
+        $data = $this->supportmodel->find('users',$id);
+        $role = $this->supportmodel->show_condition('role', 'DESC', ['status' => 1]);
+        $hubs = $this->supportmodel->show_condition('hub', 'DESC', ['status' => 1]);
+        $kyc = $this->supportmodel->show_condition('kyc_type', 'DESC', ['status' => 1]);
+        $this->load->view('admin/user/edit_user', compact('data','hubs','kyc','role'));
+        $this->load->view('admin/footer');
 
-        return $this->render('admin/user/edit_user', [
-            'page_title' => 'Edit Admin User',
-            'data' => $user,
-            'role' => $this->supportModel->show_condition('role', 'ASC', ['status' => 1]),
-            'hubs' => $this->supportModel->show_condition('hub', 'ASC', ['status' => 1]),
-            'kyc' => $this->supportModel->show_condition('kyc_type', 'ASC', ['status' => 1]),
-        ]);
     }
 
-    public function update_user(int $id)
+    public function update_user($id)
     {
-        if ($response = $this->allowed()) {
-            return $response;
+        $post = $this->input->post();
+        // echo '<pre>'; print_r($post); die();
+        $date = date('Y-m-d H:i:s');
+        $old_email = $this->supportmodel->find('users',$id);
+        if($old_email->userEmail != $post['userEmail']){
+            $exists_check_email = $this->supportmodel->getRows('users',array('userEmail'=>$post['userEmail']));
+            if ($exists_check_email > 0) {
+                $this->session->set_flashdata('error', 'Email already exists!');
+                 $this->session->set_flashdata('error_class', 'alert-danger');
+                redirect('admin/users/edit_user/'.$id);
+            }
         }
-        $old = $this->supportModel->find('users', $id);
-        if (! $old) {
-            throw PageNotFoundException::forPageNotFound('Admin user was not found.');
-        }
-
-        $rules = [
-            'userName' => 'required',
-            'userEmail' => "required|valid_email|is_unique[users.userEmail,id,{$id}]",
-            'userPhone' => 'required',
-            'userRole' => 'required|integer',
+        $config1 = [
+            'upload_path'   => './uploads/users/profile_photo/',
+            'max_size'      => '5000',
+            'allowed_types' => 'jpg|jpeg|png'
         ];
-        if (! $this->validate($rules)) {
-            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()))->with('error_class', 'alert-danger');
-        }
+        $this->load->library('upload', $config1);
 
-        $data = $this->userData($this->request->getPost(), false);
-        try {
-            if ($fileName = $this->upload('profilePhoto', 'users/profile_photo', ['jpg', 'jpeg', 'png', 'webp'])) {
-                $data['profile_photo'] = $fileName;
+        if(!empty($_FILES["profilePhoto"]["name"])){
+            if($this->upload->do_upload('profilePhoto')){
+                $file1 = $this->upload->data();
+                $post['profile_photo'] = $file1["file_name"];
             }
-            if ($fileName = $this->upload('kycDoc', 'users/kyc', ['jpg', 'jpeg', 'png', 'webp', 'pdf'])) {
-                $data['kyc_document'] = $fileName;
+        }
+        $config2 = [
+            'upload_path'   => './uploads/users/kyc/',
+            'max_size'      => '5000',
+            'allowed_types' => 'jpg|jpeg|png|pdf'
+        ];
+        $this->upload->initialize($config2);
+
+        if(!empty($_FILES["kycDoc"]["name"])){
+            if($this->upload->do_upload('kycDoc')){
+                $file2 = $this->upload->data();
+                $post['kyc_document'] = $file2["file_name"];
             }
-        } catch (\RuntimeException $exception) {
-            return redirect()->back()->withInput()->with('error', $exception->getMessage())->with('error_class', 'alert-danger');
         }
+        $default_hub  = !empty($post['default_user_hub']) && is_array($post['default_user_hub']) ? implode(',', $post['default_user_hub']) : '';
+        $user_hubs = !empty($post['userHubs']) && is_array($post['userHubs']) ? implode(',', $post['userHubs']) : '';
+        $data = [
+            'userName'           => $post['userName'],
+            'userEmail'          => $post['userEmail'],
+            'userPhone'          => $post['userPhone'],
+            'role'               => $post['userRole'],
+            'dob'                => $post['birthDate'] ?? '',
+            'joining_date'       => $post['joinDate'],
+            'kyc_type'           => $post['kycType'],
+            'kyc_no'             => $post['kycNo'],
+            'password'           => $post['password'],
+            'default_user_hub'   => $default_hub,
+            'user_assigned_hub'  => $user_hubs,
+            'status'             => $post['status']
+        ];
 
-        if ($this->supportModel->update('users', $data, $id)) {
-            $this->logActivity('UPDATE', (array) $old, $data);
-            return redirect()->to('/admin/users')->with('error', 'Successfully Updated.')->with('error_class', 'alert-success');
+        if(isset($post['profile_photo'])){
+            $data['profile_photo'] = $post['profile_photo'];
         }
+        if(isset($post['kyc_document'])){
+            $data['kyc_document'] = $post['kyc_document'];
+        }
+  
+        if ($this->supportmodel->update('users',$data,$id)) {
+            
+            $logOldData = (array) $old_email;
+            $logNewData = $data;
+ 
+            $activityData = [
 
-        return redirect()->back()->withInput()->with('error', 'Failed To Update.')->with('error_class', 'alert-danger');
+                'user_id' => $this->session->userdata('user_id'),
+
+                'user_name' => $this->session->userdata('admin_user')->userName,
+
+                'module_name' => 'Users',
+
+                'action_type' => 'UPDATE',
+
+                'old_data' => json_encode($logOldData),
+
+                'new_data' => json_encode($logNewData),
+
+                'ip_address' => $this->input->ip_address(),
+
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+
+            $this->supportmodel->save_activity_log($activityData);
+            
+            $this->session->set_flashdata('error', 'Successfully Updated.');
+            $this->session->set_flashdata('error_class', 'alert-success');
+            return redirect('admin/users/index');
+
+        } else {
+
+            $this->session->set_flashdata('error', 'Failed To Update.');
+            $this->session->set_flashdata('error_class', 'alert-danger');
+            return redirect('admin/users/edit_user/'.$id);
+        }
     }
 
     public function delete()
     {
-        if ($response = $this->allowed()) {
-            return $response;
-        }
-        $id = (int) $this->request->getPost('id');
-        $old = $this->supportModel->find('users', $id);
-        if ($old && $this->supportModel->delete('users', $id)) {
-            $this->logActivity('DELETE', (array) $old, null);
-            return redirect()->to('/admin/users')->with('error', 'Successfully Deleted.')->with('error_class', 'alert-success');
+        $id = $this->input->post('id');
+
+        // OLD DATA BEFORE DELETE
+        $oldData = $this->supportmodel->find('users', $id);
+
+        // DELETE USER
+        if ($this->supportmodel->delete('users', $id)) {
+
+            // CONVERT OBJECT TO ARRAY
+            $logOldData = (array) $oldData;
+            // SESSION USER
+            $sessionUser = $this->session->userdata('admin_user'); 
+
+            // ACTIVITY LOG DATA
+            $activityData = [
+
+                'user_id' => $this->session->userdata('user_id'),
+
+                'user_name' => $sessionUser->userName,
+
+                'module_name' => 'Users',
+
+                'action_type' => 'DELETE',
+
+                'old_data' => json_encode($logOldData),
+
+                'new_data' => null,
+
+                'ip_address' => $this->input->ip_address(),
+
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+
+            $this->supportmodel->save_activity_log($activityData);
+
+            // SUCCESS MESSAGE
+            $this->session->set_flashdata( 'error', 'Successfully Delete.' );
+
+            $this->session->set_flashdata('error_class','alert-success'); 
+ 
+        } else {
+
+            // FAILED MESSAGE
+            $this->session->set_flashdata( 'error', 'Failed To Delete.' );
+
+            $this->session->set_flashdata(
+                'error_class',
+                'alert-danger'
+            );
         }
 
-        return redirect()->to('/admin/users')->with('error', 'Failed To Delete.')->with('error_class', 'alert-danger');
+        return redirect('admin/users/index');
     }
 
     public function user_export()
     {
-        if ($response = $this->allowed()) {
-            return $response;
-        }
+        $data = $this->supportmodel->show('users', 'DESC');
 
-        $roles = [];
-        foreach ($this->supportModel->show('role', 'ASC') as $role) {
-            $roles[$role->id] = $role->name;
-        }
-        $stream = fopen('php://temp', 'w+');
-        fputcsv($stream, ['#', 'User Name', 'Email', 'Phone', 'Role', 'Date of Birth', 'Joining Date', 'Created At', 'Status']);
-        foreach ($this->supportModel->show('users', 'DESC') as $index => $user) {
-            fputcsv($stream, [
-                $index + 1, $user->userName ?? '', $user->userEmail ?? '', $user->userPhone ?? '',
-                $roles[$user->role ?? 0] ?? 'N/A', $user->dob ?? '', $user->joining_date ?? '',
-                $user->date ?? '', ($user->status ?? 0) == 1 ? 'Active' : 'Inactive',
+        $filename = 'UserList_' . date('Ymd_His') . '.csv';
+
+        header('Content-Type: text/csv');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header("Pragma: no-cache");
+        header("Expires: 0");
+
+        $output = fopen('php://output', 'w');
+        fputcsv($output, [
+            '#','User Name','Email','Phone','Password','Role',
+            'Date of Birth','Joining Date','Created At','Status'
+        ]);
+
+        $i = 1;
+
+        foreach ($data as $row) {
+
+            // fetch role name
+            $roleData = $this->supportmodel->search('role', ['id' => $row->role]);
+            $roleData = is_array($roleData) ? ($roleData[0] ?? null) : $roleData;
+            $roleName = $roleData->name ?? 'N/A';
+
+            // write row
+            fputcsv($output, [
+                $i++,
+                $row->userName ?? '',
+                $row->userEmail ?? '',
+                $row->userPhone ?? '',
+                $row->password ?? '',
+                $roleName,
+                $row->dob ?? '',
+                $row->joining_date ?? '',
+                $row->date ?? '',
+                ($row->status == 1 ? 'Active' : 'Inactive')
             ]);
         }
-        rewind($stream);
-        $csv = stream_get_contents($stream);
-        fclose($stream);
 
-        return $this->response
-            ->setHeader('Content-Type', 'text/csv')
-            ->setHeader('Content-Disposition', 'attachment; filename="UserList_' . date('Ymd_His') . '.csv"')
-            ->setBody($csv);
-    }
+    fclose($output);
+    exit;
+}
 
-    private function userData(array $post, bool $creating): array
-    {
-        $data = [
-            'userName' => trim((string) ($post['userName'] ?? '')),
-            'userEmail' => trim((string) ($post['userEmail'] ?? '')),
-            'userPhone' => trim((string) ($post['userPhone'] ?? '')),
-            'role' => (int) ($post['userRole'] ?? 0),
-            'dob' => $post['birthDate'] ?? '',
-            'joining_date' => $post['joinDate'] ?? '',
-            'default_user_hub' => implode(',', (array) ($post[$creating ? 'user_assign_hub' : 'default_user_hub'] ?? [])),
-            'kyc_type' => $post['kycType'] ?? '',
-            'kyc_no' => $post['kycNo'] ?? '',
-            'user_assigned_hub' => implode(',', (array) ($post['userHubs'] ?? [])),
-        ];
-        if ($creating) {
-            $data['password'] = $post['password'];
-            $data['confirm_passowrd'] = $post['confirmPassword'];
-            $data['date'] = date('Y-m-d H:i:s');
-            $data['status'] = (int) ($post['status'] ?? 1);
-        } else {
-            $data['status'] = (int) ($post['status'] ?? 0);
-            if (! empty($post['password'])) {
-                $data['password'] = $post['password'];
-            }
-        }
-        return $data;
-    }
 
-    private function upload(string $field, string $directory, array $extensions): ?string
-    {
-        $file = $this->request->getFile($field);
-        if (! $file || $file->getError() === UPLOAD_ERR_NO_FILE) {
-            return null;
-        }
-        if (! $file->isValid()) {
-            throw new \RuntimeException(ucwords(preg_replace('/(?<!^)[A-Z]/', ' $0', $field)) . ': ' . $file->getErrorString());
-        }
-        if ($file->getSizeByUnit('kb') > 5000) {
-            throw new \RuntimeException(ucwords(preg_replace('/(?<!^)[A-Z]/', ' $0', $field)) . ' must not exceed 5 MB.');
-        }
-        if (! in_array(strtolower($file->getExtension()), $extensions, true)) {
-            throw new \RuntimeException(ucwords(preg_replace('/(?<!^)[A-Z]/', ' $0', $field)) . ' file type is not allowed.');
-        }
-        // Browser-accessible user files belong under the CI4 public directory.
-        $path = FCPATH . 'uploads/' . $directory;
-        if (! is_dir($path)) {
-            mkdir($path, 0775, true);
-        }
-        $name = $file->getRandomName();
-        $file->move($path, $name);
-        return $name;
-    }
-
-    private function logActivity(string $action, ?array $old, ?array $new): void
-    {
-        $admin = session()->get('admin_user');
-        db_connect()->table('activity_logs')->insert([
-            'user_id' => session()->get('admin_login_id'),
-            'user_name' => $admin->userName ?? '',
-            'module_name' => 'Users',
-            'action_type' => $action,
-            'old_data' => $old === null ? null : json_encode($old),
-            'new_data' => $new === null ? null : json_encode($new),
-            'ip_address' => $this->request->getIPAddress(),
-            'created_at' => date('Y-m-d H:i:s'),
-        ]);
-    }
 }

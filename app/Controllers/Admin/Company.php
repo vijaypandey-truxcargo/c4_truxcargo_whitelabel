@@ -1,179 +1,427 @@
-<?php
+<?php include 'Secure.php';
+class Company extends Secure{
+    function __construct() {  parent::__construct(); }
 
-namespace App\Controllers\Admin;
+    public function index($count=0){
+          if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
+        $condition='1=1';
+        $config = array();
+        $config["base_url"] = base_url() . "admin/company/index";
+        $config["total_rows"] = $this->supportmodel->getRows('hub',$condition);
+        $config["per_page"] = 10;
+        $config["uri_segment"] = 4;
 
-use CodeIgniter\Exceptions\PageNotFoundException;
+        $this->pagination->initialize($config);
+        $page = ($this->uri->segment(4))? $this->uri->segment(4) : 0;
+        $data["count"] = $count;
+        $data["links"] = $this->pagination->create_links();
+        $data['code'] = $this->supportmodel->show_limit('company',$config["per_page"], $page,'Desc',$condition);
 
-class Company extends Secure
-{
-    private function guard(string $permission)
-    {
-        if (! in_array($permission, $this->permission, true)) {
-            return redirect()->to('/admin/dashboard')
-                ->with('error', 'You do not have permission to perform this action.')
-                ->with('error_class', 'alert-danger');
+        $data['key'] = $this->supportmodel->distinct_rows('company','id','ASC');
+
+        $this->load->view('admin/header',['page_title'=>'Company']);
+        $this->load->view('admin/master/company', $data);
+        $this->load->view('admin/footer');
+    }
+
+    public function add_company(){
+
+    if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
+      $this->load->view('admin/header');
+      $this->load->view('admin/master/add_company');
+      $this->load->view('admin/footer');
+    }
+
+    public function insert_company(){
+
+        $user = $this->session->userdata('admin_user');
+        $updated_by = $user->id;
+        $date = date('Y-m-d H:i:s');
+
+        $post = $this->input->post();
+        unset($post['submit']);
+
+        $data = [
+            'code'       => $post['code'],
+            'name'       => $post['name'],
+            'website'    => $post['website'],
+            'email'      => $post['email'],
+            'phone'      => $post['phone'],
+            'state'      => $post['state'],
+            'pincode'    => $post['pincode'],
+            'pan_number' => $post['pan_number'],
+            'cin_number' => $post['cin_number'],
+            'gst_number' => $post['gst_number'],
+            'sac_code'   => $post['sac_code'],
+            'city'       => $post['city'],
+            'status'     => $post['status'],
+            'address'    => $post['address'],
+            'created_at' => $date,
+            'updated_by' => $updated_by,
+        ];
+
+        if ($this->supportmodel->insert('company', $data)) {
+            
+            $activityData = [
+
+                'user_id' => $this->session->userdata('user_id'),
+
+                'user_name' => $this->session->userdata('admin_user')->userName, 
+
+                'module_name' => 'Company',
+
+                'action_type' => 'INSERT',
+
+                'old_data' => null,
+
+                'new_data' => json_encode($data),
+
+                'ip_address' => $this->input->ip_address(),
+
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+
+            // $this->supportmodel->insert('activity_logs',$activityData);
+            $this->supportmodel->save_activity_log($activityData);
+            
+            $this->session->set_flashdata('error','Successfully Added.');
+            $this->session->set_flashdata('error_class','alert-success');
+            return redirect('admin/company');
+        } else {
+            $this->session->set_flashdata('error','Failed To Add.');
+            $this->session->set_flashdata('error_class','alert-danger');
+            return redirect('admin/company/add_company');
         }
-        return null;
+
     }
 
-    private function render(string $view, array $data): string
-    {
-        $data += ['wconfig' => $this->wconfig, 'permission' => $this->permission];
-        $GLOBALS['permission'] = $this->permission;
-        return view('admin/header', $data) . view($view, $data) . view('admin/footer');
+    public function edit_company($id){
+        if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
+        $this->load->view('admin/header');
+        $data = $this->supportmodel->find('company',$id);
+        $this->load->view('admin/master/edit_company', compact('data'));
+        $this->load->view('admin/footer');
     }
 
-    public function index(int $page = 1)
-    {
-        if ($response = $this->guard('View Company')) return $response;
+    public function update_company($id){
+         $post= $this->input->post();
+         $user = $this->session->userdata('admin_user');
+         $updated_by = $user->id;
+         $old_company = $this->supportmodel->find('company',$id);
+         
+         unset($post['submit']);
+         unset($post['Update']);
+            $data = [
+            'code'       => $post['code'],
+            'name'       => $post['name'],
+            'website'    => $post['website'],
+            'email'      => $post['email'],
+            'phone'      => $post['phone'],
+            'state'      => $post['state'],
+            'pincode'    => $post['pincode'],
+            'pan_number' => $post['pan_number'],
+            'cin_number' => $post['cin_number'],
+            'gst_number' => $post['gst_number'],
+            'sac_code'   => $post['sac_code'],
+            'city'       => $post['city'],
+            'status'     => $post['status'],
+            'address'    => $post['address'],
+            'updated_by' => $updated_by,
+        ];
+         if($this->supportmodel->update('company',$data,$id)){
+            
+            $logOldData = (array) $old_company;
 
-        $page = (int) ($this->request->getGet('page') ?? $page);
-        $page = max(1, $page);
-        $perPage = 10;
-        $db = db_connect();
-        $total = $db->table('company')->countAllResults();
-        $companies = $db->table('company')->orderBy('id', 'DESC')
-            ->limit($perPage, ($page - 1) * $perPage)->get()->getResult();
+            // NEW DATA
+            $logNewData = $data;
 
-        return $this->render('admin/master/company', [
-            'page_title' => 'Company',
-            'code' => $companies,
-            'count' => ($page - 1) * $perPage,
-            'links' => service('pager')->makeLinks($page, $perPage, $total, 'admin_full'),
-        ]);
-    }
+            // ACTIVITY LOG DATA
+            $activityData = [
 
-    public function add_company()
-    {
-        if ($response = $this->guard('Add Company')) return $response;
-        return $this->render('admin/master/add_company', ['page_title' => 'Add Company']);
-    }
+                'user_id' => $this->session
+                    ->userdata('user_id'),
 
-    public function insert_company()
-    {
-        if ($response = $this->guard('Add Company')) return $response;
-        if (! $this->validate($this->rules())) {
-            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()))->with('error_class', 'alert-danger');
+                'user_name' => $user->userName,
+
+                'module_name' => 'Company',
+
+                'action_type' => 'UPDATE',
+
+                'old_data' => json_encode($logOldData),
+
+                'new_data' => json_encode($logNewData),
+
+                'ip_address' => $this->input->ip_address(),
+
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+            
+            //  $this->supportmodel->insert('activity_logs',$activityData);
+             $this->supportmodel->save_activity_log($activityData);
+             $this->session->set_flashdata('error','Successfully Updated.');
+             $this->session->set_flashdata('error_class','alert-success');
+            return redirect('admin/company');
+         }
+        else {
+            $this->session->set_flashdata('error','Failed To Add.');
+            $this->session->set_flashdata('error_class','alert-danger');
+            return redirect("admin/company/edit_company/{$id}");
         }
-
-        $data = $this->companyData();
-        $data['created_at'] = date('Y-m-d H:i:s');
-        if ($this->supportModel->insert('company', $data)) {
-            $this->log('INSERT', null, $data);
-            return redirect()->to('/admin/company')->with('error', 'Successfully Added.')->with('error_class', 'alert-success');
-        }
-        return redirect()->back()->withInput()->with('error', 'Failed To Add.')->with('error_class', 'alert-danger');
-    }
-
-    public function edit_company(int $id)
-    {
-        if ($response = $this->guard('Edit Company')) return $response;
-        $company = $this->supportModel->find('company', $id);
-        if (! $company) throw PageNotFoundException::forPageNotFound('Company was not found.');
-        return $this->render('admin/master/edit_company', ['page_title' => 'Edit Company', 'data' => $company]);
-    }
-
-    public function update_company(int $id)
-    {
-        if ($response = $this->guard('Edit Company')) return $response;
-        $old = $this->supportModel->find('company', $id);
-        if (! $old) throw PageNotFoundException::forPageNotFound('Company was not found.');
-        if (! $this->validate($this->rules())) {
-            return redirect()->back()->withInput()->with('error', implode(' ', $this->validator->getErrors()))->with('error_class', 'alert-danger');
-        }
-
-        $data = $this->companyData();
-        if ($this->supportModel->update('company', $data, $id)) {
-            $this->log('UPDATE', (array) $old, $data);
-            return redirect()->to('/admin/company')->with('error', 'Successfully Updated.')->with('error_class', 'alert-success');
-        }
-        return redirect()->back()->withInput()->with('error', 'Failed To Update.')->with('error_class', 'alert-danger');
     }
 
     public function delete_company()
     {
-        if ($response = $this->guard('Delete Company')) return $response;
-        $id = (int) $this->request->getPost('id');
-        $old = $this->supportModel->find('company', $id);
-        if ($old && $this->supportModel->delete('company', $id)) {
-            $this->log('DELETE', (array) $old, null);
-            return redirect()->to('/admin/company')->with('error', 'Successfully Deleted.')->with('error_class', 'alert-success');
+        $id = $this->input->post('id');
+
+        $user = $this->session->userdata('admin_user');
+
+        $oldData = $this->supportmodel->find('company', $id);
+
+        if ($this->supportmodel->delete('company', $id)) {
+
+            $logOldData = (array) $oldData;
+
+            $activityData = [
+
+                'user_id' => $this->session->userdata('user_id'),
+
+                'user_name' => $user->userName,
+
+                'module_name' => 'Company',
+
+                'action_type' => 'DELETE',
+
+                'old_data' => json_encode($logOldData),
+
+                'new_data' => null,
+
+                'ip_address' => $this->input->ip_address(),
+
+                'created_at' => date('Y-m-d H:i:s')
+            ];
+
+            // SAVE ACTIVITY LOG
+            // $this->supportmodel->insert('activity_logs',$activityData);
+            $this->supportmodel->save_activity_log($activityData);
+
+            // SUCCESS MESSAGE
+            $this->session->set_flashdata( 'error', 'Successfully Delete.' );
+            $this->session->set_flashdata('error_class','alert-success');
+
+        } else {
+            $this->session->set_flashdata( 'error', 'Failed To Delete.' );
+            $this->session->set_flashdata('error_class','alert-danger');
         }
-        return redirect()->to('/admin/company')->with('error', 'Failed To Delete.')->with('error_class', 'alert-danger');
+
+        return redirect('admin/company');
     }
+
 
     public function export_ticket_company()
     {
-        if ($response = $this->guard('Export Company')) return $response;
-        $stream = fopen('php://temp', 'w+');
-        fputcsv($stream, ['#','Code','Name','Phone','Email','Address','Website','City','State','Pincode','Pan Number','Cin Number','Gst Number','SAC Code','Created At','Status']);
-        foreach ($this->supportModel->show('company', 'DESC') as $i => $row) {
-            fputcsv($stream, [$i + 1, $row->code ?? '', $row->name ?? '', $row->phone ?? '', $row->email ?? '', $row->address ?? '', $row->website ?? '', $row->city ?? '', $row->state ?? '', $row->pincode ?? '', $row->pan_number ?? '', $row->cin_number ?? '', $row->gst_number ?? '', $row->sac_code ?? '', $row->created_at ?? '', ($row->status ?? 0) == 1 ? 'Active' : 'Inactive']);
+        $data = $this->supportmodel->show('company',$order='DESC');
+        $filename = 'Company_' . date('Ymd_His') . '.csv';
+        header('Content-Type: text/csv');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+
+        $output = fopen('php://output', 'w');
+
+        fputcsv($output, ['#','Code','Name','Phone','Email','Addeess','Website','City','State','Pincode','Pan Number','Cin Number','Gst Number','SAC Code','Created At','Status']);
+        $i = 1;
+        foreach ($data as $row) {
+                fputcsv($output, [
+                   $i++,
+                    $row->code ?? '',
+                    $row->name ?? '',
+                    $row->phone ?? '',
+                    $row->email ?? '',
+                    $row->address ?? '',
+                    $row->wesite ?? '',
+                    $row->city ?? '',
+                    $row->state ?? '',
+                    $row->pincode ?? '',
+                    $row->pan_number ?? '',
+                    $row->cin_number ?? '',
+                    $row->gst_number ?? '',
+                    $row->sac_code ?? '',
+                    $row->created_at ?? '',
+                    $row->status == 1 ? 'Active' : 'Inactive'
+                ]);
         }
-        rewind($stream); $csv = stream_get_contents($stream); fclose($stream);
-        return $this->response->setHeader('Content-Type', 'text/csv')
-            ->setHeader('Content-Disposition', 'attachment; filename="Company_' . date('Ymd_His') . '.csv"')->setBody($csv);
+
+        fclose($output);
+        exit;
     }
 
-    public function export_sample_company()
-    {
-        if ($response = $this->guard('Import Company')) return $response;
-        $path = ROOTPATH . 'assets/sample-import-company.csv';
-        if (! is_file($path)) return redirect()->to('/admin/company')->with('error', 'Sample file was not found.')->with('error_class', 'alert-danger');
-        return $this->response->download($path, null);
+    public function export_sample_company(){
+          $this->load->helper('download');
+        $file_path = FCPATH . 'assets/sample-import-company.csv';
+        if (file_exists($file_path)) {
+            force_download($file_path, NULL);
+        } else {
+            $this->session->set_flashdata('error', 'Some thing went wrong. Please try again.');
+            $this->session->set_flashdata('error_class','alert-danger');
+            redirect('admin/company');
+        }
     }
-
     public function import_company()
     {
-        if ($response = $this->guard('Import Company')) return $response;
-        $file = $this->request->getFile('file');
-        if (! $file || ! $file->isValid() || strtolower($file->getExtension()) !== 'csv') {
-            return redirect()->to('/admin/company')->with('error', 'Please upload a valid CSV file.')->with('error_class', 'alert-danger');
+        if ($this->input->post('importSubmit')) {
+    
+            if (!isset($_FILES['file']) || $_FILES['file']['error'] != 0) {
+                $this->session->set_flashdata('error', 'No file uploaded.');
+                $this->session->set_flashdata('error_class', 'alert-danger');
+                redirect('admin/company');
+            }
+    
+            $filePath = $_FILES['file']['tmp_name'];
+            $raw = file_get_contents($filePath);
+            $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw);
+            file_put_contents($filePath, $raw);
+    
+            
+            $csv = array_map('str_getcsv', file($filePath));
+    
+            if (empty($csv) || count($csv) < 2) {
+                $this->session->set_flashdata('error', 'CSV file is empty.');
+                $this->session->set_flashdata('error_class', 'alert-danger');
+                redirect('admin/company');
+            }
+    
+            $header = array_map('trim', $csv[0]);
+            $csvData = [];
+    
+            for ($i = 1; $i < count($csv); $i++) {
+                if (count($csv[$i]) == count($header)) {
+                    $csvData[] = array_combine($header, $csv[$i]);
+                }
+            }
+    
+            $insertCount = 0;
+            $updateCount = 0;
+            $rowCount = 0;
+            $missingCode = 0;
+    
+            $missingCodesList = [];
+    
+            foreach ($csvData as $row) {
+    
+                $rowCount++;
+    
+                if (empty(trim($row['Code']))) {
+                    $missingCode++;
+                    $missingCodesList[] = $row['Name'] ?? 'Unknown';
+                    continue;
+                }
+    
+                $status = (trim($row['Status']) === 'Active') ? 1 : 0;
+    
+                $memData = [
+                    'code'       => trim($row['Code']),
+                    'name'       => trim($row['Name']),
+                    'Website'    => $row['website'] ?? '',
+                    'email'      => $row['Email'] ?? '',
+                    'phone'      => $row['Phone'] ?? '',
+                    'city'       => $row['City'] ?? '',
+                    'State'      => $row['state'] ?? '',
+                    'address'    => $row['Address'] ?? '',
+                    'pincode'    => $row['Pincode'] ?? '',
+                    'pan_number' => $row['Pan Number'] ?? '',
+                    'cin_number' => $row['Cin Number'] ?? '',
+                    'gst_number' => $row['Gst Number'] ?? '',
+                    'sac_code'   => $row['SAC Code'] ?? '',
+                    'status'     => $status,
+                    'created_at' => date('Y-m-d H:i:s')
+                ];
+    
+                $condition = ['code' => trim($row['Code'])];
+                $prevCount = $this->supportmodel->getRows('company', $condition);
+                $condition = [
+                    'code' => trim($row['Code'])
+                ];
+    
+                $prevCompany = $this->db ->where($condition) ->get('company') ->row_array();
+    
+                if ($prevCount > 0) {
+                    if ($this->supportmodel->update_condition('company', $memData, $condition)) {
+                        $updateCount++;
+                         $activityData = [
+    
+                            'user_id' => $this->session->userdata('user_id'),
+    
+                            'user_name' => $this->session->userdata('admin_user')->userName,
+    
+                            'module_name' => 'Company',
+    
+                            'action_type' => 'UPDATE WHILE IMPORT',
+    
+                            'old_data' => json_encode(
+                                $prevCompany
+                            ),
+    
+                            'new_data' => json_encode(
+                                $memData
+                            ),
+    
+                            'ip_address' => $this->input
+                                ->ip_address(),
+    
+                            'created_at' => date(
+                                'Y-m-d H:i:s'
+                            )
+                        ];
+                        
+                       $this->supportmodel->save_activity_log($activityData);
+                    }
+                } else {
+                    if ($this->supportmodel->insert('company', $memData)) {
+                        $insertCount++;
+                        
+                        $activityData = [
+    
+                            'user_id' => $this->session
+                                ->userdata('user_id'),
+    
+                            'user_name' => $this->session->userdata('admin_user')->userName, 
+    
+                            'module_name' => 'Company',
+    
+                            'action_type' => 'INSERT WHILE IMPORT',
+    
+                            'old_data' => null,
+    
+                            'new_data' => json_encode(
+                                $memData
+                            ),
+    
+                            'ip_address' => $this->input
+                                ->ip_address(),
+    
+                            'created_at' => date(
+                                'Y-m-d H:i:s'
+                            )
+                        ];
+    
+                        $this->supportmodel->insert('activity_logs',$activityData);
+                    }
+                }
+            }
+    
+            $msg  = "Company import done. Total ($rowCount) | Inserted ($insertCount) | Updated ($updateCount)";
+            $msg .= " | Missing Code ($missingCode)";
+    
+            if (!empty($missingCodesList)) {
+                $msg .= "<br><b>Missing Code For:</b> " . implode(', ', array_unique($missingCodesList));
+            }
+    
+            $this->session->set_flashdata('error', $msg);
+            $this->session->set_flashdata('error_class', 'alert-success');
+    
+            redirect('admin/company');
         }
-
-        $handle = fopen($file->getTempName(), 'r');
-        $header = fgetcsv($handle);
-        if (! $header) return redirect()->to('/admin/company')->with('error', 'CSV file is empty.')->with('error_class', 'alert-danger');
-        $header = array_map(static fn ($v) => trim((string) $v), $header);
-        $inserted = $updated = $skipped = 0;
-        while (($values = fgetcsv($handle)) !== false) {
-            if (count($values) !== count($header)) { $skipped++; continue; }
-            $row = array_combine($header, $values);
-            $code = trim((string) ($row['Code'] ?? ''));
-            if ($code === '') { $skipped++; continue; }
-            $data = [
-                'code' => $code, 'name' => trim((string) ($row['Name'] ?? '')), 'website' => trim((string) ($row['Website'] ?? $row['website'] ?? '')),
-                'email' => trim((string) ($row['Email'] ?? '')), 'phone' => trim((string) ($row['Phone'] ?? '')), 'address' => trim((string) ($row['Address'] ?? '')),
-                'city' => trim((string) ($row['City'] ?? '')), 'state' => trim((string) ($row['State'] ?? $row['state'] ?? '')), 'pincode' => trim((string) ($row['Pincode'] ?? '')),
-                'pan_number' => trim((string) ($row['Pan Number'] ?? '')), 'cin_number' => trim((string) ($row['Cin Number'] ?? '')), 'gst_number' => trim((string) ($row['Gst Number'] ?? '')),
-                'sac_code' => trim((string) ($row['SAC Code'] ?? '')), 'status' => strcasecmp(trim((string) ($row['Status'] ?? '')), 'Active') === 0 ? 1 : 0,
-            ];
-            $existing = $this->supportModel->search('company', ['code' => $code]);
-            if ($existing) { $this->supportModel->update('company', $data, $existing->id); $updated++; }
-            else { $data['created_at'] = date('Y-m-d H:i:s'); $this->supportModel->insert('company', $data); $inserted++; }
-        }
-        fclose($handle);
-        return redirect()->to('/admin/company')->with('error', "Import complete. Inserted: {$inserted}, Updated: {$updated}, Skipped: {$skipped}.")->with('error_class', 'alert-success');
+    
+        redirect('admin/company');
     }
 
-    private function rules(): array
-    {
-        return ['code' => 'required', 'name' => 'required', 'website' => 'required', 'email' => 'required|valid_email', 'phone' => 'required', 'state' => 'required', 'pincode' => 'required|exact_length[6]|numeric', 'pan_number' => 'required', 'cin_number' => 'required', 'gst_number' => 'required', 'sac_code' => 'required', 'city' => 'required', 'status' => 'required|in_list[0,1]'];
-    }
-
-    private function companyData(): array
-    {
-        $fields = ['code','name','website','email','phone','state','pincode','pan_number','cin_number','gst_number','sac_code','city','address'];
-        $data = [];
-        foreach ($fields as $field) $data[$field] = trim((string) $this->request->getPost($field));
-        $data['status'] = (int) $this->request->getPost('status');
-        $data['updated_by'] = (int) session()->get('admin_login_id');
-        return $data;
-    }
-
-    private function log(string $action, ?array $old, ?array $new): void
-    {
-        $admin = session()->get('admin_user');
-        $this->supportModel->insert('activity_logs', ['user_id' => session()->get('admin_login_id'), 'user_name' => $admin->userName ?? '', 'module_name' => 'Company', 'action_type' => $action, 'old_data' => $old ? json_encode($old) : null, 'new_data' => $new ? json_encode($new) : null, 'ip_address' => $this->request->getIPAddress(), 'created_at' => date('Y-m-d H:i:s')]);
-    }
+    
 }

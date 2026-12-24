@@ -1,119 +1,80 @@
 <?php
 
-namespace App\Models;
-
-use CodeIgniter\Model;
-
-class UserModel extends Model
-{
-    protected $table = 'registration';
-    protected $primaryKey = 'id';
-    protected $returnType = 'object';
-    protected $protectFields = false;
-
-    public function username()
-    {
-        return $this->db->table($this->table)
-            ->select('id')
-            ->orderBy('id', 'DESC')
-            ->get()
-            ->getRow()->id;
+class Usermodel extends CI_Model{    
+     function __construct() {
+        $this->tableName = 'registration';
+        $this->primaryKey = 'id';
     }
-
-    public function insertUser($data)
-    {
-        $this->db->table($this->table)->insert($data);
-        return $this->db->insertID();
+    public function username(){
+       $q= $this->db->select('id')
+                    ->order_by('id','DESC')
+                    ->get('registration');
+        return $q->row()->id;  
     }
-
-    public function login_valid($username, $password)
-    {
-        $row = $this->db->table($this->table)
-            ->select('id')
-            ->where([
-                'username' => $username,
-                'password' => $password
-            ])
-            ->where('status !=', 2)
-            ->get()
-            ->getRow();
-
-        return $row ? $row->id : false;
+    
+    public function insert($data){
+         $this->db->insert('registration',$data);     
+         return  $this->db->insert_id();
     }
-
-    public function profile($id)
-    {
-        return $this->db->table($this->table)
-            ->where('id', $id)
-            ->get()
-            ->getRow();
+    public function login_valid($username,$password){
+       $q= $this->db->select('id')
+                    ->where(['username'=>$username,'password'=>$password,'status!='=>2])
+                    ->get('registration');
+       if($q->num_rows()){ return $q->row()->id;     }
+       else {   return FALSE;  }
     }
-
-    public function forgot($username)
-    {
-        return $this->db->table($this->table)
-            ->where('username', $username)
-            ->countAllResults();
+    
+    public function profile($id){
+        $q = $this->db->where('id',$id)
+                      ->get('registration');     
+        return $q->row();
     }
-
-    public function password($username)
-    {
-        $row = $this->db->table($this->table)
-            ->select('password')
-            ->where('username', $username)
-            ->get()
-            ->getRow();
-
-        return $row ? $row->password : null;
+     
+    public function forgot($username){
+        $q = $this->db->select('id')
+                       ->where('username',$username)
+                      ->get('registration');
+        return $q->num_rows();
     }
-
-    public function email($username)
-    {
-        $row = $this->db->table($this->table)
-            ->select('email')
-            ->where('username', $username)
-            ->get()
-            ->getRow();
-
-        return $row ? $row->email : null;
+     public function password($username){
+        $q = $this->db->select('password')
+                      ->where('username',$username)
+                      ->get('registration');
+        return $q->row()->password;
     }
-
-    public function update_password($password, $id)
-    {
-        return $this->db->table($this->table)
-            ->where('id', $id)
-            ->update([
-                'password' => $password
-            ]);
+    public function email($username){
+        $q = $this->db->select('email')
+                      ->where('username',$username)
+                      ->get('registration');
+        return $q->row()->email;
     }
-
-    public function profile_update($post)
-    {
-        return $this->db->table($this->table)
-            ->where('id', session()->get('login_id'))
-            ->update($post);
+     public function update_password($password,$id){
+       $data=array('password'=>$password);
+       return $this->db->where('id',$id)
+                       -> update('registration',$data);
     }
-
-    public function wallet($id)
-    {
-        $row = $this->db->table('wallet')
-            ->selectSum('AMOUNT')
-            ->where('login_id', $id)
-            ->where('status !=', 'Cancelled')
-            ->get()
-            ->getRow();
-
-        return $row ? $row->AMOUNT : 0;
+    public function profile_update($post){
+        $q = $this->db->where('id', $this->session->userdata('login_id'))
+                  ->update('registration',$post);
+          return $q;
     }
-
-    public function checkUser($email)
-    {
-        $row = $this->db->table($this->table)
-            ->select('id')
-            ->where('email', $email)
-            ->get()
-            ->getRow();
-
-        return $row ? $row->id : false;
+    public function wallet($id){
+        $condition ="login_id= '".$id."' and status!='Cancelled'";
+       $q= $this->db->select('SUM(AMOUNT) AS AMOUNT')
+               ->where($condition)
+                     ->get('wallet');
+       return $q->row()->AMOUNT;        
     }
+    public function checkUser($email){
+             $q= $this->db->select('id')
+                     ->where(array('email'=>$email))
+                    ->get('registration');       
+           $num = $q->num_rows();
+             if($num > 0){
+                $prevResult = $q->row_array();
+              return $prevResult['id'];
+            }
+             else {   return FALSE;  }
+    }
+     
 }

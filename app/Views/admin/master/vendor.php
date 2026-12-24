@@ -56,8 +56,8 @@ function validate(form) {
         <div class="row">
             <div class="col-lg-12">
                 <?php
-                $error = session()->getFlashdata('error');
-                $error_class = session()->getFlashdata('error_class');
+                $error = $this->session->flashdata('error');
+                $error_class = $this->session->flashdata('error_class');
 
                 if ($error): ?>
                     <div class="alert alert-dismissible <?= $error_class; ?>">
@@ -150,6 +150,9 @@ function validate(form) {
                         <th>Sr.No.</th>
                         <th>Vendor Name</th>
                         <th>Vendor Code</th>
+                        <th>Surface (Min Weight / Min Freight)</th>
+                        <th>DP (Min Weight / Min Freight)</th>
+                        <th>APEX (Min Weight / Min Freight)</th>
                         <th>Status</th>
                         <th>Created At</th>
                         <th>Action</th>
@@ -161,7 +164,7 @@ function validate(form) {
                     <?php if (empty($code)): ?>
 
                         <tr>
-                            <td colspan="6"
+                            <td colspan="9"
                                 class="text-center"
                                 style="font-weight:bold; color:#d00;">
                                 No Data Found
@@ -181,6 +184,9 @@ function validate(form) {
                                 <td><?= $key->name; ?></td>
 
                                 <td><?= $key->code; ?></td>
+                                <td><?= html_escape($key->surface_min_weight ?? '-') ?> / <?= html_escape($key->surface_min_freight ?? '-') ?></td>
+                                <td><?= html_escape($key->dp_min_weight ?? '-') ?> / <?= html_escape($key->dp_min_freight ?? '-') ?></td>
+                                <td><?= html_escape($key->apex_min_weight ?? '-') ?> / <?= html_escape($key->apex_min_freight ?? '-') ?></td>
 
                                 <td>
                                     <span class="<?= $key->status == 1 ? 'text-success' : 'text-danger'; ?>">
@@ -240,12 +246,12 @@ function validate(form) {
 </div>
 
 <script>
-    document.getElementById('exportSampleBtn')?.addEventListener('click', function () {
+    document.getElementById('exportSampleBtn').addEventListener('click', function () {
         window.location.href =
             "<?= base_url('admin/vendor/export_sample_vendor'); ?>";
     });
 
-    document.getElementById('exportBtn')?.addEventListener('click', function () {
+    document.getElementById('exportBtn').addEventListener('click', function () {
         window.location.href =
             "<?= base_url('admin/vendor/export_all'); ?>";
     });

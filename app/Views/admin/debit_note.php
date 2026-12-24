@@ -1,0 +1,194 @@
+ <style>
+     .dropbtn {
+     background-color: #ffffff;
+    color: #585757;
+    padding: 6px;
+    font-size: 20px;
+    border: none;
+    cursor: pointer;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #585757;
+    line-height: 20px;
+}
+
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-content {
+  display: none;
+  position: absolute;
+  background-color: #f9f9f9;
+  min-width: 115px;
+  box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+  z-index: 1;
+  right:0;
+}
+
+.dropdown-content a, .dropdown-content button {
+  color: black;
+    padding: 7px 16px;
+    text-decoration: none;
+    display: block;
+    border: 0;
+    background: no-repeat;
+}
+
+.dropdown-content a:hover {
+    background-color: #000000;
+    color: #fff;}
+
+.dropdown:hover .dropdown-content {
+  display: block;
+}
+
+.dropdown:hover .dropbtn {
+ background-color: #FFC107;
+    color: #fff;
+    border-color: #fff;
+} 
+.mb-2{ margin-bottom: 20px}</style>
+<div id="page-wrapper">
+    <div class="col-md-12 graphs">
+        <div class="xs">
+          <h3 class="pull-left"><?= $page_title;?></h3>
+             <?php if(in_array("Add Billing", $GLOBALS['permission'])){  anchor('admin/cn/create_cn','Create CN',['class'=>'btn btn-danger pull-right']);}?>
+	 
+	  <div class="clearfix"></div>
+            <div class="row">
+              <div class="col-xs-12 col-sm-12">
+                <div class="card">
+                    <div class="card-header"> <strong>Overview</strong> </div>
+                    <div class="card-body card-block">
+                        <div class="row">
+                           <div class="col-lg-3"><p>Debit Note Amount : </p><h3 class="mb-0 mt-1"><b> <i class="fa fa-inr"></i> <?= number_format($total,2); ?></b></h3></div>
+                           <div class="clearfix"></div>
+                        </div>
+                    </div>
+                </div>
+               </div>
+            </div>
+           <div class="bs-example4" data-example-id="contextual-table">              
+             <?= form_open('admin/cn/debit_note');?>
+              <div class="col-lg-3">
+                   <p class="input-group">
+                      <select class="form-control" name="login_id">
+                          <option value="All" <?php if($this->session->userdata('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
+                         <?php foreach ($key as $key){ ?>
+                          <option value="<?php echo $key->id;?>" <?php if($this->session->userdata('login_id')==$key->id){echo 'selected="selected"';}?>><?php echo $key->company.' ('.$key->username.')';?> </option>
+                         <?php }?>
+                      </select>   
+                  </p>
+                </div>                 
+                <div class="col-lg-3"> 
+                  <p class="input-group">
+                      <input type="text" class="form-control" name="notes" value="<?= set_value('notes');?>" placeholder="Search by Particulars">
+                   </p>
+                </div> 
+               <div class="col-lg-3"> 
+                  <p class="input-group">
+                      <input type="text" class="form-control" name="inv" value="<?= set_value('inv');?>" placeholder="Search by Invoice No.">
+                   </p>
+                </div> 
+                <div class="col-lg-3"> 
+                  <p class="input-group">
+                      <input type="text" class="form-control" name="cno" value="<?= set_value('cno');?>" placeholder="Search by Debit Note.">
+                   </p>
+                </div> 
+
+               <div class="col-lg-3">
+                  <p class="input-group">  
+                      <select class="form-control" name="date" id="date" onchange="dateSearch()">
+                          <option value="All" <?php if($this->session->userdata('date')=='All'){echo 'selected="selected"';}?>>All Date</option>
+                          <option value="Today" <?php if($this->session->userdata('date')=='Today'){echo 'selected="selected"';}?>>Today</option>
+                          <option value="Yesterday" <?php if($this->session->userdata('date')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
+                          <option value="7 Days" <?php if($this->session->userdata('date')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
+                          <option value="30 Days" <?php if($this->session->userdata('date')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
+                          <option value="This Month" <?php if($this->session->userdata('date')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
+                          <option value="Last Month" <?php if($this->session->userdata('date')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
+                          <option value="Custom Range" <?php if($this->session->userdata('date')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
+                      </select>                     
+                  </p>
+                  </div> 
+                      
+                 <div class="col-lg-3" id="show" style="display:<?php if($this->session->userdata('date1')){echo 'block';} else {echo 'none';}?>">
+                  <p class="input-group">
+                      <input type="date" name="date1" class="form-control" value="<?= $this->session->userdata('date1');?>">        
+                  </p>
+                  </div>
+                  <div class="col-lg-3" id="show1" style="display:<?php if($this->session->userdata('date2')){echo 'block';} else {echo 'none';}?>">
+                  <p class="input-group">
+                      <input type="date" name="date2" class="form-control" value="<?= $this->session->userdata('date2');?>">        
+                  </p>
+                  </div>
+                          
+                  <div class="col-lg-3" id="apply">
+                  <p class="input-group">
+                      <input type="submit" name="apply" value="Apply" class="btn btn-primary">        
+                  </p>                  
+                  </div> 
+                <?= form_close();?>
+               <?= form_open('admin/cn/report_debit_note',['target'=>'_blank'])?>
+                     <input type="hidden" name="condition" value="<?= $condition;?>">
+                      <button class="btn btn-default pull-right" style="margin-bottom: 12px; margin-left: 10px" type="submit"><i class="fa fa-download"></i> All Data</button>
+                  <?= form_close();?>
+                 
+                <div class="col-lg-12">   <span class=" alert-danger" id="error"></span></div>
+                 <table class="table table-responsive" style="margin-top: 40px; width: 100%; max-width: 98%;"  id="example2">
+                  <thead>
+                      <tr>
+                         <th>UserId</th> 
+                         <th>Date </th>
+                         <th>DN No</th>
+                         <th>Particulars</th>
+                         <th>Amount</th>
+                         <th>Invoice No </th>                          
+                         <th>Action</th>
+                      </tr>
+                  </thead>
+                  <tbody>
+                  <?php if(empty($count)){ $count =0;} else {$count=$count;} 
+                    foreach ($code as $code){$count++; 
+                     $log= $user($code->login_id);
+                     $invoice= $inv($code->invoice_no,$code->slab);
+                  ?>
+                  <tr>
+                    <td><?php if(!empty($log)){ echo '<b>'.$log->username.'</b><br>'.$log->company; } else { echo 'NA';}?></td>
+                    <td width="12%"><?= date('d M,Y',strtotime($code->date));?></td>
+                    <td width="14%"><?= $code->title.$code->debit_no;?></td>  
+                    <td width="19%"><?= str_replace(',',', ',$code->particular);?></td>
+                    <td width="13%"><?= number_format($code->amount,2);?></td>
+                    <td width="14%"><?= $invoice->title.$invoice->invoice_no;?></td>
+                    <td>
+                        <div class="dropdown ml-1">
+                            <button class="dropbtn"><i class="fa fa-caret-down"></i></button>
+                            <div class="dropdown-content">                                
+                            <?php                              
+                               echo anchor("admin/cn/dn_info/{$code->id}",'<i class="fa fa-eye"></i> View');
+                             ?>
+                            </div>
+                        </div>                    
+                     </td>                      
+                </tr>  
+               <?php } ?>
+                  
+                  </tbody>
+              </table>
+                <p class="pagination"><?php echo $links; ?></p>
+                <button class="btn btn-warning mt-3 pull-right" onclick="goto()">Go To</button>
+                <input type="hidden" id="url" value="<?= base_url('admin/cn/debit_note/');?>" > 
+                <input type="text" name="count" class="form-control mt-3 pull-right" id="count" placeholder="Enter Page No" style="width:130px">
+             </div>
+        </div>
+  <script>
+ function dateSearch(){
+     $('#apply').css('display', 'block');
+     var opt = $("#date option:selected").val();
+      if(opt==='Custom Range'){$('#show').css('display', 'block'); $('#show1').css('display', 'block');}
+      else {$('#show').css('display', 'none'); $('#show1').css('display', 'none');}
+ }
+ </script> 
+  

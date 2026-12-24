@@ -1,9 +1,22 @@
+<?php
+$modifierRoute = $modifierRoute ?? 'admin/RateModifier';
+$modifierTitle = $modifierTitle ?? 'Rate Modifier';
+$master = $master ?? false;
+?>
 <script>
 function validate(form) {
     return confirm('Do you really want to delete this record ?');
 }
 </script>
 <style>
+.master-customer-scope {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    color: #184c79;
+    background: #edf5fc;
+    font-weight: 700;
+}
 .action-buttons {
     gap: 8px;
     align-items: center;
@@ -30,13 +43,14 @@ function validate(form) {
         <div style="margin-bottom:15px; width:100%; display:flex; justify-content:space-between; align-items:center;">
 
             <!-- LEFT TITLE -->
-            <h3 style="margin:0;">Rate Modifier List</h3>
+            <h3 style="margin:0;"><?= $modifierTitle ?> List</h3>
+            <?php if ($master): ?><span>Applies to all customers</span><?php endif; ?>
 
             <!-- RIGHT BUTTONS -->
             <div style="display:flex; align-items:center; gap:10px;">
                 <?php if (in_array("Add Rate Modifier", $GLOBALS['permission'])): ?>
 
-                    <?= anchor('admin/RateModifier/add', 'New Rate Modifier', ['class'=>'btn btn-danger']); ?>
+                    <?= anchor($modifierRoute . '/add', 'New ' . $modifierTitle, ['class'=>'btn btn-danger']); ?>
                 <?php endif; ?>
 
                 <?php if (in_array("Import Rate Modifier", $GLOBALS['permission'])): ?>
@@ -45,7 +59,7 @@ function validate(form) {
                 <button id="exportSampleBtn" class="btn btn-success">Download Sample</button>
 
                 <!-- Import File -->
-                <?= form_open_multipart('admin/RateModifier/import', ['style'=>'display:flex; align-items:center; gap:10px; margin:0;']); ?>
+                <?= form_open_multipart($modifierRoute . '/import', ['style'=>'display:flex; align-items:center; gap:10px; margin:0;']); ?>
 
                     <input type="file" name="file" class="form-control" style="max-width:200px;">
                     <input type="submit" name="importSubmit" class="btn btn-success" value="IMPORT">
@@ -61,8 +75,8 @@ function validate(form) {
         <div class="row">
             <div class="col-lg-12">
                 <?php
-                $error = session()->getFlashdata('error');
-                $error_class = session()->getFlashdata('error_class');
+                $error = $this->session->flashdata('error');
+                $error_class = $this->session->flashdata('error_class');
                 if ($error): ?>
                     <div class="alert alert-dismissible <?= $error_class; ?>">
                         <strong><?= $error; ?></strong>
@@ -74,36 +88,27 @@ function validate(form) {
         <!-- FILTERS -->
         <div class="bs-example4" data-example-id="contextual-table">
 
-            <?= form_open('admin/RateModifier/index'); ?>
+            <?= form_open($modifierRoute . '/index'); ?>
             <div class="row" style="margin-bottom:15px;">
 
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label>Service</label>
-                    <select name="service" class="form-control">
-                        <option value="">All</option>
-                        <?php foreach ($service_list as $s): ?>
-                            <option value="<?= $s->id ?>"
-                                <?= ($selected_service == $s->id) ? 'selected' : '' ?>>
-                                <?= $s->name ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
+                    <input type="text" name="service_name" class="form-control" placeholder="Search service name" value="<?= html_escape($selected_service ?? '') ?>">
                 </div>    
+                <?php if (!$master): ?>
+                <div class="col-md-2">
+                    <label>Customer</label>
+                    <input type="text" name="customer_name" class="form-control" placeholder="Search customer name" value="<?= html_escape($selected_customer ?? '') ?>">
+                </div>
+                <?php endif; ?>
                 <!-- CHARGE NAME -->
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label>Charge Name</label>
-                    <select name="charge_id" class="form-control">
-                        <option value="">All</option>
-                        <?php foreach ($charge_list as $c): ?>
-                            <option value="<?= $c->id ?>"
-                                <?= ($selected_charge == $c->id) ? 'selected' : '' ?>>
-                                <?= $c->name ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
+                    <input type="text" name="charge_name" class="form-control" placeholder="Search charge name" value="<?= html_escape($selected_charge ?? '') ?>">
                 </div>
 
                 <!-- BILLING TYPE -->
+                <?php if ($master): ?>
                 <div class="col-md-2">
                     <label>Billing Type</label>
                     <select name="billing_type" class="form-control">
@@ -112,6 +117,7 @@ function validate(form) {
                         <option value="PURCHASE" <?= ($selected_billing=="PURCHASE")?'selected':'' ?>>PURCHASE</option>
                     </select>
                 </div>
+                <?php endif; ?>
 
                 <!-- STATUS -->
                 <div class="col-md-2">
@@ -129,6 +135,9 @@ function validate(form) {
                 <div class="col-md-2" style=" margin-top: 23px; ">
                     <input type="submit" name="apply" value="Apply" class="btn btn-primary" style="width:100%;">
                 </div>
+                <div class="col-md-2" style=" margin-top: 23px; ">
+                    <button type="submit" name="reset" value="1" class="btn btn-default" style="width:100%;">Reset</button>
+                </div>
 
 
             <?= form_close(); ?>
@@ -144,18 +153,20 @@ function validate(form) {
                         <th>Billing Type</th>
                         <th>Fixed Amount</th>
                         <th>Min Amount</th>
+                        <th>Fuel Surcharge Applicable</th>
                         <th>Service</th>
+                        <?php if (!$master): ?><th>Customer</th><?php endif; ?>
                         <th>Status</th>
                         <th>Effective From</th>
                         <th>Effective To</th>
                         <th>Action</th>
                     </tr>
                 </thead>
-
+ 
                 <tbody>
                     <?php if(empty($code)): ?>
                         <tr>
-                            <td colspan="10" class="text-center" style="font-weight:bold; color:#d00;">
+                            <td colspan="<?= $master ? 11 : 12; ?>" class="text-center" style="font-weight:bold; color:#d00;">
                                 No Data Found
                             </td>
                         </tr>
@@ -168,6 +179,7 @@ function validate(form) {
                                 <td><?= $row->billing_type; ?></td>
                                 <td><?= $row->fixed_amount; ?></td>
                                 <td><?= $row->min_amount; ?></td>
+                                <td><?= $row->is_fuel_surcharge_applicable ? 'Yes' : 'No' ?></td>
                                 <td>
                                     <?php
                                     if (!empty($row->service_id)) {
@@ -183,7 +195,7 @@ function validate(form) {
 
                                         $total = count($service_names);
 
-                                        if ($total > 3) {
+                                        if ($total > 2) {
 
                                             echo implode(', ', array_slice($service_names, 0, 2));
 
@@ -202,6 +214,21 @@ function validate(form) {
                                     }
                                     ?>
                                     </td>
+                                <?php if (!$master): ?>
+                                <td>
+                                    <?php
+                                    $customerIds = array_unique(array_filter(array_map('intval', explode(',', (string)$row->customer_id))));
+                                    $customerNames = array_map(static function ($id) use ($customer_map) {
+                                        return $customer_map[$id] ?? ['code' => '', 'username' => 'Customer #' . $id];
+                                    }, $customerIds);
+                                    ?>
+                                    <button type="button" class="btn btn-info btn-sm"
+                                            data-toggle="modal" data-target="#modifierCustomersModal"
+                                            data-customers="<?= html_escape(json_encode(array_values($customerNames), JSON_INVALID_UTF8_SUBSTITUTE)); ?>">
+                                        View
+                                    </button>
+                                </td>
+                                <?php endif; ?>
                                 <td>    
                                     <span class="<?= $row->status==1?'text-success':'text-danger'; ?>">
                                         <?= $row->status==1 ? "Active" : "Inactive"; ?>
@@ -213,11 +240,14 @@ function validate(form) {
                                 <td>
                                     <div class="action-buttons">
                                         <button type="button" class="btn btn-info btn-sm viewBtn" data-id="<?= $row->id ?>">View</button>
-                                          <?php if (in_array("Edit Rate Modifier", $GLOBALS['permission'])): ?>
-                                        <?= anchor("admin/RateModifier/edit/".$row->id,'Edit', ['class'=>'btn btn-primary btn-sm']); ?>
+                                        <?php if ($master && in_array('Add Rate Modifier', $GLOBALS['permission'])): ?>
+                                            <?= anchor($modifierRoute . '/assign/' . $row->id, 'Assign to Customer', ['class' => 'btn btn-success btn-sm']); ?>
                                         <?php endif; ?>
-                                            <?php if (in_array("Delete Rate Modifier", $GLOBALS['permission'])): ?>
-                                        <?= form_open('admin/RateModifier/delete', ['onsubmit'=>'return validate(this);', 'class'=>'deleteForm']); ?>
+                                        <?php if ($master && in_array("Edit Rate Modifier", $GLOBALS['permission'])): ?>
+                                        <?= anchor($modifierRoute . '/edit/'.$row->id,'Edit', ['class'=>'btn btn-primary btn-sm']); ?>
+                                        <?php endif; ?>
+                                        <?php if (!empty($canDeleteModifier)): ?>
+                                        <?= form_open($modifierRoute . '/delete', ['onsubmit'=>'return validate(this);', 'class'=>'deleteForm']); ?>
                                             <input type="hidden" name="id" value="<?= $row->id ?>">
                                             <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                                         <?= form_close(); ?>
@@ -241,12 +271,71 @@ function validate(form) {
  </div>
 
  <!-- AJAX VIEW MODAL -->
+<?php if (!$master): ?>
+<div class="modal fade" id="modifierCustomersModal" tabindex="-1" aria-labelledby="modifierCustomersTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">&times;</button>
+                <h5 class="modal-title" id="modifierCustomersTitle">Assigned Customers</h5>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" id="modifierCustomerSearchGroup">
+                    <label for="modifierCustomerSearch">Search customers</label>
+                    <input type="search" class="form-control" id="modifierCustomerSearch" placeholder="Code, username, first name or last name">
+                </div>
+                <div id="modifierCustomersList" style="max-height:50vh;overflow-y:auto;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+$(function () {
+    var search = $('#modifierCustomerSearch');
+    var container = $('#modifierCustomersList');
+    var customers = [];
+
+    function renderCustomers() {
+        var query = search.val().trim().toLowerCase();
+        container.empty();
+        if (!customers.length) {
+            container.text('All Customers');
+            return;
+        }
+        var table = $('<table class="table table-bordered table-striped">').appendTo(container);
+        table.append('<thead><tr><th scope="col">Customer Code</th><th scope="col">First Name</th></tr></thead>');
+        var body = $('<tbody>').appendTo(table);
+        customers.forEach(function (customer) {
+            var values = [customer.code, customer.username, customer.first, customer.last];
+            if (!values.join(' ').toLowerCase().includes(query)) return;
+            var row = $('<tr>').appendTo(body);
+            $('<td>').text(customer.code || '—').appendTo(row);
+            $('<td>').text(customer.first || '—').appendTo(row);
+        });
+        if (!body.children().length) {
+            body.append('<tr><td colspan="2">No matching customers.</td></tr>');
+        }
+    }
+
+    search.on('input', renderCustomers);
+    $('#modifierCustomersModal').on('show.bs.modal', function (event) {
+        customers = JSON.parse($(event.relatedTarget).attr('data-customers') || '[]');
+        search.val('');
+        $('#modifierCustomerSearchGroup').toggle(customers.length > 0);
+        renderCustomers();
+    });
+});
+</script>
+<?php endif; ?>
 <div class="modal fade" id="viewModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
 
       <div class="modal-header">
-        <h5 class="modal-title" style="color: blue;">Rate Modifier Details</h5>
+        <h5 class="modal-title" style="color: blue;"><?= $modifierTitle ?> Details</h5>
         <button type="button" class="close" data-dismiss="modal" style="">&times;</button>
 
       </div>
@@ -265,12 +354,12 @@ function validate(form) {
 
 <script>
 
-    document.getElementById('exportSampleBtn').onclick = function() {
-        window.location.href = "<?= base_url('admin/RateModifier/export_sample_rate'); ?>";
-    };
-    document.getElementById('exportBtn').onclick = function() { 
-        window.location.href = "<?= base_url('admin/RateModifier/export_all'); ?>";
-    };
+    $('#exportSampleBtn').on('click', function() {
+        window.location.href = "<?= base_url($modifierRoute . '/export_sample_rate'); ?>";
+    });
+    $('#exportBtn').on('click', function() { 
+        window.location.href = "<?= base_url('admin/export/export_rate_modifier' . ($master ? '/master' : '')); ?>";
+    });
 
     $(document).on("click", ".viewBtn", function () {
         
@@ -278,7 +367,7 @@ function validate(form) {
         $("#modalContent").html("Loading...");
 
         $.ajax({
-            url: "<?= base_url('admin/RateModifier/view_ajax/') ?>" + id,
+            url: "<?= base_url($modifierRoute . '/view_ajax/') ?>" + id,
             method: "GET",
             success: function(response) {
                 $("#modalContent").html(response);
@@ -317,6 +406,6 @@ function validate(form) {
     }
 });
 
-    
+
 
 </script>

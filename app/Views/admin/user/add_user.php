@@ -89,8 +89,8 @@
         <div class="row">
             <div class="col-lg-12">
                 <?php
-                $error = session()->getFlashdata('error');
-                $error_class = session()->getFlashdata('error_class');
+                $error = $this->session->flashdata('error');
+                $error_class = $this->session->flashdata('error_class');
                 if ($error): ?>
                     <div class="alert alert-dismissible <?= $error_class; ?>">
                         <strong><?= $error; ?></strong>
@@ -167,11 +167,11 @@
 								</div>
 								<div class="form-group">
 									<label>KYC Document</label>
-									<input type="file" name="kycDoc" class="form-control" accept=".jpg,.jpeg,.png,.webp,.pdf">
+									<input type="file" name="kycDoc" class="form-control">
 								</div>
 								<div class="form-group">
 									<label>Profile Photo</label>
-									<input type="file" name="profilePhoto" class="form-control" accept=".jpg,.jpeg,.png,.webp">
+									<input type="file" name="profilePhoto" class="form-control">
 								</div>
 								<div class="form-group">
 									<label>Password <span class="text-danger">*</span></label>

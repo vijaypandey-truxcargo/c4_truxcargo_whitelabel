@@ -19,8 +19,8 @@
   	    <h3 class="pull-left">Edit Customer</h3>
             <?= anchor('admin/customer/all','View All Customer',['class'=>'btn btn-success pull-right']);?>
           <div class="col-lg-12">
-                  <?php $error=session()->getFlashdata('error');
-                  $error_class=session()->getFlashdata('error_class');
+                  <?php $error=$this->session->flashdata('error');
+                  $error_class=$this->session->flashdata('error_class');
                   if($error):?>
                     <div class="alert alert-dismissible <?= $error_class;?>">
                         <strong><?= $error;?></strong>
@@ -39,18 +39,13 @@
                      <?= form_input(['name'=>'username', 'class'=>'form-control1 disabled', 'value'=>set_value('username',$data->username),'readonly'=>'readonly']);?>
                  </div>
                </div>
-               <div class="col-lg-4">
+                <div class="col-lg-4">
                  <div class="form-group">
-                    <label class="required">First Name</label>
+                    <label class="required">Customer Name</label>
                      <?= form_input(['name'=>'first', 'class'=>'form-control1', 'value'=>set_value('first',$data->first),'required'=>'required']);?>
                  </div>
                </div>
-               <div class="col-lg-4">
-                 <div class="form-group">
-                    <label class="required">Last Name</label>
-                     <?= form_input(['name'=>'last', 'class'=>'form-control1', 'value'=>set_value('last',$data->last),'required'=>'required']);?>
-                 </div>
-               </div>
+               <!--<input type="hidden" name="last" value="">-->
                <!-- <div class="col-lg-4">
                  <div class="form-group">
                     <label class="required">Customer Code</label>
@@ -624,9 +619,10 @@
                     </div>
 </div>
 
+               <?php $this->load->view('admin/customer_weight_rates'); ?>
                <div class="col-lg-4">
                <div class="form-group">
-               <?php if(in_array("Add Customer", $GLOBALS['permission'])){ echo form_submit(['name'=>'submit','value'=>'Update','class'=>'btn btn-primary']);}?>
+               <?php if(in_array("Edit Customer", $GLOBALS['permission'])){ echo form_submit(['name'=>'submit','value'=>'Update','class'=>'btn btn-primary']);}?>
              </div>
                    </div>
           </fieldset>

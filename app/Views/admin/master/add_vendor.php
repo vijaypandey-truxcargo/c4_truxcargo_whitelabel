@@ -8,8 +8,8 @@
             <div class="clearfix"></div>
             <div class="col-lg-12">
                 <?php
-                    $error = session()->getFlashdata('error');
-                    $error_class = session()->getFlashdata('error_class');
+                    $error = $this->session->flashdata('error');
+                    $error_class = $this->session->flashdata('error_class');
                     if ($error):
                 ?>
                 <div class="alert alert-dismissible <?= $error_class; ?>">
@@ -57,28 +57,18 @@
                             </div>
                             
                                 <!-- Freight -->
-                            <div class="form-group">
-                                <label class="control-label">Min Freight</label>
-                                <input type="number" name="min_freight" class="form-control" step="any" placeholder="Enter Min Freight">
-                            </div>
 
-                            <!-- Mode -->
-                            <!-- <div class="form-group">
-                                <label class="control-label">Mode <span class="text-danger">*</span></label>
-                                <select name="mode" class="form-control" required="">
-                                    <option value="">SELECT Mode</option>
-                                    <?php
-                                        foreach($mode as $mode_name){ ?>
-                                            <option value="<?php echo $mode_name->id ?>"><?php echo $mode_name->name ?></option>
-                                    <?php }
-                                    ?>
-                                </select>
-                            </div> -->
+                            <?php $this->load->view('admin/master/vendor_mode_fields', ['vendor' => $vendor ?? null]); ?>
 
                               <!-- Address -->
                             <div class="form-group">
-                                <label class="control-label">Address <span class="text-danger">*</span></label>
-                                <textarea class="form-control" name="address" rows="3" required=""></textarea>
+                                <label class="control-label">Status</label><br>
+                                <label class="radio-inline">
+                                    <input type="radio" name="status" value="1" checked> Active
+                                </label>
+                                <label class="radio-inline" style="margin-left:15px;">
+                                    <input type="radio" name="status" value="0"> Inactive
+                                </label>
                             </div>
 
                         </div>
@@ -131,26 +121,11 @@
                             </div>
 
                             <!-- Min Actual -->
-                           <div class="form-group">
-                                <label>Min Actual Weight <span class="text-danger">*</span></label>
-                                <input type="text" name="min_weight" placeholder="Enter Min Weight" class="form-control" required>
-                            </div>
-
-                            <!-- Max Actual -->
-                           <div class="form-group">
-                                <label>Max Actual Weight <span class="text-danger">*</span></label>
-                                <input type="text" name="max_weight"  placeholder="Enter Max Weight" class="form-control" required>
-                            </div>
 
                             <!-- Status -->
                             <div class="form-group">
-                                <label class="control-label">Status</label><br>
-                                <label class="radio-inline">
-                                    <input type="radio" name="status" value="1" checked> Active
-                                </label>
-                                <label class="radio-inline" style="margin-left:15px;">
-                                    <input type="radio" name="status" value="0"> Inactive
-                                </label>
+                                <label class="control-label">Address <span class="text-danger">*</span></label>
+                                <textarea class="form-control" name="address" rows="3" required=""></textarea>
                             </div>
                         </div>
                     </div>
@@ -159,7 +134,7 @@
                     <div class="form-group">
                         <?= form_submit(['name' => 'submit', 'value' => 'Save', 'class' => 'btn btn-primary']); ?>
                     </div>
-
+                    <?php $this->load->view('admin/master/vendor_validation'); ?>
                 </fieldset>
                 <?= form_close(); ?>
             </div>

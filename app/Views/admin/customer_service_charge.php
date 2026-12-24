@@ -26,8 +26,8 @@
          </div>
          <div class="col-lg-12">
             <?php 
-               $error=session()->getFlashdata('error');
-               $error_class=session()->getFlashdata('error_class');
+               $error=$this->session->flashdata('error');
+               $error_class=$this->session->flashdata('error_class');
                if($error):?>
             <div class="alert alert-dismissible <?= $error_class;?>">
                <strong><?= $error;?></strong>
@@ -36,38 +36,17 @@
          </div>
          <?= form_open('admin/CustomerServiceCharge/index'); ?>
          <div class="row" style="margin-bottom:15px;">
-            <div class="col-md-3">
+            <div class="col-md-2">
                <label>Customer</label>
-               <select name="customer" class="form-control">
-                  <option value="All">All</option>
-                  <?php foreach ($customers as $c): ?>
-                  <option value="<?= $c->id ?>" <?= ($selected_customer == $c->id) ? 'selected' : '' ?>>
-                     <?= !empty($c->code) ? $c->code.' - '.$c->first.' '.$c->last : $c->first.' '.$c->last ?>
-                  </option>
-                  <?php endforeach; ?>
-               </select>
+               <input type="text" name="customer_name" class="form-control" placeholder="Search customer" value="<?= html_escape($selected_customer ?? '') ?>">
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
                <label>Service</label>
-               <select name="service" class="form-control">
-                  <option value="All">All</option>
-                  <?php foreach ($services as $s): ?>
-                  <option value="<?= $s->id ?>" <?= ($selected_service==$s->id)?'selected':'' ?>>
-                     <?= $s->name ?>
-                  </option>
-                  <?php endforeach; ?>
-               </select>
+               <input type="text" name="service_name" class="form-control" placeholder="Search service" value="<?= html_escape($selected_service ?? '') ?>">
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
                <label>Vendor</label>
-               <select name="vendor" class="form-control">
-                  <option value="All">All</option>
-                  <?php foreach ($vendors as $v): ?>
-                  <option value="<?= $v->id ?>" <?= ($selected_vendor==$v->id)?'selected':'' ?>>
-                     <?= $v->name ?>
-                  </option>
-                  <?php endforeach; ?>
-               </select>
+               <input type="text" name="vendor_name" class="form-control" placeholder="Search vendor" value="<?= html_escape($selected_vendor ?? '') ?>">
             </div>
             <div class="col-md-2">
                <label>Status</label>
@@ -77,8 +56,11 @@
                   <option value="0" <?= ($selected_status=="0")?'selected':'' ?>>Inactive</option>
                </select>
             </div>
-            <div class="col-md-1" style="margin-top:23px;">
+            <div class="col-md-2" style="margin-top:23px;">
                <input type="submit" name="apply" value="Apply" class="btn btn-primary" style="width:100%;">
+            </div>
+            <div class="col-md-2" style="margin-top:23px;">
+               <button type="submit" name="reset" value="1" class="btn btn-default" style="width:100%;">Reset</button>
             </div>
          </div>
          <?= form_close(); ?>
@@ -90,10 +72,7 @@
                      <th>Customer</th>
                      <th>Service</th>
                      <th>Vendor</th>
-                     <th>Min Charge</th>
-                     <th>Divisor</th>
-                     <th>Min Weight</th>
-                     <th>Fuel Percentage</th>
+                     <th>Fuel Surcharge (%)</th>
                      <th>Status</th>
                      <th>Created At</th>
                      <th>Action</th>
@@ -102,34 +81,60 @@
                <tbody>
                   <?php if(empty($code)): ?>
                   <tr>
-                     <td colspan="11" class="text-center text-danger"><b>No Data Found</b></td>
+                     <td colspan="8" class="text-center text-danger"><b>No Data Found</b></td>
                   </tr>
                   <?php else: ?>
                   <?php if(empty($count)) $count=0; ?>
                   <?php foreach($code as $row): $count++; ?>
                   <tr>
                      <?php
-                        $names = $row->customer_names ?? [['no' => 1, 'name' => '<b>Default Customer</b>']];
-                        $total = count($names);
-                        $showNames = array_slice(array_column($names, 'name'), 0, 4);
-                     ?>
+                        $names = [];
+                        $i=1;
+                        
+                        if(!empty($row->customer_id)){
+                        
+                        $ids = explode(',', $row->customer_id);
+                        
+                        foreach($ids as $cid){
+                        
+                        $customer = $this->db->get_where('registration',['id'=>trim($cid)])->row();
+                        
+                        if($customer){
+                        $names[]=[
+                        'no'=>$i++,
+                        'name'=>$customer->first.' '.$customer->last
+                        ];
+                        }
+                        
+                        }
+                        
+                        }
+                        
+                        if(empty($names)){
+                        $names[]=[
+                        'no'=>1,
+                        'name'=>'<b>Default Customer</b>'
+                        ];
+                        }
+                        
+                        $total=count($names);
+                        $showNames=array_slice(array_column($names,'name'),0,4);
+                        
+                        ?>
                      <td><?= $count ?></td>
                      <td>
                         <?= implode(', ',$showNames); ?>
                         <?php if($total>4): ?>
                         <button type="button"
                            class="btn btn-xs btn-info showCustomerBtn"
-                           data-customers='<?= json_encode($names); ?>'>
+                           data-customers='<?= html_escape(json_encode($names)); ?>'>
                         Show More
                         </button>
                         <?php endif; ?>
                      </td>
                      <td><?= $row->service_name ?></td>
                      <td><?= $row->vendor_name ?></td>
-                     <td><?= number_format($row->min_charge,2) ?></td>
-                     <td><?= $row->divisor ?></td>
-                     <td><?= $row->min_weight ?></td>
-                     <td><?= $row->fuel_percent ?></td>
+                        <td><?= html_escape($row->fuel_percent) ?></td>
                      <td>
                         <span class="<?= $row->status==1?'text-success':'text-danger' ?>">
                         <?= $row->status==1?'Active':'Inactive' ?>
@@ -158,6 +163,13 @@
       </div>
    </div>
 </div>
+<style>
+#customerModal .modal-header .close {
+   margin-top: -29px;
+   color: red;
+   font-size: 32px;
+}
+</style>
 <div id="customerModal" class="modal fade" tabindex="-1">
    <div class="modal-dialog">
       <div class="modal-content">
@@ -165,8 +177,13 @@
             <h4 class="modal-title">Customer List</h4>
             <button type="button" class="close" data-dismiss="modal">&times;</button>
          </div>
-         <div class="modal-body" style="max-height:300px; overflow-y:auto;">
-            <div id="customerModalContent"></div>
+         <div class="modal-body">
+            <div class="form-group">
+               <label for="customerModalSearch">Search Customer Name</label>
+               <input type="search" id="customerModalSearch" class="form-control" placeholder="Type customer name..." autocomplete="off">
+            </div>
+            <p id="customerModalCount" class="text-muted" aria-live="polite"></p>
+            <div id="customerModalContent" style="max-height:300px; overflow-y:auto;"></div>
          </div>
       </div>
    </div>
@@ -181,36 +198,53 @@
    };
    
    document.addEventListener("DOMContentLoaded",function(){
+   let modalCustomers=[];
+   const search=document.getElementById("customerModalSearch");
+   const content=document.getElementById("customerModalContent");
+   function renderCustomers(){
+      const query=search.value.trim().toLowerCase();
+      const matches=modalCustomers.filter(function(item){
+         return String(item.name).toLowerCase().includes(query);
+      });
+      const table=document.createElement('table');
+      table.className='table table-bordered';
+      table.innerHTML='<thead><tr><th>Sr.No.</th><th>Customer Name</th></tr></thead>';
+      const body=document.createElement('tbody');
+      matches.forEach(function(item,index){
+         const row=document.createElement('tr');
+         const number=document.createElement('td');
+         const name=document.createElement('td');
+         number.textContent=index+1;
+         name.textContent=item.name;
+         row.appendChild(number);
+         row.appendChild(name);
+         body.appendChild(row);
+      });
+      if(!matches.length){
+         const row=document.createElement('tr');
+         const cell=document.createElement('td');
+         cell.colSpan=2;
+         cell.className='text-center text-muted';
+         cell.textContent='No matching customers found.';
+         row.appendChild(cell);
+         body.appendChild(row);
+      }
+      table.appendChild(body);
+      content.innerHTML='';
+      content.appendChild(table);
+      content.scrollTop=0;
+      document.getElementById('customerModalCount').textContent=matches.length+' of '+modalCustomers.length+' customers';
+   }
+   search.addEventListener('input',renderCustomers);
+   $('#customerModal').on('shown.bs.modal',function(){search.focus();});
    
    document.querySelectorAll(".showCustomerBtn").forEach(function(button){
    
    button.addEventListener("click",function(){
    
-   let customers=this.getAttribute("data-customers");
-   let data=JSON.parse(customers);
-   
-   let html=`<table class="table table-bordered">
-   <thead>
-   <tr>
-   <th>Sr.No.</th>
-   <th>Customer Name</th>
-   </tr>
-   </thead>
-   <tbody>`;
-   
-   data.forEach(function(item,index){
-   
-   html+=`
-   <tr>
-   <td>${index+1}</td>
-   <td>${item.name}</td>
-   </tr>`;
-   
-   });
-   
-   html+=`</tbody></table>`;
-   
-   document.getElementById("customerModalContent").innerHTML=html;
+   modalCustomers=JSON.parse(this.getAttribute("data-customers"));
+   search.value='';
+   renderCustomers();
    
    $("#customerModal").modal("show");
    

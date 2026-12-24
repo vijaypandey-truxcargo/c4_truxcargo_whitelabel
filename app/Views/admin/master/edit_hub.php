@@ -13,8 +13,8 @@
 
             <div class="col-lg-12">
                 <?php
-                $error = session()->getFlashdata('error');
-                $error_class = session()->getFlashdata('error_class');
+                $error = $this->session->flashdata('error');
+                $error_class = $this->session->flashdata('error_class');
                 if($error): ?>
                     <div class="alert alert-dismissible <?= $error_class; ?>">
                         <strong><?= $error; ?></strong>

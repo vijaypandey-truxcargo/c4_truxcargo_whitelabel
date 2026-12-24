@@ -6,8 +6,8 @@
   	    <h3 class="pull-left">Edit Bank</h3>
             <?= anchor('admin/customer/bank/all','View Bank Info',['class'=>'btn btn-success pull-right']);?>
 		<div class="col-lg-12">
-          <?php $error=session()->getFlashdata('error');
-                $error_class=session()->getFlashdata('error_class');
+          <?php $error=$this->session->flashdata('error');
+                $error_class=$this->session->flashdata('error_class');
                 if($error):?>
                   <div class="alert alert-dismissible <?= $error_class;?>">
                       <strong><?= $error;?></strong>
@@ -89,7 +89,7 @@
             var account = $("#account").val();
             var ifsc = $("#ifsc").val();
             $.ajax({  
-                url:"<?= base_url('admin/customer/bank_verify') ?>",
+                url:"<?php echo base_url() ?>index.php/admin/customer/bank_verify",   
                 method:"POST",  
                 data:{[csrfName]: csrfHash,account:account,ifsc:ifsc}, 
                 dataType: 'json',

@@ -8,7 +8,7 @@
                 <div class="col-lg-3">
                    <p class="input-group">
                       <select class="form-control" name="login_id">
-                          <option value="All" <?php if(session()->get('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
+                          <option value="All" <?php if($this->session->userdata('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
                          <?php foreach ($key as $key){ ?>
                           <option value="<?php echo $key->id;?>" <?php if(set_value('login_id')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
                          <?php }?>
@@ -46,7 +46,7 @@
                           <td><?= $count; ?></td>
                           <td><b><?= $key->username; ?></b> <br>(<?= $key->panel; ?>)</td>
                           <td><?= $key->first; ?> <?= $key->last; ?></td>
-                          <td><?= $key->company; ?>   </td> 
+                           <td><?= html_escape(isset($company_map[$key->company]) ? $company_map[$key->company] : $key->company); ?></td>
                           <td><?= number_format($recharge($key->id),2);?></td> 
                           <td><?= number_format($deduction($key->id),2);?></td> 
                           <td><?= number_format($negative($key->id),2);?></td> 
@@ -77,7 +77,7 @@
  <script>
     function customer(table){
       $.ajax({  
-        url:"<?= base_url('admin/customer/report_wallet') ?>",
+        url:"<?php echo base_url() ?>index.php/admin/customer/report_wallet",   
         method:"POST",  
         data:{[csrfName]: csrfHash,table:table},      
         success:function(data){  

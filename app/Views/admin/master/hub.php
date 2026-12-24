@@ -51,8 +51,8 @@ function validate(form) {
         <div class="row">
             <div class="col-lg-12">
                 <?php
-                $error = session()->getFlashdata('error');
-                $error_class = session()->getFlashdata('error_class');
+                $error = $this->session->flashdata('error');
+                $error_class = $this->session->flashdata('error_class');
 
                 if ($error): ?>
                     <div class="alert alert-dismissible <?= $error_class; ?>">
@@ -215,12 +215,12 @@ function validate(form) {
 </div>
 
 <script>
-document.getElementById('exportBtn')?.addEventListener('click', function() {
+document.getElementById('exportBtn').addEventListener('click', function() {
     window.location.href =
         "<?= base_url('admin/master/export_ticket_hub'); ?>";
 });
 
-document.getElementById('exportSampleBtn')?.addEventListener('click', function() {
+document.getElementById('exportSampleBtn').addEventListener('click', function() {
     window.location.href =
         "<?= base_url('admin/master/export_sample_hub'); ?>";
 });
