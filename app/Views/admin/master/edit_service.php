@@ -1,4 +1,4 @@
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
 
@@ -8,12 +8,12 @@
             <div class="clearfix"></div>
             <div class="col-lg-12">
                 <?php
-                    $error = $this->session->flashdata('error');
-                    $error_class = $this->session->flashdata('error_class');
+                    $error = session()->getFlashdata('error');
+                    $error_class = session()->getFlashdata('error_class');
                     if ($error):
                 ?>
-                <div class="alert alert-dismissible <?= $error_class; ?>">
-                    <strong><?= $error; ?></strong>
+                <div class="alert alert-dismissible <?= esc($error_class) ?>">
+                    <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string) $error)))) ?></strong>
                 </div>
                 <?php endif; ?>
             </div>
@@ -21,7 +21,7 @@
             <div class="clearfix"></div>
 
             <div class="well1 white">
-                <?= form_open_multipart('admin/service/update_service/' . $service->id, ['class' => 'form-floating']); ?>
+                <?= form_open_multipart('admin/service/update_service/' . $service->id, ['class' => 'form-floating']); ?><?= csrf_field() ?>
                 <fieldset>
                     <div class="row">
                         <!-- Left Column -->
@@ -44,8 +44,8 @@
                                   <select class="form-control" name="company" id="company_id" required>
                                     <option value="">SELECT...</option>
                                     <?php foreach ($companies as $c): ?>
-                                        <option value="<?= $c->id ?>" <?= ($service->company == $c->id) ? 'selected' : '' ?>>
-                                            <?= $c->name ?>
+                                        <option value="<?= esc($c->id) ?>" <?= ($service->company == $c->id) ? 'selected' : '' ?>>
+                                            <?= esc($c->name) ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
@@ -110,8 +110,8 @@
                                 <option value="">SELECT...</option>
                                     <?php foreach ($mode as $c): ?>
                                         <?php $modeName = trim($c->name); ?>
-                                        <option value="<?= html_escape($modeName) ?>" <?= strcasecmp(trim((string) $service->mode), $modeName) === 0 ? 'selected' : '' ?>>
-                                            <?= html_escape($modeName) ?>
+                                        <option value="<?= esc($modeName) ?>" <?= strcasecmp(trim((string) $service->mode), $modeName) === 0 ? 'selected' : '' ?>>
+                                            <?= esc($modeName) ?>
                                         </option>
                                     <?php endforeach; ?>
                             </select>
@@ -128,9 +128,9 @@
                                 $selected_vendors = explode(',', $service->vendor);
                                 if (!empty($vendors)) { ?>
                                     <?php foreach ($vendors as $v) { ?>
-                                        <option value="<?= $v->id; ?>"
+                                        <option value="<?= esc($v->id) ?>"
                                             <?= in_array($v->id, $selected_vendors) ? 'selected' : '' ?>>
-                                            <?= $v->code ?>
+                                            <?= esc($v->code) ?>
                                         </option>
                                     <?php } ?>
                                 <?php } ?>

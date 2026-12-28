@@ -1,421 +1,155 @@
 <?php
-include 'Secure.php';
-class TrackingExceptionReport extends Secure{
-    function __construct() {
-        parent::__construct();
+namespace App\Controllers\Admin;
+
+use App\Models\NdrCommentModel;
+use App\Models\NdrCsModel;
+use Config\Database;
+use Throwable;
+
+class TrackingExceptionReport extends TicketingNdr
+{
+    protected string $entryType = 'NDR';
+
+    private function restrictedCs(): ?int
+    {
+        $admin = session()->get('admin_user');
+        return in_array((int)($admin->role ?? 0),[1,2],true) ? null : (int)session()->get('user_id');
     }
-    
+
+    private function scopedQuery(bool $excludeDelivered)
+    {
+        $db = Database::connect();
+        $builder = $db->table('tracking_exception_report')->where('entry_type','NDR');
+        $restricted = $this->restrictedCs();
+        if ($restricted !== null) {
+            $builder->whereIn('login_id',$db->table('registration')->select('id')->where('cs_person',$restricted));
+        }
+        if ($excludeDelivered) {
+            $builder->where("NOT EXISTS (SELECT 1 FROM order_waybills AS delivered_order WHERE delivered_order.lrnum = CONVERT(tracking_exception_report.awb_no USING utf8) COLLATE utf8_general_ci AND delivered_order.login_id = tracking_exception_report.login_id AND delivered_order.awb_status = 'Delivered')",null,false);
+        }
+        return $builder;
+    }
+
+    private function ndrFilters($count): array
+    {
+        $filters = session()->get('ndr_list_filters') ?? [];
+        if ($count === 'all') $filters = [];
+        if ($this->request->getMethod() === 'POST' && $this->masterPost('apply')) {
+            $filters = [];
+            foreach (['awb','event_code','event_desc','date','date1','date2'] as $field) {
+                $value = $this->masterPost($field);
+                if (is_string($value)) $filters[$field] = trim($value);
+            }
+        }
+        session()->set('ndr_list_filters',$filters);
+        return $filters;
+    }
+
+    private function filteredQuery(array $filters)
+    {
+        $builder = $this->scopedQuery(true);
+        foreach (['awb'=>'awb_no','event_code'=>'event_code','event_desc'=>'event_desc'] as $field=>$column) {
+            if (!empty($filters[$field])) $builder->like($column,$filters[$field]);
+        }
+        $range = match($filters['date'] ?? '') {
+            'Today'=>[date('Y-m-d'),date('Y-m-d')],
+            'Yesterday'=>[date('Y-m-d',strtotime('-1 day')),date('Y-m-d',strtotime('-1 day'))],
+            '7 Days'=>[date('Y-m-d',strtotime('-6 days')),date('Y-m-d')],
+            '30 Days'=>[date('Y-m-d',strtotime('-29 days')),date('Y-m-d')],
+            'This Month'=>[date('Y-m-01'),date('Y-m-t')],
+            'Last Month'=>[date('Y-m-01',strtotime('first day of last month')),date('Y-m-t',strtotime('first day of last month'))],
+            'Custom Range'=>[$filters['date1']??'', $filters['date2']??''],
+            default=>[],
+        };
+        if (count($range)===2 && preg_match('/^\d{4}-\d{2}-\d{2}$/D',$range[0]) && preg_match('/^\d{4}-\d{2}-\d{2}$/D',$range[1]) && strtotime($range[0]) && strtotime($range[1])) {
+            $builder->where('created_date >=',$range[0])->where('created_date <',date('Y-m-d',strtotime($range[1].' +1 day')));
+        }
+        return $builder;
+    }
+
+    private function chronological($builder)
+    {
+        return $builder->orderBy("COALESCE(STR_TO_DATE(event_datetime, '%d/%m/%Y %h:%i %p'), STR_TO_DATE(created_date, '%Y-%m-%d %H:%i:%s'))",'ASC',false)->orderBy('id','ASC');
+    }
+
     public function index($count = 0)
     {
-        $this->load->view('admin/header',['page_title'=>'Tracking Exception Report']);
- 
-         $awb = $this->input->post('awb');
-        $event_code = $this->input->post('event_code');
-        $event_desc = $this->input->post('event_desc');
-        $date = $this->input->post('date');
-
-        $user_id = $this->session->userdata('user_id');
-        $role    = $this->session->userdata('admin_user')->role;
-      
-        if (!empty($this->input->post('apply')) || !empty($this->session->userdata('apply'))) {
-    
-            $this->session->set_userdata('apply', 'apply');
-
-            $this->session->set_userdata('filter_awb',$awb);
-            $this->session->set_userdata('filter_event_code',$event_code);
-            $this->session->set_userdata('filter_event_desc',$event_desc);
-            $this->session->set_userdata('filter_date',$date); 
-
-            if ($date == 'Custom Range') {
-
-                $this->session->set_userdata('date1',$this->input->post('date1'));
-                $this->session->set_userdata('date2',$this->input->post('date2'));
-            }
-        }
-
-         $filter_awb = $this->session->userdata('filter_awb');
-    
-        $filter_event_code = $this->session->userdata('filter_event_code');
-        $filter_event_desc = $this->session->userdata('filter_event_desc');
-        $filter_date = $this->session->userdata('filter_date');
-        $date1 = $this->session->userdata('date1');
-        $date2 = $this->session->userdata('date2');
-
-        $condition = "entry_type='NDR'";
-        
-        // $condition .= " AND NOT EXISTS (
-        //     SELECT 1 FROM order_waybills AS delivered_order
-        //     WHERE delivered_order.lrnum = tracking_exception_report.awb_no
-        //       AND delivered_order.awb_status = 'Delivered'
-        // )";
-         $condition .= " AND NOT EXISTS (
-            SELECT 1 FROM order_waybills AS delivered_order
-            WHERE delivered_order.lrnum = CONVERT(tracking_exception_report.awb_no USING utf8) COLLATE utf8_general_ci
-              AND delivered_order.login_id = tracking_exception_report.login_id
-              AND delivered_order.awb_status = 'Delivered'
-        )";
-
-        /*
-        |--------------------------------------------------------------------------
-        | SUPERADMIN (1) & ADMIN (2)
-        |--------------------------------------------------------------------------
-        */
-        if($role != 1 && $role != 2)
-        {
-            $customer_ids = array();
-
-            $customers = $this->supportmodel->search_all(
-                'registration',
-                array('cs_person' => $user_id)
-            );
-
-          
-            if(!empty($customers))
-            {
-                foreach($customers as $row)
-                {
-                    $customer_ids[] = $row->id;
-                }
-            }
-
-            if(!empty($customer_ids))
-            {
-                $condition .= " AND login_id IN (".implode(',',$customer_ids).")";
-            }
-            else
-            {
-                // Agar koi customer assign nahi hai
-                $condition .= " AND 1=0";
-            }
-        }
-
-        if (!empty($filter_awb)) {
-            $condition .= " AND awb_no LIKE '%".$filter_awb."%'";
-        }
-
-        if (!empty($filter_event_code)) {
-            $condition .= " AND event_code LIKE '%".$filter_event_code."%'";
-        }
-
-        if (!empty($filter_event_desc)) {
-            $condition .= " AND event_desc LIKE '%".$filter_event_desc."%'";
-        }
-
-        if (!empty($filter_date) && $filter_date != 'All') {
-
-            if ($filter_date == 'Custom Range') {
-
-                if (!empty($date1) && !empty($date2)) {
-                    $condition .= " AND DATE(created_date) BETWEEN '".$date1."' AND '".$date2."'";
-                }
-
-            } else {
-
-                $condition .= $this->condition($filter_date,'created_date');
-            }
-        }
-
-        $config = array();
-
-        $config["base_url"] = base_url("admin/TrackingExceptionReport/index");
-        
-        $config["total_rows"] = count(
-            $this->supportmodel->show_condition(
-                'tracking_exception_report',
-                'DESC',
-                $condition
-            )
-        ); 
-
-        $config["per_page"] = 20;
-        $config["uri_segment"] = 4;
-
-        $this->pagination->initialize($config);
-
-        $page = ($this->uri->segment(4)) ? $this->uri->segment(4) : 0;
-
-        $data['res'] = $this->db->where($condition)
-            ->order_by("COALESCE(STR_TO_DATE(event_datetime, '%d/%m/%Y %h:%i %p'), STR_TO_DATE(created_date, '%Y-%m-%d %H:%i:%s'))", 'ASC', false)
-            ->order_by('id', 'ASC')
-            ->limit($config['per_page'], (int) $page)
-            ->get('tracking_exception_report')->result();
-
-        $this->load->model('Ndr_comment_model', 'ndr_comments');
-        $data['unread_counts'] = $this->ndr_comments->unread_counts($data['res'], $user_id);
-
-
-        $data["links"] = $this->pagination->create_links();
-
-        $data['filter_awb'] = $filter_awb;
-        $data['filter_event_code'] = $filter_event_code;
-        $data['filter_event_desc'] = $filter_event_desc;
-        $data['filter_date'] = $filter_date;
-        $data['date1'] = $date1;
-        $data['date2'] = $date2;
-
-        $this->load->view('admin/tracking_exception_report',$data);
-
-        $this->load->view('admin/footer');
+        $filters = $this->ndrFilters($count);
+        $offset = is_numeric($count) && $this->request->getMethod() !== 'POST' ? max(0,(int)$count) : 0;
+        $total = $this->filteredQuery($filters)->countAllResults();
+        $this->masterPagination(['base_url'=>site_url('admin/TrackingExceptionReport/index'),'total_rows'=>$total,'per_page'=>20,'uri_segment'=>4]);
+        $rows = $this->chronological($this->filteredQuery($filters))->limit(20,$offset)->get()->getResult();
+        $data = [
+            'res'=>$rows,'filters'=>$filters,'count'=>$offset,'links'=>$this->masterLinks(),
+            'unread_counts'=>(new NdrCommentModel())->unread_counts($rows,session()->get('user_id')),
+        ];
+        foreach (['awb','event_code','event_desc','date'] as $key) $data['filter_'.$key]=$filters[$key]??'';
+        $data['date1']=$filters['date1']??'';
+        $data['date2']=$filters['date2']??'';
+        $this->masterView('admin/header',['page_title'=>'Tracking Exception Report']);
+        $this->masterView('admin/tracking_exception_report',$data);
+        return $this->masterView('admin/footer');
     }
 
-     public function cs_overview()
+    public function cs_overview()
     {
-        $admin = $this->session->userdata('admin_user');
-        if (!$admin) return redirect('admin/login');
-        $this->load->model('Ndr_cs_model', 'ndr_cs');
-        $restricted = in_array((int)$admin->role, [1,2], true) ? null : (int)$this->session->userdata('user_id');
-        $data['summary'] = $this->ndr_cs->summary($restricted);
-        $data['selected_cs'] = null;
-        if ($this->input->get('cs') !== null) {
-            $csId = (int)$this->input->get('cs');
-            if ($restricted !== null && $csId !== $restricted) {
-                show_error('You cannot access this CS assignment.', 403);
-                return;
-            }
-            foreach ($data['summary'] as $row) if ((int)$row->cs_id === $csId) $data['selected_cs'] = $row;
-            if (!$data['selected_cs']) {
-                show_404();
-                return;
-            }
-            $state = (string)$this->input->get('state');
-            $data['selected_state'] = in_array($state, ['Open','Pending','Closed'], true) ? $state : 'All';
-            $offset = max(0,(int)$this->input->get('offset'));
+        $model = new NdrCsModel();
+        $restricted = $this->restrictedCs();
+        $data = ['summary'=>$model->summary($restricted),'selected_cs'=>null];
+        if ($this->request->getGet('cs') !== null) {
+            $csId = (int)$this->request->getGet('cs');
+            if ($restricted !== null && $csId !== $restricted) return $this->response->setStatusCode(403)->setBody('You cannot access this CS assignment.');
+            foreach ($data['summary'] as $row) if ((int)$row->cs_id === $csId) $data['selected_cs']=$row;
+            if (!$data['selected_cs']) throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+            $state = (string)$this->request->getGet('state');
+            $data['selected_state'] = in_array($state,['Open','Pending','Closed'],true) ? $state : 'All';
+            $data['offset'] = max(0,(int)$this->request->getGet('offset'));
             $data['filters'] = [];
             foreach (['customer','service','lr'] as $field) {
-                $value = $this->input->get($field);
+                $value = $this->request->getGet($field);
                 $data['filters'][$field] = is_string($value) ? trim($value) : '';
             }
-            $list = $this->ndr_cs->lr_list($csId, $data['selected_state'], $offset, 20, $data['filters']);
-            $data['res'] = $list['rows'];
-            $data['total'] = $list['total'];
-            $data['offset'] = $offset;
-            $this->load->model('Ndr_comment_model', 'ndr_comments');
-            $data['unread_counts'] = $this->ndr_comments->unread_counts($data['res'], $this->session->userdata('user_id'));
+            $list = $model->lr_list($csId,$data['selected_state'],$data['offset'],20,$data['filters']);
+            $data['res']=$list['rows'];
+            $data['total']=$list['total'];
+            $data['unread_counts']=(new NdrCommentModel())->unread_counts($data['res'],session()->get('user_id'));
         }
-        $this->load->view('admin/header', ['page_title'=>'CS NDR Overview']);
-        $this->load->view('admin/ndr_cs_overview', $data);
-        $this->load->view('admin/footer');
+        $this->masterView('admin/header',['page_title'=>'CS NDR Overview']);
+        $this->masterView('admin/ndr_cs_overview',$data);
+        return $this->masterView('admin/footer');
     }
 
     public function export()
     {
-        $admin = $this->session->userdata('admin_user');
-        if (!$this->session->userdata('user_id') || !$admin) {
-            return redirect('admin/login');
-        }
-
-        // Export the complete NDR history, including delivered shipments.
-        $this->db->where('entry_type', 'NDR');
-        if (!in_array((int) $admin->role, [1, 2], true)) {
-            $customers = $this->supportmodel->search_all('registration', [
-                'cs_person' => $this->session->userdata('user_id')
-            ]);
-            $customerIds = array_map(function ($customer) {
-                return (int) $customer->id;
-            }, $customers ?: []);
-            if ($customerIds) {
-                $this->db->where_in('login_id', $customerIds);
-            } else {
-                $this->db->where('1=0', null, false);
-            }
-        }
-        $rows = $this->db
-            ->order_by("COALESCE(STR_TO_DATE(event_datetime, '%d/%m/%Y %h:%i %p'), STR_TO_DATE(created_date, '%Y-%m-%d %H:%i:%s'))", 'ASC', false)
-            ->order_by('id', 'ASC')
-            ->get('tracking_exception_report')->result();
-
-        header('Content-Type: text/csv; charset=UTF-8');
-        header('Content-Disposition: attachment; filename="all-ndr-'.date('Y-m-d').'.csv"');
-        $stream = fopen('php://output', 'w');
-        fwrite($stream, "\xEF\xBB\xBF");
-        fputcsv($stream, ['AWB', 'Customer', 'Vendor', 'Event Code', 'Event Description', 'Event Date', 'Expected Date', 'Delivery Date', 'Comments', 'Status', 'Created Date']);
-        $fields = ['awb_no', 'customer_name', 'vendor_name', 'event_code', 'event_desc', 'event_datetime', 'expected_date', 'delivery_date', 'comments', 'status', 'created_date'];
-        foreach ($rows as $row) {
-            $values = [];
+        $stream = fopen('php://temp','w+');
+        fwrite($stream,"\xEF\xBB\xBF");
+        fputcsv($stream,['AWB','Customer','Vendor','Event Code','Event Description','Event Date','Expected Date','Delivery Date','Comments','Status','Created Date']);
+        $fields=['awb_no','customer_name','vendor_name','event_code','event_desc','event_datetime','expected_date','delivery_date','comments','status','created_date'];
+        foreach ($this->chronological($this->scopedQuery(false))->get()->getResult() as $row) {
+            $values=[];
             foreach ($fields as $field) {
-                $value = (string) ($row->$field ?? '');
-                // Prevent spreadsheet formulas in exported customer-entered text.
-                if (preg_match('/^[\s]*[=+@-]/u', $value)) $value = "'".$value;
-                $values[] = $value;
+                $value=(string)($row->$field??'');
+                $values[]=preg_match('/^[\s]*[=+@-]/u',$value) ? "'".$value : $value;
             }
-            fputcsv($stream, $values);
+            fputcsv($stream,$values);
         }
-        fclose($stream);
+        return $this->masterCsvResponse($stream,'all-ndr-'.date('Y-m-d').'.csv');
     }
 
-    public function download_document($id = 0, $file = '')
-    {
-        $admin = $this->session->userdata('admin_user');
-        if (!$admin || !$this->session->userdata('user_id')) return redirect('admin/login');
-        $record = $this->supportmodel->find('tracking_exception_report', (int)$id);
-        if (!$record || !preg_match('/^[a-f0-9]{32}\.(pdf|png|jpg|jpeg|bmp)$/D', $file)) {
-            show_404();
-            return;
-        }
-        if (!in_array((int)$admin->role, [1, 2], true)) {
-            $customer = $this->supportmodel->find('registration', $record->login_id);
-            if (!$customer || (string)$customer->cs_person !== (string)$this->session->userdata('user_id')) {
-                show_error('You cannot access this document.', 403);
-                return;
-            }
-        }
-        foreach (json_decode($record->comments ?? '', true) ?: [] as $comment) {
-            $attachment = $comment['attachment'] ?? [];
-            if (($attachment['file'] ?? '') === $file && is_file(APPPATH.'cache/ndr_documents/'.$file)) {
-                $this->load->helper('download');
-                return force_download($attachment['name'], file_get_contents(APPPATH.'cache/ndr_documents/'.$file));
-            }
-        }
-        show_404();
-    }
-
-    public function view_awb()
-    {
-
-        $lrn = $this->input->post('awb');
-
-        $base_url = rtrim(base_url(), '/');
-        $track_url = $base_url . "/api/truxapi/tracking/" . trim($lrn);
-
-        $ch = curl_init($track_url);
-
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-        curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0');
-        curl_setopt($ch, CURLOPT_IPRESOLVE, CURL_IPRESOLVE_V4);
-
-        $response = curl_exec($ch);
-        curl_close($ch);
-
-        $data = json_decode($response, true);
-
-        $track_history = [];
-        if (!empty($data['data']['scaninfo'])) {
-            $track_history = $data['data']['scaninfo'];
-        }
-        
-        echo '<div class="modal-header">
-                <h4 class="modal-title">Tracking History - '.$lrn.'</h4>
-            </div>';
-
-        echo '<div class="modal-body">';
-        echo '<table class="table table-bordered">';
-        echo '<thead>
-                <tr>
-                    <th>Date</th>
-                    <th>Status</th>
-                    <th>Location</th>
-                    <th>Remark</th>
-                </tr>
-            </thead>';
-        echo '<tbody>';
-
-        if (!empty($track_history)) {
-            foreach ($track_history as $track) {
-                echo '<tr>
-                        <td>'.($track['date'] ?? '').'</td>
-                        <td>'.($track['status'] ?? '').'</td>
-                        <td>'.($track['location'] ?? '').'</td>
-                        <td>'.($track['remark'] ?? '').'</td>
-                    </tr>';
-            }
-        } else {
-            echo '<tr>
-                    <td colspan="4" class="text-center">No History Found</td>
-                </tr>';
-        }
-
-        echo '</tbody>';
-        echo '</table>';
-        echo '</div>';
-    }
-    
     public function send_mail()
     {
-        $login_id = $this->input->post('login_id');
-
-        if (empty($login_id)) {
-            $this->output->set_content_type('application/json')->set_output(json_encode(['status' => false, 'message' => 'Login ID is required.']));
-            return;
-        }
-
-        // User Details
-        $user = $this->supportmodel->search('registration', ['id' => $login_id]);
-
-        if (empty($user)) {
-            $this->output->set_content_type('application/json')->set_output(json_encode(['status' => false, 'message' => 'User not found.']));
-            return;
-        }
-
-        // Testing
-        $email = $user->email;
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $this->output->set_content_type('application/json')->set_output(json_encode(['status' => false, 'message' => 'Customer email is missing or invalid.']));
-            return;
-        }
-        // $email = "vijay.pandey@truxcargo.com"; 
-
-        $this->load->helper('email_configuration');
-
-        $message = '
-            <html>
-            <body style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#333;">
-
-                <p>Dear Customer,</p>
-
-                <p>
-                    Your shipment or shipments booked with us has an exception.
-                    We request you to please refer to the exception remarks and
-                    provide us with the details requested.
-                </p>
-
-                <p>
-                    Please reach out to your Customer Service representative for
-                    further help and support so that our Customer Service team can
-                    assist you in coordinating this delivery.
-                </p>
-
-                <br>
-
-                <p>
-                    Regards,<br>
-                    <strong>PRAKASH AIR FREIGHT INDIA PVT LTD</strong>
-                </p>
-
-            </body>
-            </html>
-        ';
-
-        $sent = send_configured_email($email, 'Shipment Exception Notification', $message);
-
-        if ($sent) {
-              $this->activitylogger->log(
-                'Tracking Exception Report',
-                'SEND MAIL',
-                $login_id,
-                null,
-                array(
-                    'customer_id' => $login_id,
-                    'customer_name' => isset($user->name) ? $user->name : '',
-                    'email' => $email,
-                    'subject' => 'Shipment Exception Notification'
-                )
-            ); 
-
-            $this->output->set_content_type('application/json')->set_output(json_encode([
-                'status' => true, 'message' => 'Mail accepted by server. Please check the customer inbox and spam folder.'
-            ]));
-
-        } else {
- 
-            log_message('error', 'Shipment exception email failed for customer ID '.(int) $login_id.'.');
-            $this->output->set_content_type('application/json')->set_output(json_encode([
-                'status' => false, 'message' => 'Mail sending failed. Please check the application logs and email configuration.'
-            ]));
-        }
+        $id=(int)$this->masterPost('login_id');
+        $customer=$this->supportmodel->find('registration',$id);
+        $restricted=$this->restrictedCs();
+        if (!$customer || ($restricted!==null && (int)$customer->cs_person!==$restricted)) return $this->response->setStatusCode(403)->setJSON(['status'=>false,'message'=>'Customer not found or access denied.']);
+        $config=config('Email');
+        if (!filter_var($customer->email??'',FILTER_VALIDATE_EMAIL) || !filter_var($config->fromEmail,FILTER_VALIDATE_EMAIL)) return $this->response->setJSON(['status'=>false,'message'=>'Customer email or SMTP sender is missing.']);
+        $message='<p>Dear Customer,</p><p>Your shipment or shipments booked with us has an exception. We request you to please refer to the exception remarks and provide us with the details requested.</p><p>Please reach out to your Customer Service representative for further help and support so that our Customer Service team can assist you in coordinating this delivery.</p><p>Regards,<br><strong>PRAKASH AIR FREIGHT INDIA PVT LTD</strong></p>';
+        try {
+            $mail=service('email');
+            $mail->clear(true);
+            $sent=$mail->setFrom($config->fromEmail,$config->fromName)->setTo($customer->email)->setSubject('Shipment Exception Notification')->setMailType('html')->setMessage($message)->send();
+        } catch(Throwable $e) {$sent=false;}
+        return $this->response->setJSON(['status'=>$sent,'message'=>$sent?'Mail sent successfully.':'Mail could not be sent.']);
     }
-
-
 }

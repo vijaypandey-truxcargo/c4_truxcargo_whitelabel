@@ -8,8 +8,8 @@ $fields = [
     'upper_wt_box' => 'Max Weight (kg/box)',
     'rate' => 'Min Rate'
 ];
-foreach (Customer_weight_rates::MODES as $mode):
-    $rows = $this->weight_rates->rows_for_mode($weight_rates ?? [], $mode);
+foreach (\App\Models\CustomerWeightRates::MODES as $mode):
+    $rows = $weightRateModel->rows_for_mode($weight_rates ?? [], $mode);
     $row = $rows[0] ?? [];
 ?>
 <div class="col-md-12">
@@ -23,7 +23,7 @@ foreach (Customer_weight_rates::MODES as $mode):
                 <?php foreach ($fields as $field => $label): ?>
                 <td><input type="number" class="form-control" aria-label="<?= $mode.' '.$label ?>"
                     name="weight_rates[<?= $mode ?>][0][<?= $field ?>]"
-                    value="<?= html_escape((string)($row[$field] ?? '')) ?>"
+                    value="<?= esc((string)($row[$field] ?? '')) ?>"
                     step="0.01" min="<?= $field === 'on_addition' ? '0.01' : '0' ?>" max="9999999999.99"></td>
                 <?php endforeach; ?>
             </tr></tbody>

@@ -1,47 +1,48 @@
-<?php include 'Secure.php';
-class Master extends Secure{
-    function __construct() {  parent::__construct(); }
+<?php
 
+namespace App\Controllers\Admin;
+class Master extends MasterController
+{
     public function hub_masters($count = 0)
     {
-        if (!in_array("Add Access Control", $GLOBALS['permission'])) {
-            return redirect("admin/login/dashboard");
+        if (! $this->hasMasterPermission()) {
+            return $this->masterRedirect("admin/login/dashboard");
         }
 
         // FILTER
-        $selected_code   = $this->input->post('code');
-        $selected_status = $this->input->post('status');
+        $selected_code   = $this->masterPost('code');
+        $selected_status = $this->masterPost('status');
 
-        if (!empty($this->input->post('apply'))) {
-            $this->session->set_userdata('filter_hub_code', $selected_code);
-            $this->session->set_userdata('filter_hub_status', $selected_status);
+        if (!empty($this->masterPost('apply'))) {
+            session()->set('filter_hub_code', $selected_code);
+            session()->set('filter_hub_status', $selected_status);
         }
 
-        $filter_code   = $this->session->userdata('filter_hub_code');
-        $filter_status = $this->session->userdata('filter_hub_status');
+        $filter_code   = session()->get('filter_hub_code');
+        $filter_status = session()->get('filter_hub_status');
 
         $condition = "1=1";
 
         if (!empty($filter_code) && $filter_code != "All") {
-            $condition .= " AND code = '".$filter_code."'";
+            $condition .= " AND code = " . $this->db->escape((string) $filter_code);
         }
 
         if ($filter_status !== "" && $filter_status !== null && $filter_status != "All") {
-            $condition .= " AND status = '".$filter_status."'";
+            $condition .= " AND status = " . $this->db->escape((string) $filter_status);
         }
 
         // PAGINATION
-        $config["base_url"] = base_url() . "admin/master/hub_masters";
+        $config["base_url"] = site_url("admin/master/hub_masters");
         $config["total_rows"] = $this->supportmodel->getRows('hub', $condition);
         $config["per_page"] = 10;
         $config["uri_segment"] = 4;
 
-        $this->pagination->initialize($config);
+        $this->masterPagination($config);
 
-        $page = ($this->uri->segment(4)) ? $this->uri->segment(4) : 0;
+        $page = ($this->masterSegment(4)) ? $this->masterSegment(4) : 0;
 
         $data["count"] = $page;
-        $data["links"] = $this->pagination->create_links();
+        $data["links"] = $this->masterLinks();
 
         $data['code'] = $this->supportmodel->show_limit(
             'hub',
@@ -56,30 +57,30 @@ class Master extends Secure{
         $data['selected_code']   = $filter_code;
         $data['selected_status'] = $filter_status;
 
-        $this->load->view('admin/header', ['page_title' => 'Hub Master']);
-        $this->load->view('admin/master/hub', $data);
-        $this->load->view('admin/footer');
+        $this->masterView('admin/header', ['page_title' => 'Hub Master']);
+        $this->masterView('admin/master/hub', $data);
+        return $this->masterView('admin/footer');
     }
 
 
     public function add_hub(){
 
-    if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
+    if(! $this->hasMasterPermission()){ return $this->masterRedirect("admin/login/dashboard");}
         $data = $this->supportmodel->show('hub',$order='ASC');
       $companies =   $this->supportmodel->show_condition('company','ASC',array('status'=> 1));
 
-      $this->load->view('admin/header');
-      $this->load->view('admin/master/add_hub',compact('data','companies'));
-      $this->load->view('admin/footer');
+      $this->masterView('admin/header');
+      $this->masterView('admin/master/add_hub',compact('data','companies'));
+      return $this->masterView('admin/footer');
     }
 
     public function insert_hub(){
 
-        $user = $this->session->userdata('admin_user');
+        $user = session()->get('admin_user');
         $updated_by = $user->id;
         $date = date('Y-m-d H:i:s');
 
-        $post = $this->input->post();
+        $post = $this->masterPost();
         unset($post['submit']);
 
         $data = [
@@ -100,44 +101,44 @@ class Master extends Secure{
         // ACTIVITY LOG DATA
         
             $activityData = [
-                'user_id' => $this->session->userdata('user_id'),
-                'user_name' => $this->session->userdata('admin_user')->userName,
+                'user_id' => session()->get('admin_login_id'),
+                'user_name' => session()->get('admin_user')->userName,
                 'module_name' => 'Hub',
                 'action_type' => 'INSERT', 
                 'old_data' => null,
                 'new_data' => json_encode($data),
-                'ip_address' => $this->input->ip_address(),
+                'ip_address' => $this->request->getIPAddress(),
                 'created_at' => date('Y-m-d H:i:s')
             ];
     
             // SAVE ACTIVITY LOG
             $this->supportmodel->save_activity_log($activityData);
         
-            $this->session->set_flashdata('error','Successfully Added.');
-            $this->session->set_flashdata('error_class','alert-success');
-            return redirect('admin/master/hub_masters');
+            session()->setFlashdata('error','Successfully Added.');
+            session()->setFlashdata('error_class','alert-success');
+            return $this->masterRedirect('admin/master/hub_masters');
         } else {
-            $this->session->set_flashdata('error','Failed To Add.');
-            $this->session->set_flashdata('error_class','alert-danger');
-            return redirect('admin/master/add_hub');
+            session()->setFlashdata('error','Failed To Add.');
+            session()->setFlashdata('error_class','alert-danger');
+            return $this->masterRedirect('admin/master/add_hub');
         }
 
     }
 
     public function edit_hub($id){
-        if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
-        $this->load->view('admin/header');
+        if(! $this->hasMasterPermission()){ return $this->masterRedirect("admin/login/dashboard");}
+        $this->masterView('admin/header');
         $condition = "hub.id=$id";
         $data = $this->supportmodel->inner_join('hub','company','company.id as company_id,company.name as company_name,hub.id,hub.code,hub.code,hub.type,hub.name,hub.phone,hub.email_id,hub.address,hub.status','hub.company=company.id',$condition);
         $data = $data[0];
         $companies =   $this->supportmodel->show_condition('company','ASC',array('status'=> 1));
-        $this->load->view('admin/master/edit_hub', compact('data','companies'));
-        $this->load->view('admin/footer');
+        $this->masterView('admin/master/edit_hub', compact('data','companies'));
+        return $this->masterView('admin/footer');
     }
 
     public function update_hub($id){
-         $post= $this->input->post();
-         $user = $this->session->userdata('admin_user');
+         $post= $this->masterPost();
+         $user = session()->get('admin_user');
          $updated_by = $user->id;
          $oldData = $this->supportmodel->find('hub', $id);
          unset($post['submit']);
@@ -158,34 +159,34 @@ class Master extends Secure{
                 $logNewData = $data;
                 $activityData = [
     
-                'user_id' => $this->session->userdata('user_id'),
-                'user_name' => $this->session->userdata('admin_user')->userName,
+                'user_id' => session()->get('admin_login_id'),
+                'user_name' => session()->get('admin_user')->userName,
                 'module_name' => 'Hub',
                 'action_type' => 'UPDATE',
                 'old_data' => json_encode($logOldData),
                 'new_data' => json_encode($logNewData),
-                'ip_address' => $this->input->ip_address(),
+                'ip_address' => $this->request->getIPAddress(),
                 'created_at' => date('Y-m-d H:i:s')
             ];
     
             // SAVE ACTIVITY LOG
              $this->supportmodel->save_activity_log($activityData);
             
-             $this->session->set_flashdata('error','Successfully Updated.');
-             $this->session->set_flashdata('error_class','alert-success');
-            return redirect('admin/master/hub_masters');
+             session()->setFlashdata('error','Successfully Updated.');
+             session()->setFlashdata('error_class','alert-success');
+            return $this->masterRedirect('admin/master/hub_masters');
          }
         else {
-            $this->session->set_flashdata('error','Failed To Add.');
-            $this->session->set_flashdata('error_class','alert-danger');
-            return redirect("admin/master/edit_hub/{$id}");
+            session()->setFlashdata('error','Failed To Add.');
+            session()->setFlashdata('error_class','alert-danger');
+            return $this->masterRedirect("admin/master/edit_hub/{$id}");
         }
     }
 
      public function delete_hub()
     {
 
-            $id = $this->input->post('id');
+            $id = $this->masterPost('id');
             $oldData = $this->supportmodel->find('hub', $id);
 
               if ($this->supportmodel->delete('hub', $id)) {
@@ -196,13 +197,13 @@ class Master extends Secure{
             // ACTIVITY LOG DATA
             $activityData = [
 
-            'user_id' => $this->session->userdata('user_id'),
-            'user_name' => $this->session->userdata('admin_user')->userName,
+            'user_id' => session()->get('admin_login_id'),
+            'user_name' => session()->get('admin_user')->userName,
             'module_name' => 'Hub',
             'action_type' => 'DELETE',
             'old_data' => json_encode($logOldData),
             'new_data' => null,
-            'ip_address' => $this->input->ip_address(),
+            'ip_address' => $this->request->getIPAddress(),
             'created_at' => date('Y-m-d H:i:s')
         ];
 
@@ -210,19 +211,19 @@ class Master extends Secure{
         $this->supportmodel->save_activity_log($activityData);
 
         // SUCCESS MESSAGE
-        $this->session->set_flashdata('error','Successfully Delete.');
+        session()->setFlashdata('error','Successfully Delete.');
 
-        $this->session->set_flashdata('error_class','alert-success');
+        session()->setFlashdata('error_class','alert-success');
 
     } else {
 
         // FAILED MESSAGE
-        $this->session->set_flashdata('error','Failed To Delete.');
+        session()->setFlashdata('error','Failed To Delete.');
 
-        $this->session->set_flashdata('error_class','alert-danger');
+        session()->setFlashdata('error_class','alert-danger');
     }
 
-        return redirect('admin/master/hub_masters');
+        return $this->masterRedirect('admin/master/hub_masters');
     }
 
 
@@ -230,10 +231,8 @@ class Master extends Secure{
     {
         $data = $this->supportmodel->show('hub',$order='DESC');
         $filename = 'Hub_Master_' . date('Ymd_His') . '.csv';
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename="' . $filename . '"');
 
-        $output = fopen('php://output', 'w');
+        $output = fopen('php://temp', 'w+');
 
         fputcsv($output, ['#','Code','Type','Name','Phone','Email id','Company','Addeess','Created At','Status']);
         $i = 1;
@@ -255,21 +254,20 @@ class Master extends Secure{
                 ]);
         }
 
-        fclose($output);
-        exit;
+        return $this->masterCsvResponse($output, $filename);
     }
 
     public function import_hub()
     {
-        if ($this->input->post('importSubmit')) {
+        if ($this->masterPost('importSubmit')) {
     
-            if (!isset($_FILES['file']) || $_FILES['file']['error'] != 0) {
-                $this->session->set_flashdata('error', 'No file uploaded.');
-                $this->session->set_flashdata('error_class', 'alert-danger');
-                redirect('admin/master/hub_masters');
+            if (! $this->masterCsvUpload()) {
+                session()->setFlashdata('error', 'No file uploaded.');
+                session()->setFlashdata('error_class', 'alert-danger');
+                return $this->masterRedirect('admin/master/hub_masters');
             }
     
-            $filePath = $_FILES['file']['tmp_name'];
+            $filePath = $this->masterCsvUpload()->getTempName();
             $raw = file_get_contents($filePath);
             $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw);
             file_put_contents($filePath, $raw);
@@ -277,9 +275,9 @@ class Master extends Secure{
             $csv = array_map('str_getcsv', file($filePath));
     
             if (empty($csv) || count($csv) < 2) {
-                $this->session->set_flashdata('error', 'CSV file is empty.');
-                $this->session->set_flashdata('error_class', 'alert-danger');
-                redirect('admin/master/hub_masters');
+                session()->setFlashdata('error', 'CSV file is empty.');
+                session()->setFlashdata('error_class', 'alert-danger');
+                return $this->masterRedirect('admin/master/hub_masters');
             }
     
             $header = array_map('trim', $csv[0]);
@@ -343,7 +341,7 @@ class Master extends Secure{
     
                 $condition = ['code' => trim($row['Code'])];
                 $prevCount = $this->supportmodel->getRows('hub', $condition);
-                $prevHub = $this->db->where($condition)->get('hub')->row_array();
+                $prevHub = $this->db->where($condition)->get('hub')->getRowArray();
     
                 if ($prevCount > 0) {
                     if ($this->supportmodel->update_condition('hub', $memData, $condition)) {
@@ -351,10 +349,9 @@ class Master extends Secure{
                         
                         $activityData = [
 
-                        'user_id' => $this->session
-                            ->userdata('user_id'),
+                        'user_id' => session()->get('admin_login_id'),
 
-                        'user_name' => $this->session->userdata('admin_user')->userName,
+                        'user_name' => session()->get('admin_user')->userName,
 
                         'module_name' => 'UPDATE WHILE IMPORT HUB',
 
@@ -368,8 +365,7 @@ class Master extends Secure{
                             $memData
                         ),
 
-                        'ip_address' => $this->input
-                            ->ip_address(),
+                        'ip_address' => $this->request->getIPAddress(),
 
                         'created_at' => date(
                             'Y-m-d H:i:s'
@@ -384,15 +380,15 @@ class Master extends Secure{
                         $insertCount++;
                         $activityData = [
 
-                        'user_id' => $this->session->userdata('user_id'),
-                        'user_name' => $this->session->userdata('admin_user')->userName,
+                        'user_id' => session()->get('admin_login_id'),
+                        'user_name' => session()->get('admin_user')->userName,
                         'module_name' => 'Hub',
                         'action_type' => 'INSERT',
                         'old_data' => null,
                         'new_data' => json_encode(
                             $memData
                         ),
-                        'ip_address' => $this->input->ip_address(),
+                        'ip_address' => $this->request->getIPAddress(),
                         'created_at' => date('Y-m-d H:i:s')
                     ];
 
@@ -417,24 +413,24 @@ class Master extends Secure{
                 $msg .= "<br><b>Inactive Companies:</b> " . implode(', ', array_unique($inactiveCompanies));
             }
     
-            $this->session->set_flashdata('error', $msg);
-            $this->session->set_flashdata('error_class', 'alert-success');
+            session()->setFlashdata('error', $msg);
+            session()->setFlashdata('error_class', 'alert-success');
     
-            redirect('admin/master/hub_masters');
+            return $this->masterRedirect('admin/master/hub_masters');
         }
     
-        redirect('admin/master/hub_masters');
+        return $this->masterRedirect('admin/master/hub_masters');
     }
 
    public function export_sample_hub(){
-        $this->load->helper('download');
+
         $file_path = FCPATH . 'assets/sample-import-hub.csv';
         if (file_exists($file_path)) {
-            force_download($file_path, NULL);
+            return $this->masterDownload($file_path, NULL);
         } else {
-            $this->session->set_flashdata('error', 'Some thing went wrong. Please try again.');
-            $this->session->set_flashdata('error_class','alert-danger');
-            redirect('admin/kycType');
+            session()->setFlashdata('error', 'Some thing went wrong. Please try again.');
+            session()->setFlashdata('error_class','alert-danger');
+            return $this->masterRedirect('admin/master/hub_masters');
         }
     }
 

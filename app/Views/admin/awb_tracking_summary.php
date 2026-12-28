@@ -1,3 +1,6 @@
+<?php if (empty($order)): ?>
+<div class="alert alert-warning" role="alert">Wrong Tracking No.</div>
+<?php return; endif; ?>
 <style>
 body {
     background: #f3f6fc;
@@ -191,12 +194,12 @@ body {
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
 
-<body>
-<div id="page-wrapper" style="min-height: 860px;">
+
+<div style="min-height: 860px;">
   <div class="col-md-12 graphs">
     <?php
-        $error = $this->session->flashdata('error');
-        $error_class = $this->session->flashdata('error_class');
+        $error = session()->getFlashdata('error');
+        $error_class = session()->getFlashdata('error_class');
         if($error): ?>
         <div class="alert alert-dismissible <?= $error_class;?>">
             <strong><?= $error;?></strong>
@@ -216,17 +219,14 @@ body {
         <?php
             if(!empty($order)){
 
-            $count = explode(',',trim($order->count));
-            $width = explode(',',trim($order->width));
-            $height = explode(',',trim($order->height));
-            $length = explode(',',trim($order->length));
+            $count = explode(',',trim((string) ($order->count ?? '')));
+            $width = explode(',',trim((string) ($order->width ?? '')));
+            $height = explode(',',trim((string) ($order->height ?? '')));
+            $length = explode(',',trim((string) ($order->length ?? '')));
             $qty=$dweight=0; $dimension='';
 
-            $num1 = $this->supportmodel->getRows('matrix_charge',array('login_id'=> $order->login_id,'panel'=>$order->panel));
-            if($num1>0){$mcon = "login_id='".$order->login_id."' and panel='".$order->panel."'";}
-            else{$mcon = "panel='".$order->panel."' and login_id=''";}
-            $info = $this->supportmodel->search_col('matrix_charge','divisor',$mcon);
-            $divisor =  $cus_service[0]->divisor ?  $cus_service[0]->divisor : 5000;
+            $divisor = (float) ($cus_service[0]->divisor ?? 5000);
+            if ($divisor <= 0) $divisor = 5000;
 
             for($i=0;$i<sizeof($length);$i++){
                 if(!empty($count[$i]) && !empty($length[$i]) && !empty($width[$i]) && !empty($height[$i])){
@@ -240,19 +240,19 @@ body {
                 return $value !== null && trim((string)$value) !== '';
             };
             $mis_display = function($value) use ($mis_has_value){
-                return $mis_has_value($value) ? html_escape($value) : '';
+                return $mis_has_value($value) ? esc($value) : '';
             };
             $mis_field = function($label, $value, $value_class = '') use ($mis_has_value){
                 if (!$mis_has_value($value)) {
                     return '';
                 }
 
-                $value_html = html_escape($value);
+                $value_html = esc($value);
                 if ($value_class !== '') {
-                    $value_html = '<span class="'.html_escape($value_class).'">'.$value_html.'</span>';
+                    $value_html = '<span class="'.esc($value_class).'">'.$value_html.'</span>';
                 }
 
-                return '<span><b>'.html_escape($label).':</b> '.$value_html.'</span>';
+                return '<span><b>'.esc($label).':</b> '.$value_html.'</span>';
             };
             $mis_detail = function($label, $value, $wide = false) use ($mis_has_value, $mis_display){
                 if (!$mis_has_value($value)) {
@@ -260,7 +260,7 @@ body {
                 }
 
                 $class = $wide ? 'mis-detail-item wide' : 'mis-detail-item';
-                return '<div class="'.$class.'"><span class="mis-detail-label">'.html_escape($label).'</span><div class="mis-detail-value">'.$mis_display($value).'</div></div>';
+                return '<div class="'.$class.'"><span class="mis-detail-label">'.esc($label).'</span><div class="mis-detail-value">'.$mis_display($value).'</div></div>';
             };
             $mis_invoice_value = 0;
             $mis_invoice_has_value = false;
@@ -356,9 +356,9 @@ body {
                         <?php if (!empty($comment_list)) { ?>
                             <?php foreach ($comment_list as $data) : ?>
                                 <tr>
-                                    <td><?= $data->comment_date ?></td>
-                                    <td><?= $data->comment_time ?></td>
-                                    <td><?= $data->comment_text ?></td>
+                                    <td><?= esc($data->comment_date) ?></td>
+                                    <td><?= esc($data->comment_time) ?></td>
+                                    <td><?= esc($data->comment_text) ?></td>
                                     <td>
                                         <?php if (!empty($data->file_path)) : ?>
                                             <a href="javascript:void(0)" onclick="openFileModal('<?= base_url($data->file_path) ?>')">View</a>
@@ -366,7 +366,7 @@ body {
                                             —
                                         <?php endif; ?>
                                     </td>
-                                    <td><?= $data->created_by ?></td>
+                                    <td><?= esc($data->created_by) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php  } ?>
@@ -375,7 +375,7 @@ body {
 
             </div>
             <div class="shipment-action-buttons" style="margin-top: 11px;">
-                <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#addCommentModal">Add Comments</button>
+
             </div>
         </div>
 
@@ -401,11 +401,7 @@ body {
 
       <!-- SHIPMENT TRACKING STATUS -->
       <div class="section-title">SHIPMENT TRACKING STATUS  
-        <?php  if($order->awb_status=='Delivered'){ ?>
-        <button class="btn btn-success pull-right" style="margin-top:-6px;" onclick="pod(<?= $order->lrnum?>)">
-            <i class="fa fa-download"></i> Download EPOD
-        </button>
-        <?php } ?>
+
       </div>
       <div class="shipment-card" style="padding:0;">
         <table class="table table-hover" style="margin:0;">
@@ -441,7 +437,7 @@ body {
                         
                         if ($scan_code !== '') {
                 
-                            $exception_data = $this->supportmodel->search('exception_master', $condition);
+                            $exception_data = $supportModel->search('exception_master', $condition);
                 
                             if (!empty($exception_data)) {
                 
@@ -453,13 +449,13 @@ body {
                 
                         <tr>
                 
-                            <td><?= $track['date'] ?? ''; ?></td>
+                            <td><?= esc($track['date'] ?? '') ?></td>
                 
-                            <td><?= $track['status'] ?? ''; ?></td>
+                            <td><?= esc($track['status'] ?? '') ?></td>
                 
-                            <td><?= $track['location'] ?? ''; ?></td>
+                            <td><?= esc($track['location'] ?? '') ?></td>
                 
-                            <td><?= $track['remark'] ?? ''; ?></td>
+                            <td><?= esc($track['remark'] ?? '') ?></td>
                 
                             <td> <?= !empty($exception_desc) ? $scan_code.'-'.$exception_desc : $scan_code; ?> </td>
                 
@@ -494,7 +490,7 @@ body {
      }else{ ?>
               <div class="error-box">Wrong Tracking No.</div>
         <?php }?>
-</body>
+
 
 
 <!-- SHIPPER DETAILS MODAL START -->
@@ -553,7 +549,7 @@ body {
               </div>
               <div class="form-group">
                 <label for="shipperEmail">Email ID</label>
-                <input type="email" class="form-control" id="shipperEmail" value="<?= html_escape((string) ($pick->email ?? '')); ?>" readonly>
+                <input type="email" class="form-control" id="shipperEmail" value="<?= esc((string) ($pick->email ?? '')); ?>" readonly>
               </div>
             </div>
           </div>
@@ -625,7 +621,7 @@ body {
               </div>
               <div class="form-group">
                 <label for="ConsigneeEmail">Email ID</label>
-                <input type="email" class="form-control" id="ConsigneeEmail" value="<?= html_escape((string) ($customer_details->email ?? '')); ?>" readonly>
+                <input type="email" class="form-control" id="ConsigneeEmail" value="<?= esc((string) ($customer_details->email ?? '')); ?>" readonly>
               </div>
             </div>
           </div>
@@ -655,7 +651,7 @@ body {
             </div>
            <form enctype="multipart/form-data" method="POST" id="comment_form" action="<?= base_url('admin/dashboard/addComment');?>">
 
-            <input type="hidden" name="<?= $this->security->get_csrf_token_name();?>" value="<?= $this->security->get_csrf_hash();?>" />
+            <input type="hidden" name="<?= csrf_token();?>" value="<?= csrf_hash();?>" />
 
                 <div class="modal-body" style="padding: 20px;">
                     <table class="table" style="width: 100%; margin-bottom: 20px;">
@@ -683,7 +679,7 @@ body {
                 <div class="modal-footer" style="border-top: 0; display: flex; justify-content: space-between; align-items: center;">
                    <div style="display: flex; order: 2;">
                         <input  type="hidden" name="customer_id" value="<?= $order->customer_id ?>">
-                       <input type="hidden" name="lrn" value="<?= $this->session->flashdata('awb') ?? '' ?>">
+                       <input type="hidden" name="lrn" value="<?= esc($order->lrnum, 'attr') ?>">
                         <button type="button" class="btn btn-secondary" id="addCommentRowBtn" style="background-color: #6c757d; border-color: #6c757d; color: #fff; margin-right: 10px;">Add Comment</button>
                         <button type="submit" class="btn btn-primary" style="background-color: #007bff; border-color: #007bff; color: #fff;">Save Comment</button>
                     </div>

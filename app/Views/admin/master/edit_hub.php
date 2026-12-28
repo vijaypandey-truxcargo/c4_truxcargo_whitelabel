@@ -4,7 +4,7 @@
 .disabled { background: #f1f1f1; }
 </style>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
 
@@ -13,11 +13,11 @@
 
             <div class="col-lg-12">
                 <?php
-                $error = $this->session->flashdata('error');
-                $error_class = $this->session->flashdata('error_class');
+                $error = session()->getFlashdata('error');
+                $error_class = session()->getFlashdata('error_class');
                 if($error): ?>
-                    <div class="alert alert-dismissible <?= $error_class; ?>">
-                        <strong><?= $error; ?></strong>
+                    <div class="alert alert-dismissible <?= esc($error_class) ?>">
+                        <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string) $error)))) ?></strong>
                     </div>
                 <?php endif; ?>
             </div>
@@ -26,7 +26,7 @@
 
             <div class="well1 white">
 
-                <?= form_open_multipart("admin/master/update_hub/{$data->id}", ['class'=>'form-floating']) ?>
+                <?= form_open_multipart("admin/master/update_hub/{$data->id}", ['class'=>'form-floating']) ?><?= csrf_field() ?>
 
                 <fieldset>
 
@@ -81,8 +81,8 @@
                         <select class="form-control" name="company" id="company_id" required>
                             <option value="">SELECT...</option>
                             <?php foreach ($companies as $c): ?>
-                                <option value="<?= $c->id ?>" <?= ($data->company_id == $c->id) ? 'selected' : '' ?>>
-                                    <?= $c->code ?>
+                                <option value="<?= esc($c->id) ?>" <?= ($data->company_id == $c->id) ? 'selected' : '' ?>>
+                                    <?= esc($c->code) ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>

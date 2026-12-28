@@ -3,7 +3,7 @@
        return confirm('Do you really want to delete this record ?');
    }
 </script>
-<div id="page-wrapper">
+<div class="master-page clearfix">
    <div class="col-md-12 graphs">
       <div class="xs">
          <div style="margin-bottom:15px; width:100%; display:flex; justify-content:space-between; align-items:center;">
@@ -14,7 +14,7 @@
                <?php endif; ?>
                <?php if (in_array("Import Customer Service", $GLOBALS['permission'])): ?>
                <button id="exportSampleBtn" class="btn btn-success">Download Sample</button>
-               <?= form_open_multipart('admin/CustomerServiceCharge/import',['style'=>'display:flex; align-items:center; gap:10px; margin:0;']); ?>
+               <?= form_open_multipart('admin/CustomerServiceCharge/import',['style'=>'display:flex; align-items:center; gap:10px; margin:0;']); ?><?= csrf_field() ?>
                <input type="file" name="file" class="form-control" style="max-width:200px;">
                <input type="submit" name="importSubmit" class="btn btn-success" value="IMPORT">
                  <?php endif; ?>
@@ -26,27 +26,27 @@
          </div>
          <div class="col-lg-12">
             <?php 
-               $error=$this->session->flashdata('error');
-               $error_class=$this->session->flashdata('error_class');
+               $error=session()->getFlashdata('error');
+               $error_class=session()->getFlashdata('error_class');
                if($error):?>
-            <div class="alert alert-dismissible <?= $error_class;?>">
-               <strong><?= $error;?></strong>
+            <div class="alert alert-dismissible <?= esc($error_class) ?>">
+               <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string) $error)))) ?></strong>
             </div>
             <?php endif;?>
          </div>
-         <?= form_open('admin/CustomerServiceCharge/index'); ?>
+         <?= form_open('admin/CustomerServiceCharge/index'); ?><?= csrf_field() ?>
          <div class="row" style="margin-bottom:15px;">
             <div class="col-md-2">
                <label>Customer</label>
-               <input type="text" name="customer_name" class="form-control" placeholder="Search customer" value="<?= html_escape($selected_customer ?? '') ?>">
+               <input type="text" name="customer_name" class="form-control" placeholder="Search customer" value="<?= esc($selected_customer ?? '') ?>">
             </div>
             <div class="col-md-2">
                <label>Service</label>
-               <input type="text" name="service_name" class="form-control" placeholder="Search service" value="<?= html_escape($selected_service ?? '') ?>">
+               <input type="text" name="service_name" class="form-control" placeholder="Search service" value="<?= esc($selected_service ?? '') ?>">
             </div>
             <div class="col-md-2">
                <label>Vendor</label>
-               <input type="text" name="vendor_name" class="form-control" placeholder="Search vendor" value="<?= html_escape($selected_vendor ?? '') ?>">
+               <input type="text" name="vendor_name" class="form-control" placeholder="Search vendor" value="<?= esc($selected_vendor ?? '') ?>">
             </div>
             <div class="col-md-2">
                <label>Status</label>
@@ -97,7 +97,7 @@
                         
                         foreach($ids as $cid){
                         
-                        $customer = $this->db->get_where('registration',['id'=>trim($cid)])->row();
+                        $customer = $supportModel->find('registration',trim($cid));
                         
                         if($customer){
                         $names[]=[
@@ -127,28 +127,28 @@
                         <?php if($total>4): ?>
                         <button type="button"
                            class="btn btn-xs btn-info showCustomerBtn"
-                           data-customers='<?= html_escape(json_encode($names)); ?>'>
+                           data-customers='<?= esc(json_encode($names)); ?>'>
                         Show More
                         </button>
                         <?php endif; ?>
                      </td>
-                     <td><?= $row->service_name ?></td>
-                     <td><?= $row->vendor_name ?></td>
-                        <td><?= html_escape($row->fuel_percent) ?></td>
+                     <td><?= esc($row->service_name) ?></td>
+                     <td><?= esc($row->vendor_name) ?></td>
+                        <td><?= esc($row->fuel_percent) ?></td>
                      <td>
                         <span class="<?= $row->status==1?'text-success':'text-danger' ?>">
                         <?= $row->status==1?'Active':'Inactive' ?>
                         </span>
                      </td>
-                     <td><?= $row->created_at ?></td>
+                     <td><?= esc($row->created_at) ?></td>
                      <td>
                         <?php if (in_array("Edit Customer Service", $GLOBALS['permission'])): ?>
                            <?= anchor("admin/CustomerServiceCharge/edit/".$row->id,'Edit',['class'=>'btn btn-primary btn-sm']); ?>
                         <?php endif; ?>
                         <?php if (in_array("Delete Customer Service", $GLOBALS['permission'])): ?>
-                        <?= form_open('admin/CustomerServiceCharge/delete',['onsubmit'=>'return validate(this);','style'=>'display:inline']); ?>
+                        <?= form_open('admin/CustomerServiceCharge/delete',['onsubmit'=>'return validate(this);','style'=>'display:inline']); ?><?= csrf_field() ?>
                         
-                        <input type="hidden" name="id" value="<?= $row->id ?>">
+                        <input type="hidden" name="id" value="<?= esc($row->id) ?>">
                         <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                         <?= form_close(); ?>
                         <?php endif; ?>
@@ -158,8 +158,8 @@
                   <?php endif; ?>
                </tbody>
             </table>
-         </div>
-         <p class="pagination"><?= $links; ?></p>
+            <?= $links; ?>
+        </div>
       </div>
    </div>
 </div>
@@ -189,13 +189,13 @@
    </div>
 </div>
 <script>
-   document.getElementById('exportSampleBtn').onclick=function(){
-   window.location.href="<?= base_url('admin/CustomerServiceCharge/export_sample'); ?>";
-   };
+   document.getElementById('exportSampleBtn')?.addEventListener('click', function(){
+   window.location.href="<?= site_url('admin/CustomerServiceCharge/export_sample'); ?>";
+   });
    
-   document.getElementById('exportBtn').onclick=function(){
-   window.location.href="<?= base_url('admin/CustomerServiceCharge/export_all'); ?>";
-   };
+   document.getElementById('exportBtn')?.addEventListener('click', function(){
+   window.location.href="<?= site_url('admin/CustomerServiceCharge/export_all'); ?>";
+   });
    
    document.addEventListener("DOMContentLoaded",function(){
    let modalCustomers=[];

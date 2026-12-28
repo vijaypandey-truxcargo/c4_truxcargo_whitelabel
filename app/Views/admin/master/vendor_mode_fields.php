@@ -16,7 +16,7 @@
             <?php foreach (['min_weight' => 'Minimum Weight', 'min_freight' => 'Min Freight'] as $suffix => $title):
                 $field = $prefix . '_' . $suffix; ?>
                 <td><input class="form-control" type="number" min="0" step="0.01" name="<?= $field ?>"
-                    aria-label="<?= $label . ' ' . $title ?>" value="<?= html_escape($vendor->$field ?? '') ?>"></td>
+                    aria-label="<?= $label . ' ' . $title ?>" value="<?= esc($vendor->$field ?? '') ?>"></td>
             <?php endforeach; ?>
         </tr>
     <?php endforeach; ?>

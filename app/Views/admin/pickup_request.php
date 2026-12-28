@@ -1,67 +1,66 @@
-<div id="page-wrapper">
+<style>.pickup-filter-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.pickup-filter-actions .btn{margin:0!important;white-space:nowrap}</style>
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left">B2B Pickup Request</h3>
  	  <div class="clearfix"></div>
-          <?php if ($this->session->flashdata('branch_mail_message')) { ?>
-          <div class="alert <?= $this->session->flashdata('branch_mail_sent') ? 'alert-success' : 'alert-danger'; ?>">
-              <?= html_escape($this->session->flashdata('branch_mail_message')); ?>
+          <?php if (session()->getFlashdata('branch_mail_message')) { ?>
+          <div class="alert <?= session()->getFlashdata('branch_mail_sent') ? 'alert-success' : 'alert-danger'; ?>">
+              <?= esc(session()->getFlashdata('branch_mail_message')); ?>
           </div>
           <?php } ?>          <div class="bs-example4" data-example-id="contextual-table">
-             <?= form_open('admin/order/pickup');?>
+             <?= form_open('admin/order/pickup');?><?= csrf_field() ?>
               <div class="col-lg-3">
                    <p class="input-group">
                       <select class="form-control" name="login_id">
-                          <option value="All" <?php if($this->session->userdata('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
+                          <option value="All" <?php if(($filters['login_id'] ?? '')=='All'){echo 'selected="selected"';}?>>All Members</option>
                          <?php foreach ($key as $key){ ?>
-                          <option value="<?php echo $key->id;?>" <?php if($this->session->userdata('login_id')==$key->id){echo 'selected="selected"';}?>><?= html_escape($key->first.' '.$key->last.' ('.$key->code.')'); ?> </option>
+                          <option value="<?php echo $key->id;?>" <?php if(($filters['login_id'] ?? '')==$key->id){echo 'selected="selected"';}?>><?= esc($key->first.' '.$key->last.' ('.$key->code.')'); ?> </option>
                          <?php }?>
                       </select>                     
                   </p>
                 </div> 
               <div class="col-lg-3"> 
                   <p class="input-group">
-                      <input type="text" class="form-control" id="pick" name="pick" value="<?= $this->session->userdata('pick');?>" placeholder="Search by Request Id">
+                      <input type="text" class="form-control" id="pick" name="pick" value="<?= ($filters['pick'] ?? '');?>" placeholder="Search by Request Id">
                   </p>
                 </div> 
             <div class="col-lg-3">
                   <p class="input-group">  
                       <select class="form-control" name="date" id="date" onchange="dateSearch()">
                           <option value="">Select Date</option>
-                          <option value="All" <?php if($this->session->userdata('date')=='All'){echo 'selected="selected"';}?>>All</option>
-                          <option value="Today" <?php if($this->session->userdata('date')=='Today'){echo 'selected="selected"';}?>>Today</option>
-                          <option value="Yesterday" <?php if($this->session->userdata('date')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
-                          <option value="7 Days" <?php if($this->session->userdata('date')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
-                          <option value="30 Days" <?php if($this->session->userdata('date')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
-                          <option value="This Month" <?php if($this->session->userdata('date')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
-                          <option value="Last Month" <?php if($this->session->userdata('date')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
-                          <option value="Custom Range" <?php if($this->session->userdata('date')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
+                          <option value="All" <?php if(($filters['date'] ?? '')=='All'){echo 'selected="selected"';}?>>All</option>
+                          <option value="Today" <?php if(($filters['date'] ?? '')=='Today'){echo 'selected="selected"';}?>>Today</option>
+                          <option value="Yesterday" <?php if(($filters['date'] ?? '')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
+                          <option value="7 Days" <?php if(($filters['date'] ?? '')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
+                          <option value="30 Days" <?php if(($filters['date'] ?? '')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
+                          <option value="This Month" <?php if(($filters['date'] ?? '')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
+                          <option value="Last Month" <?php if(($filters['date'] ?? '')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
+                          <option value="Custom Range" <?php if(($filters['date'] ?? '')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
                       </select>                     
                   </p>
                   </div> 
                       
-                 <div class="col-lg-3" id="show" style="display:<?php if($this->session->userdata('date1')){echo 'block';} else {echo 'none';}?>">
+                 <div class="col-lg-3" id="show" style="display:<?php if(($filters['date1'] ?? '')){echo 'block';} else {echo 'none';}?>">
                   <p class="input-group">
-                      <input type="date" name="date1" class="form-control" value="<?= $this->session->userdata('date1');?>">        
+                      <input type="date" name="date1" class="form-control" value="<?= ($filters['date1'] ?? '');?>">        
                   </p>
                 </div>
-                  <div class="col-lg-3" id="show1" style="display:<?php if($this->session->userdata('date2')){echo 'block';} else {echo 'none';}?>">
+                  <div class="col-lg-3" id="show1" style="display:<?php if(($filters['date2'] ?? '')){echo 'block';} else {echo 'none';}?>">
                   <p class="input-group">
-                      <input type="date" name="date2" class="form-control" value="<?= $this->session->userdata('date2');?>">        
+                      <input type="date" name="date2" class="form-control" value="<?= ($filters['date2'] ?? '');?>">        
                   </p>
                   </div>
                           
                   <div class="col-lg-3" id="apply">
-                  <p class="input-group">
+                  <p class="pickup-filter-actions">
                       <input type="submit" name="apply" value="Apply" class="btn btn-primary">      
-                      <a href="<?= base_url('admin/order/pickup/all'); ?>" class="btn btn-default" style="margin-left: 8px;">Reset</a>
+                      <a href="<?= site_url('admin/order/pickup/all'); ?>" class="btn btn-default" style="margin-left: 8px;">Reset</a>
+                      <button class="btn btn-default" type="submit" form="pickup-report-pickup"><i class="fa fa-download"></i> All Data</button>
                   </p>
                   </div>        
                 <?= form_close();?>
-                <?= form_open('admin/order/report_pickup',['target'=>'_blank'])?>
-                     <input type="hidden" name="condition" value="<?= $condition;?>">
-                     <button class="btn btn-default pull-right" style="margin-bottom: 12px" type="submit"><i class="fa fa-download"></i> All Data</button>
-                  <?= form_close();?>
+                <?= form_open('admin/order/report_pickup',['target'=>'_blank','id'=>'pickup-report-pickup'])?><?= csrf_field() ?><?= form_close();?>
                <div class="col-lg-12">   <span class=" alert-danger" id="error"></span></div>
               <div class="clearfix"></div>
               <table class="table table-responsive" style="margin-top: 40px" id="example">
@@ -90,13 +89,13 @@
                           <td><?= date('d M, Y', strtotime($data->pickup_date));?> <br> <?= $data->pickup_time;?></td>
                           <td><?= $data->package_count;?></td>
                           <td><?= $data->incoming_center_name;?></td>
-                          <td><?= $data->panel;?></td><td><button type="button" class="btn btn-default" data-toggle="modal" data-target="#branchMailModal" data-id="<?= (int) $data->id; ?>" data-pickup="<?= html_escape($data->pickup_id); ?>"><i class="fa fa-envelope"></i> Branch Mail</button></td>
+                          <td><?= $data->panel;?></td><td><button type="button" class="btn btn-default" data-toggle="modal" data-target="#branchMailModal" data-id="<?= (int) $data->id; ?>" data-pickup="<?= esc($data->pickup_id); ?>"><i class="fa fa-envelope"></i> Branch Mail</button></td>
                           
                       </tr>
                           <?php endforeach;?>
                   </tbody>
               </table>
-              <p class="pagination"><?php echo $links; ?></p>
+              <?= $links; ?>
           </div>
         </div>
         
@@ -120,7 +119,7 @@
     </style>
     <div class="modal fade" id="branchMailModal" tabindex="-1" role="dialog" aria-labelledby="branchMailTitle">
         <div class="modal-dialog modal-lg" role="document"><div class="modal-content">
-            <?= form_open('admin/order/send_branch_pickup_mail'); ?>
+            <?= form_open('admin/order/send_branch_pickup_mail'); ?><?= csrf_field() ?>
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                 <h4 class="modal-title" id="branchMailTitle">Send Pickup Information to Branch</h4>
@@ -154,7 +153,7 @@
             $('#branchMailPickup').text(button.attr('data-pickup'));
             $('#branchMailEmail').val('');
             $('#branchMailStatus').hide().text('');
-            $('#branchMailPreview').attr('src', <?= json_encode(base_url('admin/order/branch_pickup_mail_preview/')); ?> + encodeURIComponent(button.attr('data-id')));
+            $('#branchMailPreview').attr('src', <?= json_encode(site_url('admin/order/branch_pickup_mail_preview/')); ?> + encodeURIComponent(button.attr('data-id')));
             $(this).find('button[type="submit"]').prop('disabled', false);
         }).on('shown.bs.modal', function () { $('#branchMailEmail').focus(); });
         $('#branchMailModal form').on('submit', function (event) {
@@ -214,3 +213,15 @@ $(document).ready(function(){
  });  
  </script>   
  
+<script>
+$(function() {
+    $('select[name="login_id"]').select2({width:'100%'});
+    $(document).ajaxComplete(function(event,xhr) {
+        var token=xhr.getResponseHeader('X-CSRF-Token');
+        if(token) {
+            csrfHash=token;
+            $('input[type="hidden"]').filter(function(){return this.name===csrfName;}).val(token);
+        }
+    });
+});
+</script>

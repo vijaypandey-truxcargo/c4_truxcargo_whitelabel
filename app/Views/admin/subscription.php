@@ -11,12 +11,11 @@
 .sme{background: linear-gradient(47deg, #f63c38 1.69%, #EF7B5A 100%);}
 .ent{background: linear-gradient(48deg, #0d0acc -24.9%, #5ccbf6 97.72%);}
 </style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left"><?= $page_title;?></h3>
-            <?= form_open('admin/customer/subscription_report',['target'=>'_blank'])?>
-                <input type="hidden" name="condition" value="<?= $condition;?>">
+            <?= form_open('admin/customer/subscription_report',['target'=>'_blank'])?><?= csrf_field() ?>
                 <button class="btn btn-primary pull-right ml-1" style="margin-bottom: 12px" type="submit"><i class="fa fa-download"></i> All Data</button>
             <?= form_close();?>
             
@@ -80,13 +79,13 @@
           </div>
         </div>
           <div class="bs-example4" data-example-id="contextual-table">
-          <?= form_open('admin/customer/subscription');?>
+          <?= form_open('admin/customer/subscription');?><?= csrf_field() ?>
               <div class="col-lg-3">
                    <p class="input-group">
                       <select class="form-control" name="login_id">
-                          <option value="All" <?php if($this->session->userdata('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
+                          <option value="All" <?php if(($filters['login_id'] ?? '')=='All'){echo 'selected="selected"';}?>>All Members</option>
                          <?php foreach ($key as $key){ ?>
-                          <option value="<?php echo $key->id;?>" <?php if($this->session->userdata('login_id')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
+                          <option value="<?php echo $key->id;?>" <?php if(($filters['login_id'] ?? '')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
                          <?php }?>
                       </select>   
                   </p>
@@ -95,45 +94,45 @@
                <div class="col-lg-3">
                    <p class="input-group">
                       <select class="form-control" name="plan">
-                          <option value="All" <?php if($this->session->userdata('plan')=='All'){echo 'selected="selected"';}?>>All Plans </option>
-                          <option value="Startup" <?php if($this->session->userdata('plan')=='Startup'){echo 'selected="selected"';}?>>Startup</option>
-                          <option value="Small Business" <?php if($this->session->userdata('plan')=='Small Business'){echo 'selected="selected"';}?>>Small Business</option>
-                          <option value="Enterprise" <?php if($this->session->userdata('plan')=='To-Pay'){echo 'selected="selected"';}?>>Enterprise</option>
+                          <option value="All" <?php if(($filters['plan'] ?? '')=='All'){echo 'selected="selected"';}?>>All Plans </option>
+                          <option value="Startup" <?php if(($filters['plan'] ?? '')=='Startup'){echo 'selected="selected"';}?>>Startup</option>
+                          <option value="Small Business" <?php if(($filters['plan'] ?? '')=='Small Business'){echo 'selected="selected"';}?>>Small Business</option>
+                          <option value="Enterprise" <?php if(($filters['plan'] ?? '')=='To-Pay'){echo 'selected="selected"';}?>>Enterprise</option>
                        </select>                     
                   </p>
                 </div> 
                <div class="col-lg-3">
                   <p class="input-group">
                       <select class="form-control" name="status">
-                          <option value="All" <?php if($this->session->userdata('status')=='All'){echo 'selected="selected"';}?>>All Status</option>
-                          <option value="Active" <?php if($this->session->userdata('status')=='Active'){echo 'selected="selected"';}?>>Active</option>
-                          <option value="Expire" <?php if($this->session->userdata('status')=='Expire'){echo 'selected="selected"';}?>>Expire</option>
+                          <option value="All" <?php if(($filters['status'] ?? '')=='All'){echo 'selected="selected"';}?>>All Status</option>
+                          <option value="Active" <?php if(($filters['status'] ?? '')=='Active'){echo 'selected="selected"';}?>>Active</option>
+                          <option value="Expire" <?php if(($filters['status'] ?? '')=='Expire'){echo 'selected="selected"';}?>>Expire</option>
                       </select>                 
                   </p>
                 </div>   
                 <div class="col-lg-3">
                   <p class="input-group">  
                       <select class="form-control" name="date" id="date" onchange="dateSearch()">
-                          <option value="All" <?php if($this->session->userdata('date')=='All'){echo 'selected="selected"';}?>>All</option>
-                          <option value="Today" <?php if($this->session->userdata('date')=='Today'){echo 'selected="selected"';}?>>Today</option>
-                          <option value="Yesterday" <?php if($this->session->userdata('date')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
-                          <option value="7 Days" <?php if($this->session->userdata('date')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
-                          <option value="30 Days" <?php if($this->session->userdata('date')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
-                          <option value="This Month" <?php if($this->session->userdata('date')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
-                          <option value="Last Month" <?php if($this->session->userdata('date')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
-                          <option value="Custom Range" <?php if($this->session->userdata('date')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
+                          <option value="All" <?php if(($filters['date'] ?? '')=='All'){echo 'selected="selected"';}?>>All</option>
+                          <option value="Today" <?php if(($filters['date'] ?? '')=='Today'){echo 'selected="selected"';}?>>Today</option>
+                          <option value="Yesterday" <?php if(($filters['date'] ?? '')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
+                          <option value="7 Days" <?php if(($filters['date'] ?? '')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
+                          <option value="30 Days" <?php if(($filters['date'] ?? '')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
+                          <option value="This Month" <?php if(($filters['date'] ?? '')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
+                          <option value="Last Month" <?php if(($filters['date'] ?? '')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
+                          <option value="Custom Range" <?php if(($filters['date'] ?? '')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
                       </select>                     
                   </p>
                   </div> 
                       
-                   <div class="col-lg-3" id="show" style="display:<?php if($this->session->userdata('date1')){echo 'block';} else {echo 'none';}?>">
+                   <div class="col-lg-3" id="show" style="display:<?php if(($filters['date1'] ?? '')){echo 'block';} else {echo 'none';}?>">
                      <p class="input-group">
-                      <input type="date" name="date1" class="form-control" value="<?= $this->session->userdata('date1');?>">        
+                      <input type="date" name="date1" class="form-control" value="<?= ($filters['date1'] ?? '');?>">        
                      </p>
                   </div>
-                  <div class="col-lg-3" id="show1" style="display:<?php if($this->session->userdata('date2')){echo 'block';} else {echo 'none';}?>">
+                  <div class="col-lg-3" id="show1" style="display:<?php if(($filters['date2'] ?? '')){echo 'block';} else {echo 'none';}?>">
                     <p class="input-group">
-                      <input type="date" name="date2" class="form-control" value="<?= $this->session->userdata('date2');?>">        
+                      <input type="date" name="date2" class="form-control" value="<?= ($filters['date2'] ?? '');?>">        
                      </p>
                   </div>
                           
@@ -184,14 +183,14 @@
                      <td><i class="fa fa-inr"></i> <?= $plan_amt;?></td> 
                      <td><?= date('d M, Y',strtotime($key->date));?></td>
                      <td><?= date('d M, Y',strtotime($key->edate));?></td>
-                     <td><?= $key->coupon;?></td> 
+                     <td><?= esc($key->coupon) ?></td> 
                      <td><?= $poc($key->login_id);?></td>
-                    <td><span class="status <?= $key->status;?>"><?= $key->status;?></span></td>
+                    <td><span class="status <?= esc($key->status) ?>"><?= esc($key->status) ?></span></td>
                 </tr>  
                <?php }?>
                   </tbody>
               </table>
-               <p class="pagination"><?php echo $links; ?></p>
+               <?= $links; ?>
           </div>
         </div>
          
@@ -204,3 +203,8 @@
  }
  </script>
   
+<script>
+$(function() {
+    $('select[name="login_id"]').select2({width: '100%'});
+});
+</script>

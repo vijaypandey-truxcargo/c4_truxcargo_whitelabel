@@ -1,3 +1,5 @@
+<?= link_tag('backend/css/select2.min.css') ?>
+<script src="<?= esc(base_url('backend/js/select2.min.js'), 'attr') ?>"></script>
 <?php
 // Convert data to object if array
 if (is_array($data)) $data = (object)$data;
@@ -24,24 +26,24 @@ if (!empty($data->assign_hub)) {
 .disabled-tab { pointer-events:none; opacity:0.4; }
 </style>
 
-<div id="page-wrapper">
+<div class="admin-user-page clearfix">
 <div class="col-md-12 graphs">
 <div class="xs">
 
 <div style="margin-bottom:15px;display:flex;justify-content:space-between">
     <h3>Edit User</h3>
-    <?= anchor('admin/users/', 'List Users', ['class'=>'btn btn-danger']); ?>
+    <?php if ($canView): ?><?= anchor('admin/users/', 'List Users', ['class'=>'btn btn-danger']); ?><?php endif ?>
 </div>
 
-<?php if($this->session->flashdata('error')): ?>
-    <div class="alert <?= $this->session->flashdata('error_class') ?>">
-        <strong><?= $this->session->flashdata('error') ?></strong>
+<?php if(session()->getFlashdata('user_message')): ?>
+    <div class="alert <?= (session()->getFlashdata('user_message_success') ? 'alert-success' : 'alert-danger') ?>">
+        <strong><?= esc(session()->getFlashdata('user_message')) ?></strong>
     </div>
 <?php endif; ?>
 
 <div class="well1 white">
 
-<?= form_open_multipart('admin/users/update_user/'.$data->id, ['class'=>'form-horizontal', 'id'=>'editUserForm']) ?>
+<?= form_open_multipart('admin/users/update_user/'.$data->id, ['class'=>'form-horizontal', 'id'=>'editUserForm']) ?><?= csrf_field() ?>
 
 <ul class="nav nav-tabs">
     <li class="active"><a class="nav-link active" data-toggle="tab" href="#profile">👤 PROFILE</a></li>
@@ -58,20 +60,20 @@ if (!empty($data->assign_hub)) {
 
     <div class="form-group">
         <label>Name *</label>
-        <input type="text" name="userName" class="form-control" required
-               value="<?= $data->userName ?>">
+        <input type="text" name="userName" class="form-control" maxlength="20" required
+               value="<?= esc($data->userName) ?>">
     </div>
 
     <div class="form-group">
         <label>Email *</label>
-        <input type="email" name="userEmail" class="form-control" required
-               value="<?= $data->userEmail ?>">
+        <input type="email" name="userEmail" class="form-control" maxlength="32" required
+               value="<?= esc($data->userEmail) ?>">
     </div>
 
     <div class="form-group">
         <label>Phone *</label>
-        <input type="text" name="userPhone" class="form-control" required
-               value="<?= $data->userPhone ?>">
+        <input type="text" name="userPhone" class="form-control" maxlength="10" inputmode="tel" required
+               value="<?= esc($data->userPhone) ?>">
     </div>
 
     <div class="form-group">
@@ -79,8 +81,8 @@ if (!empty($data->assign_hub)) {
         <select name="userRole" class="form-control" required>
             <option value="">Select Role</option>
             <?php foreach($role as $r): ?>
-                <option value="<?= $r->id ?>" <?= ($data->role == $r->id ? 'selected':'') ?>>
-                    <?= $r->name ?>
+                <option value="<?= esc($r->id) ?>" <?= ($data->role == $r->id ? 'selected':'') ?>>
+                    <?= esc($r->name) ?>
                 </option>
             <?php endforeach; ?>
         </select>
@@ -89,13 +91,13 @@ if (!empty($data->assign_hub)) {
     <div class="form-group">
         <label>Date of Birth</label>
         <input type="date" name="birthDate" class="form-control"
-               value="<?= $data->dob ?>">
+               value="<?= esc($data->dob) ?>">
     </div>
 
     <div class="form-group">
         <label>Joining Date</label>
         <input type="date" name="joinDate" class="form-control"
-               value="<?= $data->joining_date ?>">
+               value="<?= esc($data->joining_date) ?>">
     </div>
     <?php
     $selected_dept = [];
@@ -114,8 +116,8 @@ if (!empty($data->assign_hub)) {
         <select name="kycType" class="form-control">
             <option value="">Select</option>
             <?php foreach($kyc as $k): ?>
-                <option value="<?= $k->id ?>" <?= ($data->kyc_type == $k->id ? 'selected':'') ?>>
-                    <?= $k->name ?>
+                <option value="<?= esc($k->id) ?>" <?= ($data->kyc_type == $k->id ? 'selected':'') ?>>
+                    <?= esc($k->name) ?>
                 </option>
             <?php endforeach; ?>
         </select>
@@ -124,22 +126,22 @@ if (!empty($data->assign_hub)) {
     <div class="form-group">
         <label>KYC Number</label>
         <input type="text" name="kycNo" class="form-control"
-               value="<?= $data->kyc_no ?>">
+               value="<?= esc($data->kyc_no) ?>">
     </div>
 
     <div class="form-group">
         <label>KYC Document</label>
-        <input type="file" name="kycDoc" class="form-control">
+        <input type="file" name="kycDoc" class="form-control" accept="image/jpeg,image/png,application/pdf">
         <?php if($data->kyc_document): ?>
-            <br><a href="<?= base_url('uploads/kyc/'.$data->kyc_document) ?>" target="_blank">View</a>
+            <br><a href="<?= esc(base_url('uploads/users/kyc/'.rawurlencode($data->kyc_document)), 'attr') ?>" target="_blank" rel="noopener">View</a>
         <?php endif; ?>
     </div>
 
     <div class="form-group">
         <label>Profile Photo</label>
-        <input type="file" name="profilePhoto" class="form-control">
+        <input type="file" name="profilePhoto" class="form-control" accept="image/jpeg,image/png">
         <?php if($data->profile_photo): ?>
-            <br><img src="<?= base_url('uploads/profile/'.$data->profile_photo) ?>" width="80">
+            <br><img src="<?= esc(base_url('uploads/users/profile_photo/'.rawurlencode($data->profile_photo)), 'attr') ?>" width="80">
         <?php endif; ?>
     </div>
     <div class="form-group">
@@ -164,7 +166,7 @@ if (!empty($data->assign_hub)) {
 	<div class="form-group" style="<?= ($data->id == 30) ? 'display:none' : 'display:block' ?>">
 		<label>New Password (optional)</label>
 		<div style="position: relative;">
-			<input type="password" id="password" name="password" class="form-control" value="<?= $data->password ?>">
+			<input type="password" id="password" name="password" class="form-control" maxlength="25" autocomplete="new-password" placeholder="Leave blank to keep current password">
 			<button type="button" onclick="togglePassword()" 
 					style="position:absolute; right:10px; top:50%; transform:translateY(-50%); border:none; background:none; cursor:pointer;">
 				Show
@@ -203,15 +205,15 @@ if (!empty($data->assign_hub)) {
 </div>
 
 <?php
-$assigned_hubs = explode(',', $data->user_assigned_hub);
+$assigned_hubs = explode(',', (string) $data->user_assigned_hub);
 foreach($hubs as $h):
 ?>
 <div class="hub-row">
-    <div class="hub-name"><?= $h->name ?></div>
+    <div class="hub-name"><?= esc($h->name) ?></div>
     <div class="hub-checkbox">
         <input type="checkbox"
             name="userHubs[]"
-            value="<?= $h->id ?>"
+            value="<?= esc($h->id) ?>"
             <?= in_array($h->id, $assigned_hubs) ? 'checked' : '' ?>>
     </div>
 </div>
@@ -228,7 +230,7 @@ foreach($hubs as $h):
         <button type="button" class="btn btn-secondary" id="goToProfile">← Back</button>
     </div>
     <div class="col-md-6 text-right">
-        <button type="submit" class="btn btn-primary">Update</button>
+        <button type="submit" class="btn btn-primary" id="submitUserForm">Update</button>
     </div>
 </div>
 
@@ -242,6 +244,7 @@ foreach($hubs as $h):
 </div>
 
 
+</div>
 <script>
 	document.getElementById('selectAllHubs').addEventListener('change', function() {
 		document.querySelectorAll('input[name="userHubs[]"]').forEach(box => {

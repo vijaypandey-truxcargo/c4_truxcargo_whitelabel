@@ -61,18 +61,18 @@
 
 </style>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left">Add Customer Service Charge</h3>
             <?= anchor('admin/CustomerServiceCharge/','View List',['class'=>'btn btn-success pull-right']);?>
             <div class="col-lg-12">
                 <?php 
-                $error = $this->session->flashdata('error');
-                $error_class = $this->session->flashdata('error_class');
+                $error = session()->getFlashdata('error');
+                $error_class = session()->getFlashdata('error_class');
                 if($error): ?>
-                    <div class="alert alert-dismissible <?= $error_class;?>">
-                        <strong><?= $error;?></strong>
+                    <div class="alert alert-dismissible <?= esc($error_class) ?>">
+                        <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string) $error)))) ?></strong>
                     </div>
                 <?php endif;?>
             </div>
@@ -81,7 +81,7 @@
 
             <div class="well1 white form-container">
 
-                <?= form_open('admin/CustomerServiceCharge/insert') ?>
+                <?= form_open('admin/CustomerServiceCharge/insert') ?><?= csrf_field() ?>
                 <fieldset>
 
            
@@ -92,8 +92,8 @@
                             <option></option>
                             <option value="all">Select All</option>
                             <?php foreach($customers as $c): ?>
-                                <option value="<?= $c->id ?>">
-                                    <?= $c->code ? $c->code.' - ' : '' ?><?= $c->first ?> <?= $c->last ?>
+                                <option value="<?= esc($c->id) ?>">
+                                    <?= $c->code ? $c->code.' - ' : '' ?><?= esc($c->first) ?> <?= esc($c->last) ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -105,7 +105,7 @@
                         <select name="service_id" id="service_id" class="form-control" required>
                             <option value="">Select Anyone</option>
                             <?php foreach($services as $c): ?>
-                                <option value="<?= $c->id ?>"><?= $c->name ?></option>
+                                <option value="<?= esc($c->id) ?>"><?= esc($c->name) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -150,8 +150,6 @@
     </div>
 </div>
   
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css" rel="stylesheet" />
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/select2.min.js"></script>
 
 <script>
 $(document).ready(function(){
@@ -164,8 +162,7 @@ $(document).ready(function(){
             return;
         }
         $vendor.html('<option value="">Loading vendors...</option>');
-        $.post('<?= base_url('admin/CustomerServiceCharge/vendors_by_service'); ?>', {
-            [csrfName]: csrfHash,
+        $.get('<?= site_url('admin/CustomerServiceCharge/vendors_by_service'); ?>', {
             service_id: serviceId
         }, function (options) {
             $vendor.html(options);

@@ -1,22 +1,22 @@
 <style> .disabled{    background: #f1f1f1;} 
     </style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
         <div class="col-md-12 graphs">
 	   <div class="xs">
   	    <h3 class="pull-left">Edit Bank</h3>
             <?= anchor('admin/customer/bank/all','View Bank Info',['class'=>'btn btn-success pull-right']);?>
 		<div class="col-lg-12">
-          <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+          <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
-                  <div class="alert alert-dismissible <?= $error_class;?>">
-                      <strong><?= $error;?></strong>
+                  <div class="alert alert-dismissible <?= esc($error_class) ?>">
+                      <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>','<br/>','<br />'],"\n",(string)$error)))) ?></strong>
                   </div>
                 <?php endif;?>
               </div>
 	 <div class="clearfix"></div>
   	    <div class="well1 white">                
-            <?= form_open_multipart("admin/customer/update_bank/{$data->id}",['class'=>'form-floating'])?>              
+            <?= form_open_multipart("admin/customer/update_bank/{$data->id}",['class'=>'form-floating'])?><?= csrf_field() ?>              
            <fieldset>   
                <div class="col-lg-4">
                  <div class="form-group">
@@ -89,14 +89,19 @@
             var account = $("#account").val();
             var ifsc = $("#ifsc").val();
             $.ajax({  
-                url:"<?php echo base_url() ?>index.php/admin/customer/bank_verify",   
+                url:"<?= site_url('admin/customer/bank_verify') ?>",   
                 method:"POST",  
                 data:{[csrfName]: csrfHash,account:account,ifsc:ifsc}, 
                 dataType: 'json',
                 beforeSend: function() {
                     $('#loader').css('display', 'block');
                 }, 
-                success:function(data){
+                success:function(data, status, xhr){
+                    var token = xhr.getResponseHeader('X-CSRF-Token');
+                    if (token) {
+                        csrfHash = token;
+                        $('input[type="hidden"]').filter(function() { return this.name === csrfName; }).val(token);
+                    }
                     $('#loader').css('display', 'none');
                     if(data===2){ document.getElementById("info").innerHTML= "<span style='color:red'>Bank account is not exist.</span>";  }
                     else if(data===3){ document.getElementById("info").innerHTML= "<span style='color:red'>Account No/IFSC is empty.</span>";  }

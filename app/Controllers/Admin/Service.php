@@ -1,56 +1,57 @@
-<?php include 'Secure.php';
-class Service extends Secure{
-    function __construct() {  parent::__construct(); }
+<?php
 
+namespace App\Controllers\Admin;
+class Service extends MasterController
+{
     public function index($count = 0)
     {
-        if (!in_array("Add Access Control", $GLOBALS['permission'])) {
-            return redirect("admin/login/dashboard");
+        if (! $this->hasMasterPermission()) {
+            return $this->masterRedirect("admin/login/dashboard");
         }
 
         // FILTER
-        $selected_name   = $this->input->post('name');
-        $selected_code   = $this->input->post('code');
-        $selected_status = $this->input->post('status');
+        $selected_name   = $this->masterPost('name');
+        $selected_code   = $this->masterPost('code');
+        $selected_status = $this->masterPost('status');
 
-        if (!empty($this->input->post('apply'))) {
+        if (!empty($this->masterPost('apply'))) {
 
-            $this->session->set_userdata('filter_service_name', $selected_name);
-            $this->session->set_userdata('filter_service_code', $selected_code);
-            $this->session->set_userdata('filter_service_status', $selected_status);
+            session()->set('filter_service_name', $selected_name);
+            session()->set('filter_service_code', $selected_code);
+            session()->set('filter_service_status', $selected_status);
         }
 
-        $filter_name   = $this->session->userdata('filter_service_name');
-        $filter_code   = $this->session->userdata('filter_service_code');
-        $filter_status = $this->session->userdata('filter_service_status');
+        $filter_name   = session()->get('filter_service_name');
+        $filter_code   = session()->get('filter_service_code');
+        $filter_status = session()->get('filter_service_status');
 
         $condition = "1=1";
 
         if (!empty($filter_name) && $filter_name != "All") {
-            $condition .= " AND name = '".$filter_name."'";
+            $condition .= " AND name = " . $this->db->escape((string) $filter_name);
         }
 
         if (!empty($filter_code) && $filter_code != "All") {
-            $condition .= " AND code = '".$filter_code."'";
+            $condition .= " AND code = " . $this->db->escape((string) $filter_code);
         }
 
         if ($filter_status !== "" && $filter_status !== null && $filter_status != "All") {
-            $condition .= " AND status = '".$filter_status."'";
+            $condition .= " AND status = " . $this->db->escape((string) $filter_status);
         }
 
         // PAGINATION
         $config = array();
-        $config["base_url"] = base_url() . "admin/service";
+        $config["base_url"] = site_url("admin/service/index");
         $config["total_rows"] = $this->supportmodel->getRows('service', $condition);
         $config["per_page"] = 10;
         $config["uri_segment"] = 4;
 
-        $this->pagination->initialize($config);
+        $this->masterPagination($config);
 
-        $page = ($this->uri->segment(4)) ? $this->uri->segment(4) : 0;
+        $page = ($this->masterSegment(4)) ? $this->masterSegment(4) : 0;
 
         $data["count"] = $page;
-        $data["links"] = $this->pagination->create_links();
+        $data["links"] = $this->masterLinks();
 
         $data['code'] = $this->supportmodel->show_limit(
             'service',
@@ -66,29 +67,29 @@ class Service extends Secure{
         $data['selected_code']   = $filter_code;
         $data['selected_status'] = $filter_status;
 
-        $this->load->view('admin/header', ['page_title' => 'Service']);
-        $this->load->view('admin/master/service', $data);
-        $this->load->view('admin/footer');
+        $this->masterView('admin/header', ['page_title' => 'Service']);
+        $this->masterView('admin/master/service', $data);
+        return $this->masterView('admin/footer');
     }
 
     public function add_service(){
-        if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
+        if(! $this->hasMasterPermission()){ return $this->masterRedirect("admin/login/dashboard");}
         $vendors =   $this->supportmodel->show_condition('vendor','ASC',array('status'=> 1));
         $companies =   $this->supportmodel->show_condition('company','ASC',array('status'=> 1));
         $mode =  $this->supportmodel->show_condition('mode','ASC',array('status'=> 1));
-        $this->load->view('admin/header',['page_title' => 'Add Service']);
-        $this->load->view('admin/master/add_service',compact('vendors','companies','mode')); 
-        $this->load->view('admin/footer');
+        $this->masterView('admin/header',['page_title' => 'Add Service']);
+        $this->masterView('admin/master/add_service',compact('vendors','companies','mode'));
+        return $this->masterView('admin/footer');
     }
 
     public function insert_service(){
 
-        $user = $this->session->userdata('admin_user');
+        $user = session()->get('admin_user');
 
         $updated_by = $user->id;
         $date = date('Y-m-d H:i:s');
 
-        $post = $this->input->post();
+        $post = $this->masterFields(['name','code','company','address','type','service_type','mode','vendor','status']);
         $post['vendor'] = implode(',', $post['vendor']);
         $post['mode'] = trim($post['mode']);
         unset($post['submit']);
@@ -96,43 +97,43 @@ class Service extends Secure{
         if ($this->supportmodel->insert('service', $post)) {
             
             $activityData = [
-                'user_id' => $this->session->userdata('user_id'),
-                'user_name' => $this->session->userdata('admin_user')->userName,
+                'user_id' => session()->get('admin_login_id'),
+                'user_name' => session()->get('admin_user')->userName,
                 'module_name' => 'Service',
                 'action_type' => 'INSERT',
                 'old_data' => null,
                 'new_data' => json_encode($post),
-                'ip_address' => $this->input->ip_address(),
+                'ip_address' => $this->request->getIPAddress(),
                 'created_at' => date('Y-m-d H:i:s')
             ];
             
             $this->supportmodel->save_activity_log($activityData);
-            $this->session->set_flashdata('error','Successfully Added.');
-            $this->session->set_flashdata('error_class','alert-success');
-            return redirect('admin/service');
+            session()->setFlashdata('error','Successfully Added.');
+            session()->setFlashdata('error_class','alert-success');
+            return $this->masterRedirect('admin/service');
         } else {
-            $this->session->set_flashdata('error','Failed To Add.');
-            $this->session->set_flashdata('error_class','alert-danger');
-            return redirect('admin/service/add_service');
+            session()->setFlashdata('error','Failed To Add.');
+            session()->setFlashdata('error_class','alert-danger');
+            return $this->masterRedirect('admin/service/add_service');
         }
 
     }
 
     public function edit_service($id){
-        if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
-        $this->load->view('admin/header');
+        if(! $this->hasMasterPermission()){ return $this->masterRedirect("admin/login/dashboard");}
+        $this->masterView('admin/header');
         $service = $this->supportmodel->find('service',$id);
         $vendors = $this->supportmodel->show('vendor', 'ASC');
         $mode =   $this->supportmodel->show_condition('mode','ASC',array('status'=> 1));
         $companies =   $this->supportmodel->show_condition('company','ASC',array('status'=> 1));
-        $this->load->view('admin/master/edit_service', compact('service','companies','vendors','mode'));
-         $this->load->view('admin/footer');
+        $this->masterView('admin/master/edit_service', compact('service','companies','vendors','mode'));
+         return $this->masterView('admin/footer');
     }
 
     public function update_service($id){
         
-        $post= $this->input->post();
-        $user = $this->session->userdata('admin_user');
+        $post= $this->masterFields(['name','code','company','address','type','service_type','mode','vendor','status']);
+        $user = session()->get('admin_user');
         $oldData = $this->supportmodel->find('service', $id);
 
         $post['vendor'] = implode(',', $post['vendor']);
@@ -144,57 +145,57 @@ class Service extends Secure{
             $logNewData = $post;
             $activityData = [
 
-                'user_id' => $this->session->userdata('user_id'),
-                'user_name' => $this->session->userdata('admin_user')->userName,
+                'user_id' => session()->get('admin_login_id'),
+                'user_name' => session()->get('admin_user')->userName,
                 'module_name' => 'Service',
                 'action_type' => 'UPDATE',
                 'old_data' => json_encode($logOldData),
                 'new_data' => json_encode($logNewData),
-                'ip_address' => $this->input->ip_address(),
+                'ip_address' => $this->request->getIPAddress(),
                 'created_at' => date('Y-m-d H:i:s')
             ];
             
             $this->supportmodel->save_activity_log($activityData);
-            $this->session->set_flashdata('error','Successfully Updated.');
-            $this->session->set_flashdata('error_class','alert-success');
-            return redirect('admin/service');
+            session()->setFlashdata('error','Successfully Updated.');
+            session()->setFlashdata('error_class','alert-success');
+            return $this->masterRedirect('admin/service');
         }
         else {
-            $this->session->set_flashdata('error','Failed To Add.');
-            $this->session->set_flashdata('error_class','alert-danger');
-            return redirect("admin/service/edit_service/{$id}");
+            session()->setFlashdata('error','Failed To Add.');
+            session()->setFlashdata('error_class','alert-danger');
+            return $this->masterRedirect("admin/service/edit_service/{$id}");
         }
     }
 
     public function delete_service(){
-        $id = $this->input->post('id');
+        $id = $this->masterPost('id');
         $oldData = $this->supportmodel->find('service', $id);
         if ($this->supportmodel->delete('service', $id)) {
             $logOldData = (array) $oldData;
             $activityData = [
 
-                'user_id' => $this->session->userdata('user_id'),
-                'user_name' => $this->session->userdata('admin_user')->userName,
+                'user_id' => session()->get('admin_login_id'),
+                'user_name' => session()->get('admin_user')->userName,
                 'module_name' => 'Service',
                 'action_type' => 'DELETE',
                 'old_data' => json_encode($logOldData),
                 'new_data' => null,
-                'ip_address' => $this->input->ip_address(),
+                'ip_address' => $this->request->getIPAddress(),
                 'created_at' => date('Y-m-d H:i:s')
             ];
 
             $this->supportmodel->save_activity_log($activityData);
-            $this->session->set_flashdata('error','Successfully Delete.');
-            $this->session->set_flashdata('error_class','alert-success');
+            session()->setFlashdata('error','Successfully Delete.');
+            session()->setFlashdata('error_class','alert-success');
         
 
         }else{
 
-            $this->session->set_flashdata('error','Failed To Delete.');
-            $this->session->set_flashdata('error_class','alert-danger');
+            session()->setFlashdata('error','Failed To Delete.');
+            session()->setFlashdata('error_class','alert-danger');
         
         }
-        return redirect('admin/service');
+        return $this->masterRedirect('admin/service');
     }
 
 
@@ -202,10 +203,8 @@ class Service extends Secure{
     {
         $data = $this->supportmodel->show('service',$order='DESC');
         $filename = 'Service_' . date('Ymd_His') . '.csv';
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename="' . $filename . '"');
 
-        $output = fopen('php://output', 'w');
+        $output = fopen('php://temp', 'w+');
 
     //   fputcsv($output, ['#','Name','Code','Company Code','Vendor Code','Address','Type','Service Type','Mode','Divisor','Weight','Docket','Fuel','FOV','ROV','Freight','Status','Created At']);
        fputcsv($output, ['#','Name','Code','Company Code','Vendor Code','Address','Type','Service Type','Mode','Status','Created At']);
@@ -243,42 +242,41 @@ class Service extends Secure{
                 ]);
         }
 
-        fclose($output);
-        exit;
+        return $this->masterCsvResponse($output, $filename);
     }
 
     public function export_sample_service(){
-          $this->load->helper('download');
+
         $file_path = FCPATH . 'assets/sample-import-service.csv';
         if (file_exists($file_path)) {
-            force_download($file_path, NULL);
+            return $this->masterDownload($file_path, NULL);
         } else {
-            $this->session->set_flashdata('error', 'Some thing went wrong. Please try again.');
-            $this->session->set_flashdata('error_class','alert-danger');
-            redirect('admin/service');
+            session()->setFlashdata('error', 'Some thing went wrong. Please try again.');
+            session()->setFlashdata('error_class','alert-danger');
+            return $this->masterRedirect('admin/service');
         }
     }
     
     public function import_service()
     {
-        if ($this->input->post('importSubmit')) {
+        if ($this->masterPost('importSubmit')) {
 
-            if (!isset($_FILES['file']) || $_FILES['file']['error'] != 0) {
-                $this->session->set_flashdata('error', 'No file uploaded.');
-                $this->session->set_flashdata('error_class', 'alert-danger');
-                redirect('admin/service');
+            if (! $this->masterCsvUpload()) {
+                session()->setFlashdata('error', 'No file uploaded.');
+                session()->setFlashdata('error_class', 'alert-danger');
+                return $this->masterRedirect('admin/service');
             }
 
-            $filePath = $_FILES['file']['tmp_name'];
+            $filePath = $this->masterCsvUpload()->getTempName();
             $raw = file_get_contents($filePath);
             $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw);
             file_put_contents($filePath, $raw);
 
             $csv = array_map('str_getcsv', file($filePath));
             if (empty($csv) || count($csv) < 2) {
-                $this->session->set_flashdata('error', 'CSV file is empty.');
-                $this->session->set_flashdata('error_class', 'alert-danger');
-                redirect('admin/service');
+                session()->setFlashdata('error', 'CSV file is empty.');
+                session()->setFlashdata('error_class', 'alert-danger');
+                return $this->masterRedirect('admin/service');
             }
 
             $header = array_map('trim', $csv[0]);
@@ -360,7 +358,7 @@ class Service extends Secure{
 
                 $condition = ['code' => trim($row['Service Code'])];
                 $prevCount = $this->supportmodel->getRows('service', $condition);
-                $prevService = $this->db->where($condition)->get('service')->row_array();
+                $prevService = $this->db->where($condition)->get('service')->getRowArray();
 
                 if ($prevCount > 0) {
 
@@ -368,13 +366,13 @@ class Service extends Secure{
                     $updateCount++;
 
                     $activityData = [
-                        'user_id'     => $this->session->userdata('user_id'),
-                        'user_name'   => $this->session->userdata('admin_user')->userName,
+                        'user_id'     => session()->get('admin_login_id'),
+                        'user_name'   => session()->get('admin_user')->userName,
                         'module_name' => 'UPDATE WHILE IMPORT SERVICE',
                         'action_type' => 'UPDATE',
                         'old_data'    => json_encode($prevService),
                         'new_data'    => json_encode($memData),
-                        'ip_address'  => $this->input->ip_address(),
+                        'ip_address'  => $this->request->getIPAddress(),
                         'created_at'  => date('Y-m-d H:i:s')
                     ];
 
@@ -387,13 +385,13 @@ class Service extends Secure{
                     $insertCount++;
 
                     $activityData = [
-                        'user_id'     => $this->session->userdata('user_id'),
-                        'user_name'   => $this->session->userdata('admin_user')->userName,
+                        'user_id'     => session()->get('admin_login_id'),
+                        'user_name'   => session()->get('admin_user')->userName,
                         'module_name' => 'INSERT WHILE IMPORT SERVICE',
                         'action_type' => 'INSERT',
                         'old_data'    => null,
                         'new_data'    => json_encode($memData),
-                        'ip_address'  => $this->input->ip_address(),
+                        'ip_address'  => $this->request->getIPAddress(),
                         'created_at'  => date('Y-m-d H:i:s')
                     ];
 
@@ -420,33 +418,33 @@ class Service extends Secure{
                 $msg .= "<br><b>Vendor Code Missing For Services:</b> " . implode(', ', array_unique($missingVendors));
             }
 
-            $this->session->set_flashdata('error', $msg);
-            $this->session->set_flashdata('error_class', 'alert-success');
-            redirect('admin/service');
+            session()->setFlashdata('error', $msg);
+            session()->setFlashdata('error_class', 'alert-success');
+            return $this->masterRedirect('admin/service');
         }
-         redirect('admin/service'); 
+         return $this->masterRedirect('admin/service');
     } 
 
     // public function import_service()
     // {
-    //     if ($this->input->post('importSubmit')) {
+    //     if ($this->masterPost('importSubmit')) {
 
-    //         if (!isset($_FILES['file']) || $_FILES['file']['error'] != 0) {
-    //             $this->session->set_flashdata('error', 'No file uploaded.');
-    //             $this->session->set_flashdata('error_class', 'alert-danger');
-    //             redirect('admin/service');
+    //         if (! $this->masterCsvUpload()) {
+    //             session()->setFlashdata('error', 'No file uploaded.');
+    //             session()->setFlashdata('error_class', 'alert-danger');
+    //             $this->masterRedirect('admin/service');
     //         }
 
-    //         $filePath = $_FILES['file']['tmp_name'];
+    //         $filePath = $this->masterCsvUpload()->getTempName();
     //         $raw = file_get_contents($filePath);
     //         $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw);
     //         file_put_contents($filePath, $raw);
 
     //         $csv = array_map('str_getcsv', file($filePath));
     //         if (empty($csv) || count($csv) < 2) {
-    //             $this->session->set_flashdata('error', 'CSV file is empty.');
-    //             $this->session->set_flashdata('error_class', 'alert-danger');
-    //             redirect('admin/service');
+    //             session()->setFlashdata('error', 'CSV file is empty.');
+    //             session()->setFlashdata('error_class', 'alert-danger');
+    //             $this->masterRedirect('admin/service');
     //         }
 
     //         $header = array_map('trim', $csv[0]);
@@ -534,12 +532,12 @@ class Service extends Secure{
     //             $msg .= "<br><b>Inactive Companies:</b> " . implode(', ', $inactiveCompanies);
     //         }
 
-    //         $this->session->set_flashdata('error', $msg);
-    //         $this->session->set_flashdata('error_class', 'alert-success');
-    //         redirect('admin/service');
+    //         session()->setFlashdata('error', $msg);
+    //         session()->setFlashdata('error_class', 'alert-success');
+    //         $this->masterRedirect('admin/service');
     //     }
 
-    //     redirect('admin/service');
+    //     $this->masterRedirect('admin/service');
     // }
 
 }

@@ -80,6 +80,18 @@
     .customer-rate-export__field .select2-container {
         width: 100% !important;
     }
+    .customer-rate-export__field .select2-container .select2-selection--single {
+        height: 44px;
+        border-color: #cbd5e1;
+        border-radius: 7px;
+    }
+    .customer-rate-export__field .select2-selection--single .select2-selection__rendered {
+        line-height: 42px;
+        padding-left: 12px;
+    }
+    .customer-rate-export__field .select2-selection--single .select2-selection__arrow {
+        height: 42px;
+    }
     .customer-rate-export__field .select2-container .select2-selection--multiple {
         min-height: 44px;
         padding: 3px 6px;
@@ -133,16 +145,16 @@
     }
 </style>
 
-<div id="page-wrapper" class="customer-rate-export-page">
+<div class="master-page clearfix customer-rate-export-page">
     <div class="col-md-12 graphs">
         <main class="customer-rate-export">
             <h2 class="customer-rate-export__heading">Customer Rate Export</h2>
             <p class="customer-rate-export__subheading">Choose a customer and one or more services to prepare their rate details.</p>
 
-            <?php $error = $this->session->flashdata('error'); $errorClass = $this->session->flashdata('error_class'); ?>
+            <?php $error = session()->getFlashdata('error'); $errorClass = session()->getFlashdata('error_class'); ?>
             <?php if ($error): ?>
-                <div class="alert <?= html_escape($errorClass ?: 'alert-info') ?>" role="alert">
-                    <strong><?= html_escape($error) ?></strong>
+                <div class="alert <?= esc($errorClass ?: 'alert-info') ?>" role="alert">
+                    <strong><?= esc($error) ?></strong>
                 </div>
             <?php endif; ?>
 
@@ -155,26 +167,26 @@
                     </div>
                 </div>
 
-                <?= form_open('admin/CustomerRateExport/export', ['class' => 'customer-rate-export__form']); ?>
+                <?= form_open('admin/CustomerRateExport/export', ['class' => 'customer-rate-export__form']); ?><?= csrf_field() ?>
                     <div class="customer-rate-export__field">
-                        <label for="rate_export_customer">Customer</label>
+                        <label for="rate_export_customer">Customer <span class="text-danger">*</span></label>
                         <select id="rate_export_customer" name="customer_id" class="form-control" required>
                             <option value="">Select customer</option>
                             <?php foreach ($customers as $customer): ?>
                                 <?php $name = trim(($customer->first ?? '') . ' ' . ($customer->last ?? '')); ?>
-                                <option value="<?= (int) $customer->id ?>">
-                                    <?= html_escape((!empty($customer->code) ? $customer->code . ' - ' : '') . ($name !== '' ? $name : $customer->username)) ?>
+                                <option value="<?= (int) $customer->id ?>" data-username="<?= esc($customer->username ?? '', 'attr') ?>">
+                                    <?= esc((!empty($customer->code) ? $customer->code . ' - ' : '') . ($name !== '' ? $name : $customer->username)) ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
                     </div>
 
                     <div class="customer-rate-export__field">
-                        <label for="rate_export_service">Service(s)</label>
+                        <label for="rate_export_service">Service(s) <span class="text-danger">*</span></label>
                         <select id="rate_export_service" name="service_id[]" class="form-control" multiple data-placeholder="Select one or more services" required>
                             <?php foreach ($services as $service): ?>
                                 <option value="<?= (int) $service->id ?>">
-                                    <?= html_escape($service->name . ' (' . strtoupper($service->mode) . ')') ?>
+                                    <?= esc($service->name . ' (' . strtoupper($service->mode) . ')') ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -197,7 +209,24 @@
 
 <script>
     $(window).on('load', function () {
+        var $customerSelect = $('#rate_export_customer');
         var $serviceSelect = $('#rate_export_service');
+
+        $customerSelect.select2({
+            width: '100%',
+            placeholder: 'Select customer',
+            minimumResultsForSearch: 0,
+            matcher: function (params, data) {
+                var term = $.trim(params.term || '').toLowerCase();
+                if (!term) {
+                    return data;
+                }
+                var text = ((data.text || '') + ' ' + ($(data.element).data('username') || '')).toLowerCase();
+                return term.split(/\s+/).every(function (word) {
+                    return text.indexOf(word) !== -1;
+                }) ? data : null;
+            }
+        });
 
         // Re-assert multi-select after the admin footer's generic select initializer.
         $serviceSelect.attr('multiple', 'multiple').prop('multiple', true);

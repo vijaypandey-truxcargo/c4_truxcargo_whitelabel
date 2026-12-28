@@ -8,14 +8,14 @@
         $('#pickup_date').attr('min', maxDate);
     });
 </script>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left">Add Pickup Request</h3>
-            <div class="col-lg-12"> <?php if($this->session->flashdata('error')): ?> <div class="alert <?= $this->session->flashdata('error_class'); ?>"> <?= $this->session->flashdata('error'); ?> </div> <?php endif; ?> </div>
+            <div class="col-lg-12"> <?php if(session()->getFlashdata('error')): ?> <div class="alert <?= session()->getFlashdata('error_class'); ?>"> <?= session()->getFlashdata('error'); ?> </div> <?php endif; ?> </div>
             <div class="clearfix"></div>
             <div class="well1 white">
-                <fieldset> <?= form_open('admin/order/insert_pickup',['class'=>'form-floating'])?>
+                <fieldset> <?= form_open('admin/order/insert_pickup',['class'=>'form-floating'])?><?= csrf_field() ?>
                     <!-- CUSTOMER -->
                     <div class="col-lg-6">
                         <div class="form-group"> <label>Customer</label> <select name="login_id" id="login_id" class="form-control" required>
@@ -80,7 +80,7 @@
         // CUSTOMER → PICKUP POINT
         $('#login_id').change(function(){
             $.ajax({
-                url:"<?php echo base_url() ?>index.php/admin/order/user_warehouse",
+                url:"<?= site_url('admin/order/user_warehouse') ?>",
                 method:"POST",
                data:{[csrfName]: csrfHash,login_id:this.value},
                 beforeSend:function(){ $('#loader').show(); },
@@ -99,7 +99,7 @@
             $('#vendor_id').html('<option value="">Select Vendor</option>');
             if(!serviceId || !customerId){ return; }
             $.ajax({
-                url:"<?php echo base_url() ?>admin/order/get_vendors",
+                url:"<?= site_url('admin/order/get_vendors') ?>",
                 method:"POST",
                 data:{[csrfName]: csrfHash,service_id:serviceId,login_id:customerId},
                 success:function(data){
@@ -128,3 +128,16 @@
         });
         
     </script> 
+
+<script>
+$(function() {
+    $('select[name="login_id"]').select2({width:'100%'});
+    $(document).ajaxComplete(function(event,xhr) {
+        var token=xhr.getResponseHeader('X-CSRF-Token');
+        if(token) {
+            csrfHash=token;
+            $('input[type="hidden"]').filter(function(){return this.name===csrfName;}).val(token);
+        }
+    });
+});
+</script>

@@ -15,7 +15,7 @@ tr { page-break-inside: avoid; }
 </style></head><body>
 <?php foreach ($sheets as $sheetIndex => $sheet): ?>
 <div class="service <?= $sheetIndex === 0 ? 'first' : '' ?>">
-<h1><?= html_escape($sheet['service']->name) ?> — Customer Rates</h1>
+<h1><?= esc($sheet['service']->name) ?> — Customer Rates</h1>
 <table>
 <?php
 $mergeMap = [];
@@ -40,14 +40,14 @@ foreach ($sheet['rows'] as $rowIndex => $row):
 <?php if (!$row): ?>
 <td colspan="16"></td>
 <?php elseif (count($row) === 1 || $heading): ?>
-<td colspan="16"><?= nl2br(html_escape(implode(' ', array_filter($row, 'strlen')))) ?></td>
+<td colspan="16"><?= nl2br(esc(implode(' ', array_filter($row, 'strlen')))) ?></td>
 <?php elseif ($rowIndex < 2): ?>
-<?php foreach ($row as $value): ?><td colspan="4"><?= html_escape($value) ?></td><?php endforeach; ?>
+<?php foreach ($row as $value): ?><td colspan="4"><?= esc($value) ?></td><?php endforeach; ?>
 <?php elseif ($first !== '' && count(array_filter(array_slice($row, 2), 'strlen')) === 0): ?>
-<td colspan="5"><?= html_escape($first) ?></td><td colspan="11"><?= nl2br(html_escape($row[1] ?? '')) ?></td>
+<td colspan="5"><?= esc($first) ?></td><td colspan="11"><?= nl2br(esc($row[1] ?? '')) ?></td>
 <?php else: ?>
 <?php for ($column = 0; $column < 16;): $span = $mergeMap[$rowIndex + 1][$column] ?? 1; ?>
-<td colspan="<?= $span ?>"><?= nl2br(html_escape((string)($row[$column] ?? ''))) ?></td>
+<td colspan="<?= $span ?>"><?= nl2br(esc((string)($row[$column] ?? ''))) ?></td>
 <?php $column += $span; endfor; ?>
 <?php endif; ?>
 </tr>

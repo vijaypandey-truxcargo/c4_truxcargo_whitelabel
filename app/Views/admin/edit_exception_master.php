@@ -24,7 +24,7 @@
 }
 </style>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
 
     <div class="col-md-12 graphs">
 
@@ -46,7 +46,7 @@
 
                 <?= form_open_multipart(
                     'admin/exceptionMaster/update/'.$exception->id
-                ) ?>
+                ) ?><?= csrf_field() ?>
 
                 <fieldset>
 
@@ -59,7 +59,7 @@
                             class="form-control"
                             type="text"
                             name="status_code"
-                            value="<?= $exception->status_code ?>"
+                            value="<?= esc($exception->status_code) ?>"
                             readonly
                         >
 
@@ -74,14 +74,14 @@
                             class="form-control"
                             type="text"
                             name="status_type"
-                            value="<?= $exception->status_type ?>"
+                            value="<?= esc($exception->status_type) ?>"
                         >
 
                     </div>
                     
                     <div class="form-group">
                         <label>Code Type</label>
-                        <input class="form-control" type="text" id="code_type" name="code_type" value="<?= $exception->code_type ?>">
+                        <input class="form-control" type="text" id="code_type" name="code_type" value="<?= esc($exception->code_type) ?>">
                     </div>
 
                     <!-- DESCRIPTION -->
@@ -93,7 +93,7 @@
                             class="form-control"
                             name="desc"
                             rows="4"
-                        ><?= $exception->desc ?></textarea>
+                        ><?= esc($exception->desc) ?></textarea>
 
                     </div>
 
@@ -270,7 +270,7 @@
                     <input
                         type="hidden"
                         name="id"
-                        value="<?= $exception->id ?>"
+                        value="<?= esc($exception->id) ?>"
                     >
 
                     <!-- BUTTON -->

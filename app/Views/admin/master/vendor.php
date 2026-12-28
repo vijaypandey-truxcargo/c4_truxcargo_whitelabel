@@ -4,7 +4,7 @@ function validate(form) {
 }
 </script>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
 
@@ -28,7 +28,7 @@ function validate(form) {
 
                 <?= form_open_multipart('admin/vendor/import_vendor', [
                     'style' => 'display:flex; align-items:center; gap:10px; margin:0;'
-                ]); ?>
+                ]); ?><?= csrf_field() ?>
 
                     <input type="file" name="file" class="form-control" style="max-width:200px;">
 
@@ -56,12 +56,12 @@ function validate(form) {
         <div class="row">
             <div class="col-lg-12">
                 <?php
-                $error = $this->session->flashdata('error');
-                $error_class = $this->session->flashdata('error_class');
+                $error = session()->getFlashdata('error');
+                $error_class = session()->getFlashdata('error_class');
 
                 if ($error): ?>
-                    <div class="alert alert-dismissible <?= $error_class; ?>">
-                        <strong><?= $error; ?></strong>
+                    <div class="alert alert-dismissible <?= esc($error_class) ?>">
+                        <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string) $error)))) ?></strong>
                     </div>
                 <?php endif; ?>
             </div>
@@ -70,7 +70,7 @@ function validate(form) {
         <!-- FILTER -->
         <div class="bs-example4" data-example-id="contextual-table">
 
-            <?= form_open('admin/vendor/index'); ?>
+            <?= form_open('admin/vendor/index'); ?><?= csrf_field() ?>
 
             <div class="row" style="margin-bottom:15px;">
 
@@ -82,9 +82,9 @@ function validate(form) {
                         <option value="">All</option>
 
                         <?php foreach ($vendor_list as $v): ?>
-                            <option value="<?= $v->name ?>"
+                            <option value="<?= esc($v->name) ?>"
                                 <?= ($selected_name == $v->name) ? 'selected' : '' ?>>
-                                <?= $v->name ?>
+                                <?= esc($v->name) ?>
                             </option>
                         <?php endforeach; ?>
 
@@ -99,9 +99,9 @@ function validate(form) {
                         <option value="">All</option>
 
                         <?php foreach ($vendor_list as $v): ?>
-                            <option value="<?= $v->code ?>"
+                            <option value="<?= esc($v->code) ?>"
                                 <?= ($selected_code == $v->code) ? 'selected' : '' ?>>
-                                <?= $v->code ?>
+                                <?= esc($v->code) ?>
                             </option>
                         <?php endforeach; ?>
 
@@ -181,12 +181,12 @@ function validate(form) {
 
                                 <td><?= $count; ?></td>
 
-                                <td><?= $key->name; ?></td>
+                                <td><?= esc($key->name) ?></td>
 
-                                <td><?= $key->code; ?></td>
-                                <td><?= html_escape($key->surface_min_weight ?? '-') ?> / <?= html_escape($key->surface_min_freight ?? '-') ?></td>
-                                <td><?= html_escape($key->dp_min_weight ?? '-') ?> / <?= html_escape($key->dp_min_freight ?? '-') ?></td>
-                                <td><?= html_escape($key->apex_min_weight ?? '-') ?> / <?= html_escape($key->apex_min_freight ?? '-') ?></td>
+                                <td><?= esc($key->code) ?></td>
+                                <td><?= esc($key->surface_min_weight ?? '-') ?> / <?= esc($key->surface_min_freight ?? '-') ?></td>
+                                <td><?= esc($key->dp_min_weight ?? '-') ?> / <?= esc($key->dp_min_freight ?? '-') ?></td>
+                                <td><?= esc($key->apex_min_weight ?? '-') ?> / <?= esc($key->apex_min_freight ?? '-') ?></td>
 
                                 <td>
                                     <span class="<?= $key->status == 1 ? 'text-success' : 'text-danger'; ?>">
@@ -194,7 +194,7 @@ function validate(form) {
                                     </span>
                                 </td>
 
-                                <td><?= $key->created_at; ?></td>
+                                <td><?= esc($key->created_at) ?></td>
 
                                 <td width="18%">
 
@@ -210,9 +210,9 @@ function validate(form) {
                                         <?= form_open(
                                             'admin/vendor/delete_vendor',
                                             ['onsubmit'=>'return validate(this);']
-                                        ); ?>
+                                        ); ?><?= csrf_field() ?>
 
-                                            <?= form_hidden('id', $key->id); ?>
+                                            <?= form_hidden('id', (string) $key->id); ?>
 
                                             <?= form_submit([
                                                 'name'=>'submit',
@@ -236,8 +236,7 @@ function validate(form) {
 
             </table>
 
-            <!-- PAGINATION -->
-            <p class="pagination"><?= $links; ?></p>
+            <?= $links; ?>
 
         </div>
 
@@ -246,13 +245,13 @@ function validate(form) {
 </div>
 
 <script>
-    document.getElementById('exportSampleBtn').addEventListener('click', function () {
+    document.getElementById('exportSampleBtn')?.addEventListener('click', function () {
         window.location.href =
-            "<?= base_url('admin/vendor/export_sample_vendor'); ?>";
+            "<?= site_url('admin/vendor/export_sample_vendor'); ?>";
     });
 
-    document.getElementById('exportBtn').addEventListener('click', function () {
+    document.getElementById('exportBtn')?.addEventListener('click', function () {
         window.location.href =
-            "<?= base_url('admin/vendor/export_all'); ?>";
+            "<?= site_url('admin/vendor/export_all'); ?>";
     });
 </script>

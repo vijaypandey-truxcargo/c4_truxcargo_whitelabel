@@ -18,17 +18,17 @@
 </style>
 
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left">Add Charge</h3>
             <?= anchor('admin/charge/','View Charge List',['class'=>'btn btn-success pull-right']);?>
             <div class="col-lg-12">
-                  <?php $error=$this->session->flashdata('error');
-                        $error_class=$this->session->flashdata('error_class');
+                  <?php $error=session()->getFlashdata('error');
+                        $error_class=session()->getFlashdata('error_class');
                         if($error):?>
-                          <div class="alert alert-dismissible <?= $error_class;?>">
-                              <strong><?= $error;?></strong>
+                          <div class="alert alert-dismissible <?= esc($error_class) ?>">
+                              <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string) $error)))) ?></strong>
                           </div>
                         <?php endif;?>
                       </div>
@@ -36,7 +36,7 @@
 
               <div class="well1 white form-container">
 
-                <?= form_open_multipart('admin/charge/insert_charge') ?>
+                <?= form_open_multipart('admin/charge/insert_charge') ?><?= csrf_field() ?>
                 <fieldset>
 
                     <div class="form-group">

@@ -1,4 +1,4 @@
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
 
@@ -8,12 +8,12 @@
             <div class="clearfix"></div>
             <div class="col-lg-12">
                 <?php
-                    $error = $this->session->flashdata('error');
-                    $error_class = $this->session->flashdata('error_class');
+                    $error = session()->getFlashdata('error');
+                    $error_class = session()->getFlashdata('error_class');
                     if ($error):
                 ?>
-                <div class="alert alert-dismissible <?= $error_class; ?>">
-                    <strong><?= $error; ?></strong>
+                <div class="alert alert-dismissible <?= esc($error_class) ?>">
+                    <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string) $error)))) ?></strong>
                 </div>
                 <?php endif; ?>
             </div>
@@ -21,7 +21,7 @@
             <div class="clearfix"></div>
 
             <div class="well1 white">
-                <?= form_open_multipart('admin/kycType/insert_kyc', ['class' => 'form-floating']); ?>
+                <?= form_open_multipart('admin/kycType/insert_kyc', ['class' => 'form-floating']); ?><?= csrf_field() ?>
                 <fieldset>
                     <div class="row">
                         <div class="form-group">

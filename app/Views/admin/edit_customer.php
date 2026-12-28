@@ -13,24 +13,24 @@
         font-weight:bold;
     }
 </style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
   	    <h3 class="pull-left">Edit Customer</h3>
             <?= anchor('admin/customer/all','View All Customer',['class'=>'btn btn-success pull-right']);?>
           <div class="col-lg-12">
-                  <?php $error=$this->session->flashdata('error');
-                  $error_class=$this->session->flashdata('error_class');
+                  <?php $error=session()->getFlashdata('error');
+                  $error_class=session()->getFlashdata('error_class');
                   if($error):?>
-                    <div class="alert alert-dismissible <?= $error_class;?>">
-                        <strong><?= $error;?></strong>
+                    <div class="alert alert-dismissible <?= esc($error_class) ?>">
+                        <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>','<br/>','<br />'],"\n",(string)$error)))) ?></strong>
                     </div>
                   <?php endif;?>
                 </div>
         <div class="clearfix"></div>
   	    <div class="well1 white">
             <?php if(isset($upload_error)){  echo "<span class='alert-danger'>".$upload_error."</span>";   }?>
-            <?= form_open_multipart("admin/customer/update_customer/{$data->id}",['class'=>'form-floating'])?>
+            <?= form_open_multipart("admin/customer/update_customer/{$data->id}",['class'=>'form-floating'])?><?= csrf_field() ?>
              <fieldset>
                  <h3>Primary Info</h3>
                <div class="col-lg-4">
@@ -72,9 +72,9 @@
                      <select class="form-control1" name="company" id="company_id" required>
                         <option value="">SELECT Anyone</option>
                         <?php foreach($company as $row){ ?>
-                            <option value="<?= $row->id ?>"
+                            <option value="<?= esc($row->id) ?>"
                                 <?= ($row->id == $data->company) ? 'selected' : '' ?>>
-                                <?= $row->name ?>
+                                <?= esc($row->name) ?>
                             </option>
                         <?php } ?>
                     </select>
@@ -83,7 +83,7 @@
                <div class="col-lg-4">
                  <div class="form-group">
                     <label class="control-label">Password</label>
-                     <?= form_input(['name'=>'password', 'class'=>'form-control1', 'value'=>set_value('password',$data->password),'required'=>'required']);?>
+                     <?= form_password(['name'=>'password', 'class'=>'form-control1', 'placeholder'=>'Leave blank to keep current password','autocomplete'=>'new-password']);?>
                  </div>
                </div>
                  <div class="col-lg-4">
@@ -139,9 +139,9 @@
                      <select class="form-control1" name="hub" id="company_id" required>
                       <option value="">SELECT Anyone</option>
                       <?php foreach($hub as $c){ ?>
-                          <option value="<?= $c->id ?>"
+                          <option value="<?= esc($c->id) ?>"
                               <?= ($data->hub == $c->id) ? 'selected' : '' ?>>
-                              <?= $c->name ?>
+                              <?= esc($c->name) ?>
                           </option>
                       <?php } ?>
                   </select>
@@ -180,7 +180,7 @@
                     <select name="state" class="form-control">
                         <option value="">Select Any State</option>
                          <?php foreach ($state as $state1){?>
-                        <option value="<?= $state1->state;?>" <?php if(set_value('state',$data->state)==$state1->state){ echo 'selected="selected"';}?>><?= $state1->state;?></option>
+                        <option value="<?= esc($state1->state) ?>" <?php if(set_value('state',$data->state)==$state1->state){ echo 'selected="selected"';}?>><?= esc($state1->state) ?></option>
                          <?php }?>
                      </select>
                  </div>
@@ -196,19 +196,19 @@
                 <div class="col-lg-4">
                   <div class="form-group">
                      <label>Bank Account Number</label>
-                     <input type="text" name="bank_account_number" class="form-control1" value="<?= $data->bank_account_number ?>">
+                     <input type="text" name="bank_account_number" class="form-control1" value="<?= esc($data->bank_account_number) ?>">
                   </div>
                </div>
                <div class="col-lg-4">
                   <div class="form-group">
                      <label>Bank IFSC Code</label>
-                     <input type="text" name="bank_ifsc_code" class="form-control1" value="<?= $data->bank_ifsc_code ?>">
+                     <input type="text" name="bank_ifsc_code" class="form-control1" value="<?= esc($data->bank_ifsc_code) ?>">
                   </div>
                </div>
                <div class="col-lg-4">
                   <div class="form-group">
                      <label>TDS Percentage</label>
-                     <input type="text" name="tds_percentage" class="form-control1" value="<?= $data->tds_percentage ?>">
+                     <input type="text" name="tds_percentage" class="form-control1" value="<?= esc($data->tds_percentage) ?>">
                   </div>
                </div>
                <div class="col-lg-4">
@@ -217,8 +217,8 @@
                      <select name="sales_man" class="form-control">
                         <option value="">Select</option>
                         <?php foreach ($users as $u): ?>
-                            <option value="<?= $u->id ?>" <?= ($data->sales_man == $u->id) ? 'selected' : '' ?>>
-                                <?= $u->userName ?>
+                            <option value="<?= esc($u->id) ?>" <?= ($data->sales_man == $u->id) ? 'selected' : '' ?>>
+                                <?= esc($u->userName) ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -230,8 +230,8 @@
                         <select name="cs_person" class="form-control">
                           <option value="">Select</option>
                           <?php foreach ($users as $u): ?>
-                              <option value="<?= $u->id ?>" <?= ($data->cs_person == $u->id) ? 'selected' : '' ?>>
-                                  <?= $u->userName ?>
+                              <option value="<?= esc($u->id) ?>" <?= ($data->cs_person == $u->id) ? 'selected' : '' ?>>
+                                  <?= esc($u->userName) ?>
                               </option>
                           <?php endforeach; ?>
                       </select>
@@ -243,8 +243,8 @@
                      <select name="billing_person" class="form-control">
                         <option value="">Select</option>
                         <?php foreach ($users as $u): ?>
-                            <option value="<?= $u->id ?>" <?= ($data->billing_person == $u->id) ? 'selected' : '' ?>>
-                                <?= $u->userName ?>
+                            <option value="<?= esc($u->id) ?>" <?= ($data->billing_person == $u->id) ? 'selected' : '' ?>>
+                                <?= esc($u->userName) ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -253,13 +253,13 @@
                <div class="col-lg-4">
                   <div class="form-group">
                      <label>Child code</label>
-                     <input type="text" name="child_code" class="form-control1" value="<?= $data->child_code ?>">
+                     <input type="text" name="child_code" class="form-control1" value="<?= esc($data->child_code) ?>">
                   </div>
                </div>
                <div class="col-lg-4">
                   <div class="form-group">
                      <label>Contrext ID</label>
-                     <input type="text" name="context_id" class="form-control1" value="<?= $data->context_id ?>">
+                     <input type="text" name="context_id" class="form-control1" value="<?= esc($data->context_id) ?>">
                   </div>
                </div>
 
@@ -349,7 +349,7 @@
                  <div class="form-group">
                     <label class="control-label">Capping Activation Date</label>
                      <div class="input-group" style="width:94%">
-                          <input  name="capping_date" id="pdate" type="text" value="<?= $data->capping_date?>" placeholder="Capping Activation Date" class="form-control">
+                          <input  name="capping_date" id="pdate" type="text" value="<?= esc($data->capping_date) ?>" placeholder="Capping Activation Date" class="form-control">
                           <div class="input-group-addon"><i class="fa fa-calendar"></i></div>
                       </div>
                  </div>
@@ -358,7 +358,7 @@
                  <div class="form-group">
                     <label class="control-label">Capping Expire Date</label>
                      <div class="input-group" style="width:94%">
-                          <input  name="capping_expire" id="datepicker1" type="text" value="<?= $data->capping_expire?>" placeholder="Capping Expire Date" class="form-control">
+                          <input  name="capping_expire" id="datepicker1" type="text" value="<?= esc($data->capping_expire) ?>" placeholder="Capping Expire Date" class="form-control">
                           <div class="input-group-addon"><i class="fa fa-calendar"></i></div>
                       </div>
                  </div>
@@ -395,7 +395,7 @@
                     <label class="control-label">B2B Panel</label>
                      <select name="panel" class="form-control">
                          <?php foreach ($key as $key){?>
-                        <option value="<?= $key->title;?>" <?php if(set_value('panel',$data->panel)==$key->title){ echo 'selected="selected"';}?>><?= $key->title;?></option>
+                        <option value="<?= esc($key->title) ?>" <?php if(set_value('panel',$data->panel)==$key->title){ echo 'selected="selected"';}?>><?= esc($key->title) ?></option>
                          <?php }?>
                      </select>
                  </div>
@@ -437,7 +437,7 @@
                  <div class="form-group">
                     <label class="control-label">Plan Expire Date</label>
                      <div class="input-group" style="width:94%">
-                          <input  name="expire" id="pickup_date" type="text" value="<?= $data->expire?>" placeholder="Plan Expire Date" class="form-control">
+                          <input  name="expire" id="pickup_date" type="text" value="<?= esc($data->expire) ?>" placeholder="Plan Expire Date" class="form-control">
                           <div class="input-group-addon"><i class="fa fa-calendar"></i></div>
                       </div>
                  </div>
@@ -542,16 +542,16 @@
                         <?php $i = 1; if(!empty($escalation)) { foreach($escalation as $e) { ?>
                         <div class="row contact_row" id="row<?= $i ?>" style="margin-bottom:10px;">
                             <div class="col-md-2">
-                                <input type="text" name="c_name[]" class="form-control" value="<?= $e->name ?>" placeholder="Name">
+                                <input type="text" name="c_name[]" class="form-control" value="<?= esc($e->name) ?>" placeholder="Name">
                             </div>
                             <div class="col-md-2">
-                                <input type="text" name="c_phone[]" class="form-control" value="<?= $e->phone ?>" placeholder="Phone">
+                                <input type="text" name="c_phone[]" class="form-control" value="<?= esc($e->phone) ?>" placeholder="Phone">
                             </div>
                             <div class="col-md-2">
-                                <input type="email" name="c_email[]" class="form-control" value="<?= $e->email ?>" placeholder="Email ID">
+                                <input type="email" name="c_email[]" class="form-control" value="<?= esc($e->email) ?>" placeholder="Email ID">
                             </div>
                             <div class="col-md-2">
-                                <input type="text" name="c_designation[]" class="form-control" value="<?= $e->designation ?>" placeholder="Designation">
+                                <input type="text" name="c_designation[]" class="form-control" value="<?= esc($e->designation) ?>" placeholder="Designation">
                             </div>
                             <div class="col-md-2">
                                 <select name="c_department[]" class="form-control">
@@ -619,7 +619,7 @@
                     </div>
 </div>
 
-               <?php $this->load->view('admin/customer_weight_rates'); ?>
+               <?= view('admin/customer_weight_rates', ['weightRateModel'=>$weightRateModel,'weight_rates'=>$weight_rates ?? []]) ?>
                <div class="col-lg-4">
                <div class="form-group">
                <?php if(in_array("Edit Customer", $GLOBALS['permission'])){ echo form_submit(['name'=>'submit','value'=>'Update','class'=>'btn btn-primary']);}?>

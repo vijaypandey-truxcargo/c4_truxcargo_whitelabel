@@ -1,0 +1,2 @@
+Vendor Name,Vendor Code,Email,Phone,Address,Vendor Type,Company Code,Hub Code,AIR-Divisor,SFC-Divisor,Surface Minimum Weight,Surface Min Freight,DP Minimum Weight,DP Min Freight,APEX Minimum Weight,APEX Min Freight,Status
+Sample Vendor,SAMPLE001,vendor@example.com,9999999999,Delhi,INVENTORY VENDOR,COMPANY_CODE,HUB_CODE,4000,4500,5,100,2,75,3,90,Active

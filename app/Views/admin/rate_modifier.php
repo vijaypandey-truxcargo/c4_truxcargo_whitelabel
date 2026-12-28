@@ -36,7 +36,7 @@ function validate(form) {
 </style>
 
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
 
@@ -59,7 +59,7 @@ function validate(form) {
                 <button id="exportSampleBtn" class="btn btn-success">Download Sample</button>
 
                 <!-- Import File -->
-                <?= form_open_multipart($modifierRoute . '/import', ['style'=>'display:flex; align-items:center; gap:10px; margin:0;']); ?>
+                <?= form_open_multipart($modifierRoute . '/import', ['style'=>'display:flex; align-items:center; gap:10px; margin:0;']); ?><?= csrf_field() ?>
 
                     <input type="file" name="file" class="form-control" style="max-width:200px;">
                     <input type="submit" name="importSubmit" class="btn btn-success" value="IMPORT">
@@ -75,11 +75,11 @@ function validate(form) {
         <div class="row">
             <div class="col-lg-12">
                 <?php
-                $error = $this->session->flashdata('error');
-                $error_class = $this->session->flashdata('error_class');
+                $error = session()->getFlashdata('error');
+                $error_class = session()->getFlashdata('error_class');
                 if ($error): ?>
-                    <div class="alert alert-dismissible <?= $error_class; ?>">
-                        <strong><?= $error; ?></strong>
+                    <div class="alert alert-dismissible <?= esc($error_class) ?>">
+                        <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string) $error)))) ?></strong>
                     </div>
                 <?php endif; ?>
             </div>
@@ -88,23 +88,23 @@ function validate(form) {
         <!-- FILTERS -->
         <div class="bs-example4" data-example-id="contextual-table">
 
-            <?= form_open($modifierRoute . '/index'); ?>
+            <?= form_open($modifierRoute . '/index'); ?><?= csrf_field() ?>
             <div class="row" style="margin-bottom:15px;">
 
                 <div class="col-md-2">
                     <label>Service</label>
-                    <input type="text" name="service_name" class="form-control" placeholder="Search service name" value="<?= html_escape($selected_service ?? '') ?>">
+                    <input type="text" name="service_name" class="form-control" placeholder="Search service name" value="<?= esc($selected_service ?? '') ?>">
                 </div>    
                 <?php if (!$master): ?>
                 <div class="col-md-2">
                     <label>Customer</label>
-                    <input type="text" name="customer_name" class="form-control" placeholder="Search customer name" value="<?= html_escape($selected_customer ?? '') ?>">
+                    <input type="text" name="customer_name" class="form-control" placeholder="Search customer name" value="<?= esc($selected_customer ?? '') ?>">
                 </div>
                 <?php endif; ?>
                 <!-- CHARGE NAME -->
                 <div class="col-md-2">
                     <label>Charge Name</label>
-                    <input type="text" name="charge_name" class="form-control" placeholder="Search charge name" value="<?= html_escape($selected_charge ?? '') ?>">
+                    <input type="text" name="charge_name" class="form-control" placeholder="Search charge name" value="<?= esc($selected_charge ?? '') ?>">
                 </div>
 
                 <!-- BILLING TYPE -->
@@ -176,9 +176,9 @@ function validate(form) {
                             <tr>
                                 <td><?= $count; ?></td>
                                 <td> <?= isset($charge_map[$row->charge_id]) ? $charge_map[$row->charge_id] : 'N/A'; ?></td>
-                                <td><?= $row->billing_type; ?></td>
-                                <td><?= $row->fixed_amount; ?></td>
-                                <td><?= $row->min_amount; ?></td>
+                                <td><?= esc($row->billing_type) ?></td>
+                                <td><?= esc($row->fixed_amount) ?></td>
+                                <td><?= esc($row->min_amount) ?></td>
                                 <td><?= $row->is_fuel_surcharge_applicable ? 'Yes' : 'No' ?></td>
                                 <td>
                                     <?php
@@ -224,7 +224,7 @@ function validate(form) {
                                     ?>
                                     <button type="button" class="btn btn-info btn-sm"
                                             data-toggle="modal" data-target="#modifierCustomersModal"
-                                            data-customers="<?= html_escape(json_encode(array_values($customerNames), JSON_INVALID_UTF8_SUBSTITUTE)); ?>">
+                                            data-customers="<?= esc(json_encode(array_values($customerNames), JSON_INVALID_UTF8_SUBSTITUTE)); ?>">
                                         View
                                     </button>
                                 </td>
@@ -235,11 +235,11 @@ function validate(form) {
                                     </span>
                                 </td>
 
-                                <td><?= $row->effective_from; ?></td>
-                                <td><?= $row->effective_to; ?></td>
+                                <td><?= esc($row->effective_from) ?></td>
+                                <td><?= esc($row->effective_to) ?></td>
                                 <td>
                                     <div class="action-buttons">
-                                        <button type="button" class="btn btn-info btn-sm viewBtn" data-id="<?= $row->id ?>">View</button>
+                                        <button type="button" class="btn btn-info btn-sm viewBtn" data-id="<?= esc($row->id) ?>">View</button>
                                         <?php if ($master && in_array('Add Rate Modifier', $GLOBALS['permission'])): ?>
                                             <?= anchor($modifierRoute . '/assign/' . $row->id, 'Assign to Customer', ['class' => 'btn btn-success btn-sm']); ?>
                                         <?php endif; ?>
@@ -247,8 +247,8 @@ function validate(form) {
                                         <?= anchor($modifierRoute . '/edit/'.$row->id,'Edit', ['class'=>'btn btn-primary btn-sm']); ?>
                                         <?php endif; ?>
                                         <?php if (!empty($canDeleteModifier)): ?>
-                                        <?= form_open($modifierRoute . '/delete', ['onsubmit'=>'return validate(this);', 'class'=>'deleteForm']); ?>
-                                            <input type="hidden" name="id" value="<?= $row->id ?>">
+                                        <?= form_open($modifierRoute . '/delete', ['onsubmit'=>'return validate(this);', 'class'=>'deleteForm']); ?><?= csrf_field() ?>
+                                            <input type="hidden" name="id" value="<?= esc($row->id) ?>">
                                             <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                                         <?= form_close(); ?>
                                         <?php endif; ?>
@@ -261,8 +261,8 @@ function validate(form) {
                 </tbody>
 
             </table>
+            <?= $links; ?>
         </div>
-            <!-- PAGINATION -->  <p class="pagination"><?= $links; ?></p>
 
         </div>
 
@@ -355,10 +355,10 @@ $(function () {
 <script>
 
     $('#exportSampleBtn').on('click', function() {
-        window.location.href = "<?= base_url($modifierRoute . '/export_sample_rate'); ?>";
+        window.location.href = "<?= site_url($modifierRoute . '/export_sample_rate'); ?>";
     });
     $('#exportBtn').on('click', function() { 
-        window.location.href = "<?= base_url('admin/export/export_rate_modifier' . ($master ? '/master' : '')); ?>";
+        window.location.href = "<?= site_url($modifierRoute . '/export_all'); ?>";
     });
 
     $(document).on("click", ".viewBtn", function () {
@@ -367,7 +367,7 @@ $(function () {
         $("#modalContent").html("Loading...");
 
         $.ajax({
-            url: "<?= base_url($modifierRoute . '/view_ajax/') ?>" + id,
+            url: "<?= site_url($modifierRoute . '/view_ajax/') ?>" + id,
             method: "GET",
             success: function(response) {
                 $("#modalContent").html(response);

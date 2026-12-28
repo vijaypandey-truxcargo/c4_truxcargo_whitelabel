@@ -27,7 +27,7 @@
     }
 </style>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
 
@@ -36,14 +36,14 @@
 
                 <div class="clearfix"></div>
 
-                <?php $error = $this->session->flashdata('error'); $error_class = $this->session->flashdata('error_class'); ?>
+                <?php $error = session()->getFlashdata('error'); $error_class = session()->getFlashdata('error_class'); ?>
                 <?php if ($error): ?>
-                    <div class="alert <?= html_escape($error_class ?: 'alert-danger'); ?>"><strong><?= html_escape($error); ?></strong></div>
+                    <div class="alert <?= esc($error_class ?: 'alert-danger'); ?>"><strong><?= esc($error); ?></strong></div>
                 <?php endif; ?>
 
                 <div class="well1 white form-container">
 
-                                        <?= form_open('admin/CustomerServiceCharge/update/'.$customer_charge->id) ?>
+                                        <?= form_open('admin/CustomerServiceCharge/update/'.$customer_charge->id) ?><?= csrf_field() ?>
                                             <fieldset>
 
                                                 <!-- CUSTOMER -->
@@ -64,11 +64,11 @@
                             <option value="all">Select All</option>
 
                             <?php foreach($customers as $c): ?>
-                                <option value="<?= $c->id ?>"
+                                <option value="<?= esc($c->id) ?>"
                                     <?= in_array($c->id, $selectedCustomers) ? 'selected' : '' ?>>
                                     
                                     <?= $c->code ? $c->code.' - ' : '' ?>
-                                    <?= $c->first ?> <?= $c->last ?>
+                                    <?= esc($c->first) ?> <?= esc($c->last) ?>
                                 </option>
                             <?php endforeach; ?>
 
@@ -82,8 +82,8 @@
                                 <select name="service" id="service_id" class="form-control" required>
                                     <option value="">Select Anyone</option>
                                     <?php foreach($services as $s): ?>
-                                        <option value="<?= $s->id ?>" <?=( $customer_charge->service_id == $s->id) ? 'selected' : '' ?>>
-                                            <?= $s->name ?>
+                                        <option value="<?= esc($s->id) ?>" <?=( $customer_charge->service_id == $s->id) ? 'selected' : '' ?>>
+                                            <?= esc($s->name) ?>
                                         </option>
                                         <?php endforeach; ?>
                                 </select>
@@ -95,8 +95,8 @@
                                 <select name="vendor" id="vendor_id" class="form-control" data-selected-vendor="<?= (int) $customer_charge->vendor_id ?>">
                                     <option value="">Loading vendors...</option>
                                     <?php foreach($vendors as $v): ?>
-                                        <option value="<?= $v->id ?>" <?=( $customer_charge->vendor_id == $v->id) ? 'selected' : '' ?>>
-                                            <?= $v->name ?>
+                                        <option value="<?= esc($v->id) ?>" <?=( $customer_charge->vendor_id == $v->id) ? 'selected' : '' ?>>
+                                            <?= esc($v->name) ?>
                                         </option>
                                         <?php endforeach; ?>
                                 </select>
@@ -104,7 +104,7 @@
 
                             <div class="form-group">
                             <label for="fuel_percent">Fuel Surcharge (%)</label>
-                            <input class="form-control" type="number" id="fuel_percent" name="fuel_percent" min="0" max="99999.99" step="0.01" required value="<?= html_escape($customer_charge->fuel_percent ?? '0') ?>">
+                            <input class="form-control" type="number" id="fuel_percent" name="fuel_percent" min="0" max="99999.99" step="0.01" required value="<?= esc($customer_charge->fuel_percent ?? '0') ?>">
                         </div>
 
                         <!-- STATUS -->
@@ -135,8 +135,6 @@
 </div>
 
  
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css" rel="stylesheet" />
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/select2.min.js"></script>
 
 <script>
 $(document).ready(function(){
@@ -150,8 +148,7 @@ $(document).ready(function(){
             return;
         }
         $vendor.html('<option value="">Loading vendors...</option>');
-        $.post('<?= base_url('admin/CustomerServiceCharge/vendors_by_service'); ?>', {
-            [csrfName]: csrfHash,
+        $.get('<?= site_url('admin/CustomerServiceCharge/vendors_by_service'); ?>', {
             service_id: serviceId
         }, function (options) {
             $vendor.html(options);

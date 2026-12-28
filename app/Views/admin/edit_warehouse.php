@@ -1,11 +1,11 @@
-  <div id="page-wrapper">
+  <div class="master-page clearfix">
         <div class="col-md-12 graphs">
 	   <div class="xs">
   	    <h3 class="pull-left"><?= $page_title?></h3>
             <?= anchor('admin/order/warehouse/all','All Warehouse',['class'=>'btn btn-success pull-right']);?>
 		<div class="col-lg-12">
-          <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+          <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
                   <div class="alert alert-dismissible <?= $error_class;?>">
                       <strong><?= $error;?></strong>
@@ -14,7 +14,7 @@
               </div>
 	 <div class="clearfix"></div>
   	    <div class="well1 white">
-            <?= form_open("admin/order/update_warehouse/{$data->id}",['class'=>'form-floating'])?>              
+            <?= form_open("admin/order/update_warehouse/{$data->id}",['class'=>'form-floating'])?><?= csrf_field() ?>              
            <fieldset> 
               <div class="col-lg-6">
                  <div class="form-group">
@@ -72,7 +72,7 @@
     <script>
        $('#login_id').on('change', function () { 
            $.ajax({  
-                     url:"<?php echo base_url() ?>index.php/admin/order/user_warehouse",   
+                     url:"<?= site_url('admin/order/user_warehouse') ?>",   
                       method:"POST",  
                      data:{[csrfName]: csrfHash,login_id:this.value}, 
                      beforeSend: function() {

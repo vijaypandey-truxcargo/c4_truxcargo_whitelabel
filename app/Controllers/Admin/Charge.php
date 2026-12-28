@@ -1,45 +1,46 @@
-<?php include 'Secure.php';
-class Charge extends Secure{
-    function __construct() {  parent::__construct(); }
+<?php
 
+namespace App\Controllers\Admin;
+class Charge extends MasterController
+{
     public function index($count = 0)
     {
-        if (!in_array("Add Access Control", $GLOBALS['permission'])) {
-            return redirect("admin/login/dashboard");
+        if (! $this->hasMasterPermission()) {
+            return $this->masterRedirect("admin/login/dashboard");
         }
 
-        $selected_status = $this->input->post('status');
-        $selected_name   = $this->input->post('name');
+        $selected_status = $this->masterPost('status');
+        $selected_name   = $this->masterPost('name');
 
-        if (!empty($this->input->post('apply'))) {
-            $this->session->set_userdata('apply', 'apply');
-            $this->session->set_userdata('filter_status', $selected_status);
-            $this->session->set_userdata('filter_name', $selected_name);
+        if (!empty($this->masterPost('apply'))) {
+            session()->set('apply', 'apply');
+            session()->set('filter_charge_status', $selected_status);
+            session()->set('filter_charge_name', $selected_name);
         }
 
-        $filter_status = $this->session->userdata('filter_status');
-        $filter_name   = $this->session->userdata('filter_name');
+        $filter_status = session()->get('filter_charge_status');
+        $filter_name   = session()->get('filter_charge_name');
 
         $condition = "1=1";
 
-        if (!empty($filter_status) && $filter_status != "All") {
-            $condition .= " AND status = '" . $filter_status . "'";
+        if (in_array($filter_status, ['Active', 'Inactive'], true)) {
+            $condition .= " AND status = " . ($filter_status === 'Active' ? 1 : 0);
         }
 
         if (!empty($filter_name)) {
-            $condition .= " AND name LIKE '%" . $filter_name . "%'";
+            $condition .= " AND name LIKE " . $this->db->escape('%' . (string) $filter_name . '%');
         }
 
         $config = array();
-        $config["base_url"] = base_url("admin/charge/index");
+        $config["base_url"] = site_url("admin/charge/index");
         $config["total_rows"] = $this->supportmodel->getRows('charge', $condition);
         $config["per_page"] = 10;
         $config["uri_segment"] = 4;
-        $this->pagination->initialize($config);
-        $page = ($this->uri->segment(4)) ? $this->uri->segment(4) : 0;
+        $this->masterPagination($config);
+        $page = ($this->masterSegment(4)) ? $this->masterSegment(4) : 0;
 
         $data["count"] = $count;
-        $data["links"] = $this->pagination->create_links();
+        $data["links"] = $this->masterLinks();
         $data['code'] = $this->supportmodel->show_limit('charge', $config["per_page"],$page,'DESC',$condition);
 
         $data['key'] = $this->supportmodel->distinct_rows('charge', 'id', 'ASC');
@@ -47,94 +48,100 @@ class Charge extends Secure{
         $data['selected_status'] = $filter_status;
         $data['selected_name']  = $filter_name;
 
-        $this->load->view('admin/header', ['page_title' => 'Charge']);
-        $this->load->view('admin/charge', $data);
-        $this->load->view('admin/footer');
+        $this->masterView('admin/header', ['page_title' => 'Charge']);
+        $this->masterView('admin/charge', $data);
+        return $this->masterView('admin/footer');
     }
 
 
     public function add(){
-        if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
-        $this->load->view('admin/header');
-        $this->load->view('admin/add_charge_new');
-        $this->load->view('admin/footer');
+        if(! $this->hasMasterPermission()){ return $this->masterRedirect("admin/login/dashboard");}
+        $this->masterView('admin/header');
+        $this->masterView('admin/add_charge_new');
+        return $this->masterView('admin/footer');
     }
 
 
     public function insert_charge(){
-        $post = $this->input->post();
+        $post = $this->masterFields(['name', 'rate_type', 'status', 'is_gst_applicable', 'is_fsc_applicable_sales',
+            'is_fsc_applicable_purchase', 'apply_on_order_creation']);
         unset($post['submit']);
+        foreach (['is_gst_applicable', 'is_fsc_applicable_sales', 'is_fsc_applicable_purchase', 'apply_on_order_creation'] as $field) {
+            $post[$field] = isset($post[$field]) ? 1 : 0;
+        }
         $chargeId = $this->supportmodel->insert('charge', $post);
         if($chargeId){
             $this->activitylogger->log('Charge Master', 'INSERT', $chargeId, null, $post);
-            $this->session->set_flashdata('error','Successfully Added.');
-            $this->session->set_flashdata('error_class','alert-success');
-            return redirect('admin/charge/');
+            session()->setFlashdata('error','Successfully Added.');
+            session()->setFlashdata('error_class','alert-success');
+            return $this->masterRedirect('admin/charge/');
         }
         else {
-            $this->session->set_flashdata('error','Failed To Add.');
-            $this->session->set_flashdata('error_class','alert-danger');
-            return redirect('admin/charge/add');
+            session()->setFlashdata('error','Failed To Add.');
+            session()->setFlashdata('error_class','alert-danger');
+            return $this->masterRedirect('admin/charge/add');
         }
     }
 
       public function edit_charge($id){
-       if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
-        $this->load->view('admin/header');
+       if(! $this->hasMasterPermission()){ return $this->masterRedirect("admin/login/dashboard");}
+        $this->masterView('admin/header');
         $data['charge'] = $this->supportmodel->find('charge',$id);
-        $this->load->view('admin/edit_charge_new', $data);
-        $this->load->view('admin/footer');
+        $this->masterView('admin/edit_charge_new', $data);
+        return $this->masterView('admin/footer');
     }
     
     public function update_charge($id){
-        $post = $this->input->post();
+        $post = $this->masterPost();
         unset($post['submit']);
-        $id = $this->input->post('id');
         $oldData = $this->supportmodel->find('charge', $id);
+        if (! $oldData) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
+        }
         $data['apply_on_order_creation'] = isset($post['apply_on_order_creation']) ? 1 : 0;
         $update = $this->supportmodel->update('charge',$data, $id);
 
         if($update){
             $this->activitylogger->log('Charge Master', 'UPDATE', $id, $oldData, $data);
 
-            $this->session->set_flashdata('error','Successfully Updated.');
-            $this->session->set_flashdata('error_class','alert-success');
+            session()->setFlashdata('error','Successfully Updated.');
+            session()->setFlashdata('error_class','alert-success');
 
-            return redirect('admin/charge/');
+            return $this->masterRedirect('admin/charge/');
         }
         else{
 
-            $this->session->set_flashdata('error','Failed To Update.');
-            $this->session->set_flashdata('error_class','alert-danger');
+            session()->setFlashdata('error','Failed To Update.');
+            session()->setFlashdata('error_class','alert-danger');
 
-            return redirect('admin/charge/edit/'.$id);
+            return $this->masterRedirect('admin/charge/edit_charge/'.$id);
         }
     }
 
     public function delete_charge(){
-        $id = (int)$this->input->post('id');
+        $id = (int)$this->masterPost('id');
         $oldData = $this->supportmodel->find('charge', $id);
         $deleted = $this->supportmodel->delete('charge', $id);
         if ($deleted) {
             $this->activitylogger->log('Charge Master', 'DELETE', $id, $oldData, null);
         }
-        $this->session->set_flashdata('error','Successfully Delete.');
-        $this->session->set_flashdata('error_class','alert-success');
-        return redirect('admin/charge/');
+        session()->setFlashdata('error','Successfully Delete.');
+        session()->setFlashdata('error_class','alert-success');
+        return $this->masterRedirect('admin/charge/');
     }
 
     public function import()
     {
-        if ($this->input->post('importSubmit')) {
+        if ($this->masterPost('importSubmit')) {
 
 
-            if (!isset($_FILES['file']) || $_FILES['file']['error'] != 0) {
-                $this->session->set_flashdata('error', 'No file uploaded.');
-                $this->session->set_flashdata('error_class', 'alert-danger');
-                redirect('admin/charge');
+            if (! $this->masterCsvUpload()) {
+                session()->setFlashdata('error', 'No file uploaded.');
+                session()->setFlashdata('error_class', 'alert-danger');
+                return $this->masterRedirect('admin/charge');
             }
 
-            $filePath = $_FILES['file']['tmp_name'];
+            $filePath = $this->masterCsvUpload()->getTempName();
 
             $raw = file_get_contents($filePath);
             $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw);
@@ -144,9 +151,9 @@ class Charge extends Secure{
             $csv = array_map('str_getcsv', file($filePath));
 
             if (empty($csv) || count($csv) < 2) {
-                $this->session->set_flashdata('error', 'CSV file is empty.');
-                $this->session->set_flashdata('error_class', 'alert-danger');
-                redirect('admin/charge');
+                session()->setFlashdata('error', 'CSV file is empty.');
+                session()->setFlashdata('error_class', 'alert-danger');
+                return $this->masterRedirect('admin/charge');
             }
 
             $header = array_map('trim', $csv[0]);
@@ -205,27 +212,74 @@ class Charge extends Secure{
             $msg .= "Inserted: $insertCount<br>";
             $msg .= "Updated: $updateCount<br>";
 
-            $this->session->set_flashdata('error', $msg);
-            $this->session->set_flashdata('error_class', 'alert-success');
+            session()->setFlashdata('error', $msg);
+            session()->setFlashdata('error_class', 'alert-success');
 
-            redirect('admin/charge');
+            return $this->masterRedirect('admin/charge');
         }
 
-        redirect('admin/charge');
+        return $this->masterRedirect('admin/charge');
     }
 
     public function export_sample_charge(){
-        $this->load->helper('download');
+
         $file_path = FCPATH . 'assets/sample-import-charge.csv';
         if (file_exists($file_path)) {
-            force_download($file_path, NULL);
+            return $this->masterDownload($file_path, NULL);
         } else {
-            $this->session->set_flashdata('error', 'Some thing went wrong. Please try again.');
-            $this->session->set_flashdata('error_class','alert-danger');
-            redirect('admin/charge');
+            session()->setFlashdata('error', 'Some thing went wrong. Please try again.');
+            session()->setFlashdata('error_class','alert-danger');
+            return $this->masterRedirect('admin/charge');
         }
     }
 
 
 
+
+    public function export_all()
+    {
+        $data = $this->supportmodel->show('charge', $order = 'DESC');
+
+        $filename = 'Charge_' . date('Ymd_His') . '.csv';
+
+        $output = fopen('php://temp', 'w+');
+
+        // CSV Header Row
+        fputcsv($output, [
+            '#',
+            'name',
+            'is_gst_applicable',
+            'is_fsc_applicable_sales',
+            'is_fsc_applicable_purchase',
+            'apply_on_order_creation',
+            'rate',
+            'status'
+        ]);
+
+        $i = 1;
+        foreach ($data as $row) {
+            if($row->rate_type == 1){
+                $rate = 'Fixed';
+            }else if($row->rate_type == 2){
+                $rate = 'Rate per Kg';
+            }else if($row->rate_type == 3){
+                $rate = 'Rate per half Kg';
+            }else{
+                $rate = '';
+            }
+
+            fputcsv($output, [
+                $i++,
+                $row->name ?? '',
+                ($row->is_gst_applicable == 1 ? 'Yes' : 'No'),
+                ($row->is_fsc_applicable_sales == 1 ? 'Yes' : 'No'),
+                ($row->is_fsc_applicable_purchase == 1 ? 'Yes' : 'No'),
+                 ($row->apply_on_order_creation == 1 ? 'Yes' : 'No'),
+                $rate ?? '',
+                ($row->status == 1 ? 'Active' : 'Inactive')
+            ]);
+        }
+
+        return $this->masterCsvResponse($output, $filename);
+    }
 }

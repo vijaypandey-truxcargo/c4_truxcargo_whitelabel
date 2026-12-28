@@ -1,4 +1,4 @@
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
 
@@ -12,14 +12,14 @@
             <div class="col-lg-12">
 
                 <?php
-                $error = $this->session->flashdata('error');
-                $error_class = $this->session->flashdata('error_class');
+                $error = session()->getFlashdata('error');
+                $error_class = session()->getFlashdata('error_class');
 
                 if ($error):
                 ?>
 
-                <div class="alert alert-dismissible <?= $error_class; ?>">
-                    <strong><?= $error; ?></strong>
+                <div class="alert alert-dismissible <?= esc($error_class) ?>">
+                    <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string) $error)))) ?></strong>
                 </div>
 
                 <?php endif; ?>
@@ -33,7 +33,7 @@
                 <?= form_open_multipart(
                     'admin/role/insert_role',
                     ['class'=>'form-floating']
-                ); ?>
+                ); ?><?= csrf_field() ?>
 
                 <fieldset>
 
@@ -67,8 +67,8 @@
 
                                 <?php foreach($role as $r){ ?>
 
-                                    <option value="<?= $r->id; ?>">
-                                        <?= $r->name; ?>
+                                    <option value="<?= esc($r->id) ?>">
+                                        <?= esc($r->name) ?>
                                     </option>
 
                                 <?php } ?>

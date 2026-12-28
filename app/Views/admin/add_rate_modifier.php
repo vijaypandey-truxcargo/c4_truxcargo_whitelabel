@@ -35,23 +35,23 @@ $formAction = $source ? ($editing ? '/update/' : '/assign/') . $source->id : '/i
    }
 </style>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
    <div class="col-md-12 graphs">
       <div class="xs">
          <h3 class="pull-left"><?= $assigning ? 'Assign to Customer' : ($editing ? 'Edit ' : 'Add ') . $modifierTitle ?></h3>
          <?= anchor($modifierRoute,'View ' . $modifierTitle,['class'=>'btn btn-success pull-right']);?>
          <div class="col-lg-12">
-            <?php $error=$this->session->flashdata('error');
-               $error_class=$this->session->flashdata('error_class');
+            <?php $error=session()->getFlashdata('error');
+               $error_class=session()->getFlashdata('error_class');
                if($error):?>
-            <div class="alert alert-dismissible <?= $error_class;?>">
-               <strong><?= $error;?></strong>
+            <div class="alert alert-dismissible <?= esc($error_class) ?>">
+               <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string) $error)))) ?></strong>
             </div>
             <?php endif;?>
          </div>
          <div class="clearfix"></div>
          <div class="well1 white">
-            <?= form_open($modifierRoute . $formAction); ?>
+            <?= form_open($modifierRoute . $formAction); ?><?= csrf_field() ?>
             <div class="row">
                <!-- CHARGE -->
                <div class="col-md-3">
@@ -60,7 +60,7 @@ $formAction = $source ? ($editing ? '/update/' : '/assign/') . $source->id : '/i
                   <select <?= $assigning ? 'disabled' : '' ?> name="charge_id" class="form-control" required>
                      <option value="">Select</option>
                      <?php foreach($charge_master as $c): ?>
-                        <option value="<?= $c->id ?>" <?= $source && $source->charge_id == $c->id ? 'selected' : '' ?>><?= strtoupper($c->name); ?></option>
+                        <option value="<?= esc($c->id) ?>" <?= $source && $source->charge_id == $c->id ? 'selected' : '' ?>><?= strtoupper($c->name); ?></option>
                      <?php endforeach; ?>
                   </select>
                </div>
@@ -77,90 +77,90 @@ $formAction = $source ? ($editing ? '/update/' : '/assign/') . $source->id : '/i
                <!-- FIXED AMOUNT -->
                <div class="col-md-3">
                   <label>Fixed Amount</label>
-                  <input type="text" name="fixed_amount" value="<?= html_escape($source->fixed_amount ?? '') ?>" class="form-control">
+                  <input type="text" name="fixed_amount" value="<?= esc($source->fixed_amount ?? '') ?>" class="form-control">
                </div>
                <!-- MIN AMOUNT -->
                <div class="col-md-3">
                   <label>Min Amount</label>
-                  <input type="text" name="min_amount" value="<?= html_escape($source->min_amount ?? '') ?>" class="form-control">
+                  <input type="text" name="min_amount" value="<?= esc($source->min_amount ?? '') ?>" class="form-control">
                </div>
             </div>
             <div class="row" style="margin-top: 20px;">
                <!-- % Freight -->
                <div class="col-md-3">
                   <label>Percentage on Freight</label>
-                  <input type="text" name="percentage_on_freight" value="<?= html_escape($source->percentage_on_freight ?? '') ?>" class="form-control">
+                  <input type="text" name="percentage_on_freight" value="<?= esc($source->percentage_on_freight ?? '') ?>" class="form-control">
                </div>
                <!-- % Shipment Value -->
                <div class="col-md-3">
                   <label>Percentage on Shipment Value</label>
-                  <input type="text" name="percentage_on_shipment_value" value="<?= html_escape($source->percentage_on_shipment_value ?? '') ?>" class="form-control">
+                  <input type="text" name="percentage_on_shipment_value" value="<?= esc($source->percentage_on_shipment_value ?? '') ?>" class="form-control">
                </div>
                <!-- Min CW -->
                <div class="col-md-3">
                   <label>Min Chargeable Weight</label>
-                  <input type="text" name="min_chargeable_weight" value="<?= html_escape($source->min_chargeable_weight ?? '') ?>" class="form-control">
+                  <input type="text" name="min_chargeable_weight" value="<?= esc($source->min_chargeable_weight ?? '') ?>" class="form-control">
                </div>
                <!-- Max CW -->
                <div class="col-md-3">
                   <label>Max Chargeable Weight</label>
-                  <input type="text" name="max_chargeable_weight" value="<?= html_escape($source->max_chargeable_weight ?? '') ?>" class="form-control">
+                  <input type="text" name="max_chargeable_weight" value="<?= esc($source->max_chargeable_weight ?? '') ?>" class="form-control">
                </div>
             </div>
             <div class="row" style="margin-top: 20px;">
                <!-- Min Actual -->
                <div class="col-md-3">
                   <label>Min Actual Weight</label>
-                  <input type="text" name="min_actual_weight" value="<?= html_escape($source->min_actual_weight ?? '') ?>" class="form-control">
+                  <input type="text" name="min_actual_weight" value="<?= esc($source->min_actual_weight ?? '') ?>" class="form-control">
                </div>
                <!-- Max Actual -->
                <div class="col-md-3">
                   <label>Max Actual Weight</label>
-                  <input type="text" name="max_actual_weight" value="<?= html_escape($source->max_actual_weight ?? '') ?>" class="form-control">
+                  <input type="text" name="max_actual_weight" value="<?= esc($source->max_actual_weight ?? '') ?>" class="form-control">
                </div>
                <!-- Min Volume -->
                <div class="col-md-3">
                   <label>Min Volume Weight</label>
-                  <input type="text" name="min_volume_weight" value="<?= html_escape($source->min_volume_weight ?? '') ?>" class="form-control">
+                  <input type="text" name="min_volume_weight" value="<?= esc($source->min_volume_weight ?? '') ?>" class="form-control">
                </div>
                <!-- Max Volume -->
                <div class="col-md-3">
                   <label>Max Volume Weight</label>
-                  <input type="text" name="max_volume_weight" value="<?= html_escape($source->max_volume_weight ?? '') ?>" class="form-control">
+                  <input type="text" name="max_volume_weight" value="<?= esc($source->max_volume_weight ?? '') ?>" class="form-control">
                </div>
             </div>
             <div class="row" style="margin-top: 20px;">
                <!-- Min Boxes -->
                <div class="col-md-3">
                   <label>Min No. of Boxes</label>
-                  <input type="text" name="min_no_of_boxes" value="<?= html_escape($source->min_no_of_boxes ?? '') ?>" class="form-control">
+                  <input type="text" name="min_no_of_boxes" value="<?= esc($source->min_no_of_boxes ?? '') ?>" class="form-control">
                </div>
                <!-- Max Boxes -->
                <div class="col-md-3">
                   <label>Max No. of Boxes</label>
-                  <input type="text" name="max_no_of_boxes" value="<?= html_escape($source->max_no_of_boxes ?? '') ?>" class="form-control">
+                  <input type="text" name="max_no_of_boxes" value="<?= esc($source->max_no_of_boxes ?? '') ?>" class="form-control">
                </div>
                <!-- Min Dimension -->
                <div class="col-md-3">
                   <label>Min Dimension</label>
-                  <input type="text" name="min_dimension" value="<?= html_escape($source->min_dimension ?? '') ?>" class="form-control">
+                  <input type="text" name="min_dimension" value="<?= esc($source->min_dimension ?? '') ?>" class="form-control">
                </div>
                <!-- Max Dimension -->
                <div class="col-md-3">
                   <label>Max Dimension</label>
-                  <input type="text" name="max_dimension" value="<?= html_escape($source->max_dimension ?? '') ?>" class="form-control">
+                  <input type="text" name="max_dimension" value="<?= esc($source->max_dimension ?? '') ?>" class="form-control">
                </div>
             </div>
             <div class="row" style="margin-top: 20px;">
                <!-- Min per box actual -->
                <div class="col-md-3">
                   <label>Min Per Box Actual Weight</label>
-                  <input type="text" name="min_per_box_actual_weight" value="<?= html_escape($source->min_per_box_actual_weight ?? '') ?>" class="form-control">
+                  <input type="text" name="min_per_box_actual_weight" value="<?= esc($source->min_per_box_actual_weight ?? '') ?>" class="form-control">
                </div>
                <!-- Max per box actual -->
                <div class="col-md-3">
                   <label>Max Per Box Actual Weight</label>
-                  <input type="text" name="max_per_box_actual_weight" value="<?= html_escape($source->max_per_box_actual_weight ?? '') ?>" class="form-control">
+                  <input type="text" name="max_per_box_actual_weight" value="<?= esc($source->max_per_box_actual_weight ?? '') ?>" class="form-control">
                </div>
                <!-- Rate Per Half KG -->
                <div class="col-md-3">
@@ -186,7 +186,7 @@ $formAction = $source ? ($editing ? '/update/' : '/assign/') . $source->id : '/i
                     <?php $customerNames = array_column($customers, null, 'id'); ?>
                     <?php foreach ($selectedCustomers as $id): ?>
                         <?php $customer = $customerNames[trim($id)] ?? null; ?>
-                        <div class="assigned-customer-name"><?= html_escape($customer ? trim($customer->code . ' - ' . $customer->userName, ' -') : 'Customer #' . $id) ?></div>
+                        <div class="assigned-customer-name"><?= esc($customer ? trim($customer->code . ' - ' . $customer->userName, ' -') : 'Customer #' . $id) ?></div>
                     <?php endforeach; ?>
                     <?php else: ?>
                     <label for="customer_select">Customer<?php if ($source): ?><span class="text-danger" aria-hidden="true">*</span><?php endif; ?></label>
@@ -194,7 +194,7 @@ $formAction = $source ? ($editing ? '/update/' : '/assign/') . $source->id : '/i
                         <option></option>
                         <option value="all">Select All</option>
                         <?php foreach($customers as $c): ?>
-                           <option value="<?= $c->id; ?>" <?= in_array($c->id, $selectedCustomers) ? 'selected' : '' ?>>
+                           <option value="<?= esc($c->id) ?>" <?= in_array($c->id, $selectedCustomers) ? 'selected' : '' ?>>
                                  <?= strtoupper(!empty($c->code) ? $c->code.' - '.$c->userName : $c->userName); ?>
                            </option>
                         <?php endforeach; ?>
@@ -213,7 +213,7 @@ $formAction = $source ? ($editing ? '/update/' : '/assign/') . $source->id : '/i
                         <option></option>
                         <option value="all">Select All</option>
                         <?php foreach($services as $s): ?>
-                           <option value="<?= $s->id; ?>" <?= in_array($s->id, explode(',', $source->service_id ?? '')) ? 'selected' : '' ?>>
+                           <option value="<?= esc($s->id) ?>" <?= in_array($s->id, explode(',', $source->service_id ?? '')) ? 'selected' : '' ?>>
                                  <?= strtoupper($s->name); ?>
                            </option>
                         <?php endforeach; ?>
@@ -226,19 +226,19 @@ $formAction = $source ? ($editing ? '/update/' : '/assign/') . $source->id : '/i
                      <option></option>
                      <option value="all">Select All</option>
                      <?php foreach($vendors as $v): ?>
-                     <option value="<?= $v->id ?>" <?= in_array($v->id, explode(',', $source->vendor_id ?? '')) ? 'selected' : '' ?>><?= $v->name ?></option>
+                     <option value="<?= esc($v->id) ?>" <?= in_array($v->id, explode(',', $source->vendor_id ?? '')) ? 'selected' : '' ?>><?= esc($v->name) ?></option>
                      <?php endforeach; ?>
                   </select>
                </div>
                <!-- Effective From -->
                <div class="col-md-3">
                   <label>Effective From<span class="text-danger">*</span></label>
-                  <input type="date" name="effective_from" value="<?= html_escape($source->effective_from ?? '') ?>" class="form-control" required>
+                  <input type="date" name="effective_from" value="<?= esc($source->effective_from ?? '') ?>" class="form-control" required>
                </div>
                <!-- Effective To -->
                <div class="col-md-3">
                   <label>Effective To</label>
-                  <input type="date" name="effective_to" value="<?= html_escape($source->effective_to ?? '') ?>" class="form-control">
+                  <input type="date" name="effective_to" value="<?= esc($source->effective_to ?? '') ?>" class="form-control">
                </div>
             </div>
             <div class="row align-items-center" style="margin-top:20px;">

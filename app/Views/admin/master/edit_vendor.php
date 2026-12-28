@@ -1,4 +1,4 @@
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
 
@@ -8,12 +8,12 @@
             <div class="clearfix"></div>
             <div class="col-lg-12">
                 <?php
-                    $error = $this->session->flashdata('error');
-                    $error_class = $this->session->flashdata('error_class');
+                    $error = session()->getFlashdata('error');
+                    $error_class = session()->getFlashdata('error_class');
                     if ($error):
                 ?>
-                <div class="alert alert-dismissible <?= $error_class; ?>">
-                    <strong><?= $error; ?></strong>
+                <div class="alert alert-dismissible <?= esc($error_class) ?>">
+                    <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string) $error)))) ?></strong>
                 </div>
                 <?php endif; ?>
             </div>
@@ -21,7 +21,7 @@
             <div class="clearfix"></div>
 
             <div class="well1 white">
-                <?= form_open_multipart('admin/vendor/update_vendor/'.$vendor->id, ['class' => 'form-floating']); ?>
+                <?= form_open_multipart('admin/vendor/update_vendor/'.$vendor->id, ['class' => 'form-floating']); ?><?= csrf_field() ?>
                 <fieldset>
                     <div class="row">
                         <!-- Left Column -->
@@ -30,36 +30,36 @@
                             <!-- Vendor Name -->
                             <div class="form-group">
                                 <label class="control-label">Vendor Name <span class="text-danger">*</span></label>
-                                <input type="text" name="name" value="<?= $vendor->name; ?>" class="form-control" required="">
+                                <input type="text" name="name" value="<?= esc($vendor->name) ?>" class="form-control" required="">
                             </div>
 
                             <!-- Vendor Code -->
                             <div class="form-group">
                                 <label class="control-label">Vendor Code <span class="text-danger">*</span></label>
-                                <input type="text" name="code" value="<?= $vendor->code; ?>" class="form-control" required="">
+                                <input type="text" name="code" value="<?= esc($vendor->code) ?>" class="form-control" required="">
                             </div>
 
                             <!-- Email -->
                             <div class="form-group">
                                 <label class="control-label">Email ID <span class="text-danger">*</span></label>
-                                <input type="text" name="email" value="<?= $vendor->email; ?>" class="form-control" required="">
+                                <input type="text" name="email" value="<?= esc($vendor->email) ?>" class="form-control" required="">
                             </div>
 
                             <!-- AIR Divisor -->
                             <div class="form-group">
                                 <label class="control-label">AIR Divisor</label>
-                                <input type="number" name="air_divisor" value="<?= $vendor->air_divisor; ?>" class="form-control"  placeholder="Enter 4-digit divisor">
+                                <input type="number" name="air_divisor" value="<?= esc($vendor->air_divisor) ?>" class="form-control"  placeholder="Enter 4-digit divisor">
                             </div>
 
                             <!-- SFC Divisor -->
                             <div class="form-group">
                                 <label class="control-label">SFC Divisor</label>
-                                <input type="number" name="sfc_divisor" value="<?= $vendor->sfc_divisor; ?>" class="form-control"  placeholder="Enter 4-digit divisor">
+                                <input type="number" name="sfc_divisor" value="<?= esc($vendor->sfc_divisor) ?>" class="form-control"  placeholder="Enter 4-digit divisor">
                             </div>
                             
                                   <!-- Freight -->
 
-                            <?php $this->load->view('admin/master/vendor_mode_fields', ['vendor' => $vendor ?? null]); ?>
+                            <?= view('admin/master/vendor_mode_fields', ['vendor' => $vendor ?? null]) ?>
 
 
                             <!-- Address -->
@@ -80,7 +80,7 @@
 
                             <div class="form-group">
                                 <label class="control-label">Contact Number <span class="text-danger">*</span></label>
-                                <input type="text" name="phone" class="form-control" value="<?= $vendor->phone; ?>" required="">
+                                <input type="text" name="phone" class="form-control" value="<?= esc($vendor->phone) ?>" required="">
                             </div>
 
                             <!-- Vendor Type -->
@@ -101,9 +101,9 @@
                                 <select class="form-control" name="destination_hub" required="">
                                     <option value="">SELECT HUB</option>
                                     <?php foreach($hub as $hubname): ?>
-                                        <option value="<?= $hubname->id ?>"
+                                        <option value="<?= esc($hubname->id) ?>"
                                             <?= ($vendor->destination_hub == $hubname->id) ? 'selected' : '' ?>>
-                                            <?= $hubname->code ?>
+                                            <?= esc($hubname->code) ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
@@ -115,9 +115,9 @@
                                 <select class="form-control" name="company" required="">
                                     <option value="">SELECT COMPANY</option>
                                     <?php foreach($companies as $company): ?>
-                                        <option value="<?= $company->id ?>"
+                                        <option value="<?= esc($company->id) ?>"
                                             <?= ($vendor->company == $company->id) ? 'selected' : '' ?>>
-                                            <?= $company->code ?>
+                                            <?= esc($company->code) ?>
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
@@ -128,7 +128,7 @@
                             <!-- Status -->
                             <div class="form-group">
                                 <label class="control-label">Address <span class="text-danger">*</span></label>
-                                <textarea class="form-control" name="address" rows="3" required><?= $vendor->address; ?></textarea>
+                                <textarea class="form-control" name="address" rows="3" required><?= esc($vendor->address) ?></textarea>
                             </div>
 
                         </div>
@@ -138,7 +138,7 @@
                     <div class="form-group">
                         <?= form_submit(['name' => 'submit', 'value' => 'Update', 'class' => 'btn btn-primary']); ?>
                     </div>
-                    <?php $this->load->view('admin/master/vendor_validation'); ?>
+                    <?= view('admin/master/vendor_validation') ?>
                 </fieldset>
                 <?= form_close(); ?>
             </div>

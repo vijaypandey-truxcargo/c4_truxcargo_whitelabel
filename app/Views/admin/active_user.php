@@ -1,5 +1,4 @@
-<style>#example_filter, #example_paginate, #example2_filter, #example2_paginate { display: block;}</style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
       <div class="xs">
           <h3 class="pull-left" style="text-transform: capitalize"><?= $type;?> Users</h3>
@@ -22,17 +21,17 @@
                        </tr>
                   </thead>
                   <tbody>
-                  <?php  $count =0; 
+                  <?php 
                        foreach ($user as $user):   $count++;
                        $key = $info($user['login_id']);?>
                       <tr> 
                           <td><?= $count; ?></td>
                           <td><?= date('d M Y', strtotime($key->date)); ?></td> 
-                          <td><b><?= $key->username; ?></b></td>
-                          <td><?= $key->first; ?> <?= $key->last; ?></td>                         
-                          <td><?= $company_name($key->company); ?></td>
-                          <td> <?= $key->email?> </td>
-                          <td> <?= $key->phone?> </td>
+                          <td><b><?= esc($key->username) ?></b></td>
+                          <td><?= esc($key->first) ?> <?= esc($key->last) ?></td>                         
+                          <td><?= esc($company_name($key->company)); ?></td>
+                          <td> <?= esc($key->email) ?> </td>
+                          <td> <?= esc($key->phone) ?> </td>
                           <td><?= $user['b2b'];?></td>
                           <td><?= $user['b2c'];?></td>
                           <td><?= $cb2b($user['login_id']);?></td>
@@ -41,6 +40,7 @@
                           <?php endforeach;?>
                   </tbody>
               </table>
+              <?= $links; ?>
            </div>
         </div>
           <div id="report_order" style="display: none"></div>

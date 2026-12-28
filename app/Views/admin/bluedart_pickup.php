@@ -1,17 +1,17 @@
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left">Bluedart Pickup </h3>
  	  <div class="clearfix"></div>
           <div class="bs-example4" data-example-id="contextual-table">
-            <?= form_open('admin/order/bluedart');?>
+            <?= form_open('admin/order/bluedart');?><?= csrf_field() ?>
                  <div class="col-lg-3">
                    <p class="input-group">
                       <select class="form-control" name="login_id">
-                          <option value="All" <?php if($this->session->userdata('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
+                          <option value="All" <?php if(($filters['login_id'] ?? '')=='All'){echo 'selected="selected"';}?>>All Members</option>
                          <?php foreach ($key as $key){ ?>
-                            <!--<option value="<?php echo $key->id;?>" <?php if($this->session->userdata('login_id')==$key->id){echo 'selected="selected"';}?>><?= html_escape($key->first.' '.$key->last.' ('.$key->username.' - '.$key->code.')'); ?> </option>-->
-                          <option value="<?php echo $key->id;?>" <?php if($this->session->userdata('login_id')==$key->id){echo 'selected="selected"';}?>><?= html_escape($key->first.' '.$key->last.' ('.$key->code.')'); ?> </option>
+                            <!--<option value="<?php echo $key->id;?>" <?php if(($filters['login_id'] ?? '')==$key->id){echo 'selected="selected"';}?>><?= esc($key->first.' '.$key->last.' ('.$key->username.' - '.$key->code.')'); ?> </option>-->
+                          <option value="<?php echo $key->id;?>" <?php if(($filters['login_id'] ?? '')==$key->id){echo 'selected="selected"';}?>><?= esc($key->first.' '.$key->last.' ('.$key->code.')'); ?> </option>
                          <?php }?>
                       </select>                     
                   </p>
@@ -20,40 +20,40 @@
               
               <div class="col-lg-3"> 
                   <p class="input-group">
-                      <input type="text" class="form-control" id="pick" name="pick" value="<?= $this->session->userdata('pick');?>" placeholder="Search by LR No">
+                      <input type="text" class="form-control" id="pick" name="pick" value="<?= ($filters['pick'] ?? '');?>" placeholder="Search by LR No">
                   </p>
                 </div> 
             <div class="col-lg-3">
                   <p class="input-group">  
                       <select class="form-control" name="date" id="date" onchange="dateSearch()">
                           <option>Select Date</option>
-                          <option value="All" <?php if($this->session->userdata('date')=='All'){echo 'selected="selected"';}?>>All</option>
-                          <option value="Today" <?php if($this->session->userdata('date')=='Today'){echo 'selected="selected"';}?>>Today</option>
-                          <option value="Yesterday" <?php if($this->session->userdata('date')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
-                          <option value="7 Days" <?php if($this->session->userdata('date')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
-                          <option value="30 Days" <?php if($this->session->userdata('date')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
-                          <option value="This Month" <?php if($this->session->userdata('date')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
-                          <option value="Last Month" <?php if($this->session->userdata('date')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
-                          <option value="Custom Range" <?php if($this->session->userdata('date')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
+                          <option value="All" <?php if(($filters['date'] ?? '')=='All'){echo 'selected="selected"';}?>>All</option>
+                          <option value="Today" <?php if(($filters['date'] ?? '')=='Today'){echo 'selected="selected"';}?>>Today</option>
+                          <option value="Yesterday" <?php if(($filters['date'] ?? '')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
+                          <option value="7 Days" <?php if(($filters['date'] ?? '')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
+                          <option value="30 Days" <?php if(($filters['date'] ?? '')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
+                          <option value="This Month" <?php if(($filters['date'] ?? '')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
+                          <option value="Last Month" <?php if(($filters['date'] ?? '')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
+                          <option value="Custom Range" <?php if(($filters['date'] ?? '')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
                       </select>                     
                   </p>
                   </div> 
                       
-                 <div class="col-lg-3" id="show" style="display:<?php if($this->session->userdata('date1')){echo 'block';} else {echo 'none';}?>">
+                 <div class="col-lg-3" id="show" style="display:<?php if(($filters['date1'] ?? '')){echo 'block';} else {echo 'none';}?>">
                   <p class="input-group">
-                      <input type="date" name="date1" class="form-control" value="<?= $this->session->userdata('date1');?>">        
+                      <input type="date" name="date1" class="form-control" value="<?= ($filters['date1'] ?? '');?>">        
                   </p>
                 </div>
-                  <div class="col-lg-3" id="show1" style="display:<?php if($this->session->userdata('date2')){echo 'block';} else {echo 'none';}?>">
+                  <div class="col-lg-3" id="show1" style="display:<?php if(($filters['date2'] ?? '')){echo 'block';} else {echo 'none';}?>">
                   <p class="input-group">
-                      <input type="date" name="date2" class="form-control" value="<?= $this->session->userdata('date2');?>">        
+                      <input type="date" name="date2" class="form-control" value="<?= ($filters['date2'] ?? '');?>">        
                   </p>
                   </div>
                           
                   <div class="col-lg-3" id="apply">
                   <p class="input-group">
                       <input type="submit" name="apply" value="Apply" class="btn btn-primary">
-                      <a href="<?= base_url('admin/order/bluedart/all'); ?>" class="btn btn-default" style="margin-left: 8px;">Reset</a>
+                      <a href="<?= site_url('admin/order/bluedart/all'); ?>" class="btn btn-default" style="margin-left: 8px;">Reset</a>
                   </p>
                   </div>        
                <?= form_close();?>
@@ -90,7 +90,7 @@
                           <?php endforeach;?>
                   </tbody>
               </table>
-              <p class="pagination"><?php echo $links; ?></p>
+              <?= $links; ?>
           </div>
         </div>
         <div class="clearfix"></div>
@@ -124,7 +124,7 @@
     function show(id){
     $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/admin/order/show_pickup',
+                url: '<?= site_url('admin/order/show_pickup') ?>',
                 data: {[csrfName]: csrfHash,id:id},
                 success:function(data) {
                     $('#show2').html(data);	 
@@ -154,7 +154,7 @@
      else{ document.getElementById("rerror").innerHTML= "";
         $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/admin/order/submit',
+                url: '<?= site_url('admin/order/submit') ?>',
                 data: {[csrfName]: csrfHash,id:id,status:status,detail:detail,lr:lr},
                  beforeSend: function() { $('#loader').css('display', 'block');  },
                 success:function(data) {
@@ -171,3 +171,15 @@
   </script>
   
  
+<script>
+$(function() {
+    $('select[name="login_id"]').select2({width:'100%'});
+    $(document).ajaxComplete(function(event,xhr) {
+        var token=xhr.getResponseHeader('X-CSRF-Token');
+        if(token) {
+            csrfHash=token;
+            $('input[type="hidden"]').filter(function(){return this.name===csrfName;}).val(token);
+        }
+    });
+});
+</script>

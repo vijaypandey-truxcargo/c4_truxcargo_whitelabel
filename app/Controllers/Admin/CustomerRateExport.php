@@ -1,57 +1,59 @@
-<?php include 'Secure.php';
+<?php
 
-class CustomerRateExport extends Secure
+namespace App\Controllers\Admin;
+
+class CustomerRateExport extends MasterController
 {
     private $rateZones = ['N1', 'N2', 'N3', 'N4', 'C1', 'C2', 'W1', 'W2', 'S1', 'S2', 'S3', 'E1', 'E2', 'NE1', 'NE2'];
 
     public function index()
     {
         if (!in_array('View Matrix', $GLOBALS['permission'])) {
-            return redirect('admin/login/dashboard');
+            return $this->masterRedirect('admin/login/dashboard');
         }
 
         $data['customers'] = $this->db
             ->select('id, code, first, last, username')
             ->where('status', 1)
             ->order_by('first', 'ASC')
-            ->get('registration')->result();
+            ->get('registration')->getResult();
         $data['services'] = $this->db
             ->select('id, name, mode')
             ->where('status', 1)
             ->where_in('mode', ['AIR', 'ROAD'])
             ->order_by('name', 'ASC')
-            ->get('service')->result();
+            ->get('service')->getResult();
 
-        $this->load->view('admin/header', ['page_title' => 'Customer Rate Export']);
-        $this->load->view('admin/customer_rate_export', $data);
-        $this->load->view('admin/footer');
+        $this->masterView('admin/header', ['page_title' => 'Customer Rate Export']);
+        $this->masterView('admin/customer_rate_export', $data);
+        return $this->masterView('admin/footer');
     }
 
     public function export()
     {
         if (!in_array('View Matrix', $GLOBALS['permission'])) {
-            return redirect('admin/login/dashboard');
+            return $this->masterRedirect('admin/login/dashboard');
         }
 
-        $customerId = (int) $this->input->post('customer_id');
-        $postedServiceIds = $this->input->post('service_id');
+        $customerId = (int) $this->masterPost('customer_id');
+        $postedServiceIds = $this->masterPost('service_id');
         $postedServiceIds = is_array($postedServiceIds) ? $postedServiceIds : [$postedServiceIds];
         $serviceIds = array_values(array_unique(array_filter(array_map('intval', $postedServiceIds), function ($id) {
             return $id > 0;
         })));
-        $customer = $this->db->where(['id' => $customerId, 'status' => 1])->get('registration')->row();
+        $customer = $this->db->where(['id' => $customerId, 'status' => 1])->get('registration')->getRow();
 
         if (!$customer || empty($serviceIds)) {
-            $this->session->set_flashdata('error', 'Please select a valid customer and at least one AIR/ROAD service.');
-            $this->session->set_flashdata('error_class', 'alert-danger');
-            return redirect('admin/CustomerRateExport');
+            session()->setFlashdata('error', 'Please select a valid customer and at least one AIR/ROAD service.');
+            session()->setFlashdata('error_class', 'alert-danger');
+            return $this->masterRedirect('admin/CustomerRateExport');
         }
 
         $services = $this->db->select('id, name, mode')
             ->where('status', 1)
             ->where_in('mode', ['AIR', 'ROAD'])
             ->where_in('id', $serviceIds)
-            ->get('service')->result();
+            ->get('service')->getResult();
         $servicesById = [];
         foreach ($services as $service) {
             $servicesById[(int) $service->id] = $service;
@@ -59,9 +61,9 @@ class CustomerRateExport extends Secure
 
         // Reject the complete request if any submitted service is invalid or inactive.
         if (count($servicesById) !== count($serviceIds)) {
-            $this->session->set_flashdata('error', 'Please select only valid active AIR/ROAD services.');
-            $this->session->set_flashdata('error_class', 'alert-danger');
-            return redirect('admin/CustomerRateExport');
+            session()->setFlashdata('error', 'Please select only valid active AIR/ROAD services.');
+            session()->setFlashdata('error_class', 'alert-danger');
+            return $this->masterRedirect('admin/CustomerRateExport');
         }
 
         $sheetPayloads = [];
@@ -73,32 +75,31 @@ class CustomerRateExport extends Secure
         }
 
         if (!$hasExportData) {
-            $this->session->set_flashdata('error', 'No rate matrix or customer charges found for the selected service(s).');
-            $this->session->set_flashdata('error_class', 'alert-danger');
-            return redirect('admin/CustomerRateExport');
+            session()->setFlashdata('error', 'No rate matrix or customer charges found for the selected service(s).');
+            session()->setFlashdata('error_class', 'alert-danger');
+            return $this->masterRedirect('admin/CustomerRateExport');
         }
 
         $safeCode = preg_replace('/[^A-Za-z0-9_-]/', '-', (string) ($customer->code ?: $customer->id));
-        if ($this->input->post('export_format') === 'pdf') {
-            $html = $this->load->view('admin/customer_rate_export_pdf', ['sheets' => $sheetPayloads], true);
-            $this->load->library('pdf');
+        if ($this->masterPost('export_format') === 'pdf') {
+            $html = $this->masterView('admin/customer_rate_export_pdf', ['sheets' => $sheetPayloads], true);
+            $this->masterLibrary('pdf');
             $this->dompdf->loadHtml($html, 'UTF-8');
             $this->dompdf->setPaper('A4', 'landscape');
             $this->dompdf->render();
-            $this->dompdf->stream('customer-rates-' . $safeCode . '.pdf', ['Attachment' => true]);
-            return;
+            return $this->response->download('customer-rates-' . $safeCode . '.pdf', $this->dompdf->output());
         }
         $fileSuffix = count($sheetPayloads) === 1
             ? strtolower(strtoupper(trim($sheetPayloads[0]['service']->mode)))
             : count($sheetPayloads) . '-services';
-        $this->load->helper('download');
+
         $excelContent = $this->buildCustomerRateWorkbook($sheetPayloads);
         if (!is_string($excelContent) || $excelContent === '') {
-            $this->session->set_flashdata('error', 'Unable to create the Excel file. Please check the server temporary-folder permissions.');
-            $this->session->set_flashdata('error_class', 'alert-danger');
-            return redirect('admin/CustomerRateExport');
+            session()->setFlashdata('error', 'Unable to create the Excel file. Please check the server temporary-folder permissions.');
+            session()->setFlashdata('error_class', 'alert-danger');
+            return $this->masterRedirect('admin/CustomerRateExport');
         }
-        return force_download(
+        return $this->masterDownload(
             'customer-rates-' . $safeCode . '-' . $fileSuffix . '.xlsx',
             $excelContent
         );
@@ -108,13 +109,13 @@ class CustomerRateExport extends Secure
     {
         $rates = $this->db->where('panel', $service->name)
             ->where('login_id', $customer->id)
-            ->order_by('zone', 'ASC')->get('matrix')->result();
+            ->order_by('zone', 'ASC')->get('matrix')->getResult();
 
         // Match the customer price list behavior: use the default customer rate when no customer-specific rate exists.
         if (empty($rates)) {
             $rates = $this->db->where('panel', $service->name)
                 ->group_start()->where('login_id', '')->or_where('login_id IS NULL', null, false)->group_end()
-                ->order_by('zone', 'ASC')->get('matrix')->result();
+                ->order_by('zone', 'ASC')->get('matrix')->getResult();
         }
 
         $this->db->select('rm.*, charge.name AS charge_name')
@@ -126,7 +127,7 @@ class CustomerRateExport extends Secure
             // Export only explicit customer assignments for this service.
             ->where('FIND_IN_SET(' . (int) $customer->id . ', rm.customer_id) >', 0, false)
             ->order_by('charge.name', 'ASC');
-        $modifiers = $this->db->get()->result();
+        $modifiers = $this->db->get()->getResult();
 
         $mode = strtoupper(trim($service->mode));
         $customerName = trim(($customer->first ?? '') . ' ' . ($customer->last ?? ''));
@@ -325,8 +326,8 @@ class CustomerRateExport extends Secure
                 return '';
             }
 
-            $sourceZip = new ZipArchive();
-            if ($sourceZip->open($sourcePath, ZipArchive::RDONLY) !== true) {
+            $sourceZip = new \ZipArchive();
+            if ($sourceZip->open($sourcePath, \ZipArchive::RDONLY) !== true) {
                 unlink($sourcePath);
                 return '';
             }
@@ -419,8 +420,8 @@ class CustomerRateExport extends Secure
             . '</Relationships>';
 
         $temporaryFile = $this->createCustomerRateTempFile('customer_rate_export_');
-        $zip = new ZipArchive();
-        if ($temporaryFile === false || $zip->open($temporaryFile, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+        $zip = new \ZipArchive();
+        if ($temporaryFile === false || $zip->open($temporaryFile, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
             if ($temporaryFile !== false && is_file($temporaryFile)) unlink($temporaryFile);
             return '';
         }
@@ -867,8 +868,8 @@ class CustomerRateExport extends Secure
             . '</styleSheet>';
 
         $temporaryFile = $this->createCustomerRateTempFile('customer_rate_export_');
-        $zip = new ZipArchive();
-        if ($temporaryFile === false || $zip->open($temporaryFile, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+        $zip = new \ZipArchive();
+        if ($temporaryFile === false || $zip->open($temporaryFile, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
             if ($temporaryFile !== false && is_file($temporaryFile)) unlink($temporaryFile);
             return '';
         }

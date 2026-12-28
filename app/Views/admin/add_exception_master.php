@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
 
@@ -53,13 +53,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
             <div class="col-lg-12">
                 <?php
-                    $error = $this->session->flashdata('error');
-                    $error_class = $this->session->flashdata('error_class');
+                    $error = session()->getFlashdata('error');
+                    $error_class = session()->getFlashdata('error_class');
                 ?>
 
                 <?php if ($error): ?>
-                    <div class="alert alert-dismissible <?= $error_class; ?>">
-                        <strong><?= $error; ?></strong>
+                    <div class="alert alert-dismissible <?= esc($error_class) ?>">
+                        <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string) $error)))) ?></strong>
                     </div>
                 <?php endif; ?>
             </div>
@@ -68,7 +68,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             <!-- FORM -->
             <div class="well1 white form-container">
-                <?= form_open_multipart('admin/exceptionMaster/insert') ?>
+                <?= form_open_multipart('admin/exceptionMaster/insert') ?><?= csrf_field() ?>
 
                 <fieldset>
 

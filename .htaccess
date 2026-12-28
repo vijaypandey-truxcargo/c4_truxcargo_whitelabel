@@ -1,0 +1,7 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} ^(.*/)admin(?:/login)?/?$
+    RewriteRule ^admin(?:/login)?/?$ %1public/index.php/admin/login [R=307,L]
+    RewriteCond %{REQUEST_URI} ^(.*/)admin/(?:login|dashboard|users|company|master|role|kycType|state|vendor|mode|service|charge|RateModifierMaster|RateModifier|rateModifier|CustomerServiceCharge|exceptionMaster|CustomerRateExport|customer|order|activity|ticketingNdr|TrackingExceptionReport)(?:/.*)?$
+    RewriteRule ^(admin/(?:login|dashboard|users|company|master|role|kycType|state|vendor|mode|service|charge|RateModifierMaster|RateModifier|rateModifier|CustomerServiceCharge|exceptionMaster|CustomerRateExport|customer|order|activity|ticketingNdr|TrackingExceptionReport)(?:/.*)?)$ %1public/index.php/$1 [R=307,L]
+</IfModule>

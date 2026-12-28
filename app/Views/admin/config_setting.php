@@ -1,22 +1,21 @@
 <style> .disabled{    background: #f1f1f1;} .title{color: #007bff}
     </style>
-<div id="page-wrapper">
+<div class="configuration-page clearfix">
         <div class="col-md-12 graphs">
 	   <div class="xs">
   	    <h3 class="pull-left">Configuration</h3>
 		<div class="col-lg-12">
-          <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
-                if($error):?>
-                  <div class="alert alert-dismissible <?= $error_class;?>">
-                      <strong><?= $error;?></strong>
-                  </div>
-                <?php endif;?>
+          <?php if ($error = session()->getFlashdata('config_error')): ?>
+              <div class="alert alert-danger" role="alert"><?= esc($error) ?></div>
+          <?php endif ?>
+          <?php if ($success = session()->getFlashdata('config_success')): ?>
+              <div class="alert alert-success" role="status"><?= esc($success) ?></div>
+          <?php endif ?>
               </div>
 	 <div class="clearfix"></div>
   	    <div class="well1 white">
-               <?php if(isset($upload_error)){  echo "<span class='alert-danger'>".$upload_error."</span>";   }?>  
             <?= form_open_multipart("admin/dashboard/save_config/{$data->id}",['class'=>'form-floating'])?>              
+            <?= csrf_field() ?>
            <fieldset>     
                <h4 class="title">Company Info</h4>
                <div class="col-lg-6">
@@ -28,8 +27,10 @@
                <div class="col-lg-6">
               <div class="form-group">
               <label class="control-label">Company Logo</label>
-              <input type="file" name="logo" class="form-control1" >
-               <?php  if(!empty($data->logo)){ echo '<img src="'.base_url().'uploads/profile/'.$data->logo.'" width="150">';}?>
+              <input type="file" name="logo" class="form-control1" accept="image/jpeg,image/png">
+               <?php if (! empty($data->logo)): ?>
+                   <img src="<?= esc(base_url('uploads/profile/' . $data->logo), 'attr') ?>" width="150" alt="Company logo">
+               <?php endif ?>
               </div>
                </div>
                <div class="col-lg-6">
@@ -54,7 +55,7 @@
               <div class="col-lg-6">
               <div class="form-group">
               <label class="control-label">Email Id Password</label>
-              <input type="text" name="password" value="<?= set_value('password',$data->password)?>" onkeyup="checkInput(this)" class="form-control1" required="">
+              <input type="text" name="password" value="<?= set_value('password',$data->password)?>" class="form-control1" required="">
               </div>
               </div>
                <div class="col-lg-6">
@@ -346,4 +347,5 @@
          <?= form_close();?>
       </div>
     </div>
-     
+    </div>
+</div>

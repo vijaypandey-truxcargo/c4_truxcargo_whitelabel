@@ -4,7 +4,7 @@ function validate(form) {
 }
 </script>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
          
@@ -27,7 +27,7 @@ function validate(form) {
                     </button>
                 <?= form_open_multipart('admin/exceptionMaster/import', [
                     'style' => 'display:flex; align-items:center; gap:10px; margin:0;'
-                ]); ?>
+                ]); ?><?= csrf_field() ?>
 
                     <input type="file" name="file" class="form-control" style="max-width:200px;">
 
@@ -51,13 +51,13 @@ function validate(form) {
             <div class="col-lg-12">
 
                 <?php
-                $error = $this->session->flashdata('error');
-                $error_class = $this->session->flashdata('error_class');
+                $error = session()->getFlashdata('error');
+                $error_class = session()->getFlashdata('error_class');
 
                 if ($error): ?>
 
-                    <div class="alert alert-dismissible <?= $error_class; ?>">
-                        <strong><?= $error; ?></strong>
+                    <div class="alert alert-dismissible <?= esc($error_class) ?>">
+                        <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string) $error)))) ?></strong>
                     </div>
 
                 <?php endif; ?>
@@ -67,7 +67,7 @@ function validate(form) {
 
         <div class="bs-example4" data-example-id="contextual-table">
 
-            <?= form_open('admin/exceptionMaster/index'); ?>
+            <?= form_open('admin/exceptionMaster/index'); ?><?= csrf_field() ?>
 
             <div class="row" style="margin-bottom:15px;">
 
@@ -76,7 +76,7 @@ function validate(form) {
                            name="status_code"
                            placeholder="Status Code"
                            class="form-control"
-                           value="<?= isset($selected_status_code) ? $selected_status_code : '' ?>">
+                           value="<?= esc($selected_status_code ?? '', 'attr') ?>">
                 </div>
 
                 <div class="col-md-3">
@@ -84,7 +84,7 @@ function validate(form) {
                            name="desc"
                            placeholder="Description"
                            class="form-control"
-                           value="<?= isset($selected_desc) ? $selected_desc : '' ?>">
+                           value="<?= esc($selected_desc ?? '', 'attr') ?>">
                 </div>
 
                 <div class="col-md-3">
@@ -114,7 +114,7 @@ function validate(form) {
                 </div>
 
                 <div class="col-md-1">
-                    <a href="<?= base_url('admin/exceptionMaster/reset_filter'); ?>"
+                    <a href="<?= site_url('admin/exceptionMaster/reset_filter'); ?>"
                        class="btn btn-default"
                        style="width:100%;">Reset</a>
                 </div>
@@ -156,19 +156,19 @@ function validate(form) {
 
                             <td><?= $count; ?></td>
 
-                            <td><?= $key->status_code; ?></td>
+                            <td><?= esc($key->status_code) ?></td>
                             
-                            <td><?= $key->status_type; ?></td>
+                            <td><?= esc($key->status_type) ?></td>
                             
                              <td><?= $key->code_type ?? ''; ?></td>
 
-                            <td><?= $key->desc; ?></td>
+                            <td><?= esc($key->desc) ?></td>
 
                             <td>
                                 <?= ($key->is_ndr == 1) ? 'Yes' : 'No'; ?>
                             </td>
 
-                            <td><?= $key->created_at; ?></td>
+                            <td><?= esc($key->created_at) ?></td>
 
                             <td width="18%">
 
@@ -187,9 +187,9 @@ function validate(form) {
                                         <?= form_open(
                                             'admin/exceptionMaster/delete',
                                             ['onsubmit' => 'return validate(this);']
-                                        ); ?>
+                                        ); ?><?= csrf_field() ?>
 
-                                        <?= form_hidden('id', $key->id); ?>
+                                        <?= form_hidden('id', (string) $key->id); ?>
 
                                         <?= form_submit([
                                             'name'  => 'submit',
@@ -211,7 +211,7 @@ function validate(form) {
 
                 </table>
 
-                <p class="pagination"><?= $links; ?></p>
+                <?= $links; ?>
 
             </div>
 
@@ -220,11 +220,11 @@ function validate(form) {
 </div>
 
 <script>
-    document.getElementById('exportBtn').addEventListener('click', function() {
-        window.location.href = "<?= base_url('admin/export/export_exception'); ?>";
+    document.getElementById('exportBtn')?.addEventListener('click', function() {
+        window.location.href = "<?= site_url('admin/exceptionMaster/export_all'); ?>";
     });
 
-    document.getElementById('exportSampleBtn').addEventListener('click', function() {
-        window.location.href ="<?= base_url('admin/exceptionMaster/export_sample_exception_master'); ?>"; 
+    document.getElementById('exportSampleBtn')?.addEventListener('click', function() {
+        window.location.href ="<?= site_url('admin/exceptionMaster/export_sample_exception_master'); ?>";
     });
 </script>

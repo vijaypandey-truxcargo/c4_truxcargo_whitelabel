@@ -1,144 +1,143 @@
 <?php
-class Login extends CI_Controller{
-    function __construct() {
-        parent::__construct();
-        $this->load->model('admin/loginmodel');  
-        $this->load->model('admin/supportmodel');  
-        }
-    public function index(){
-     $this->output->set_header('Cache-Control: no-store, private, max-age=0');
-     if($this->session->userdata('user_id')){ return redirect('admin/dashboard'); }   
-         $data['logo'] = $this->supportmodel->find_col('config','logo',1)->logo;  
-        $this->load->view('admin/login',$data);   
-    }
-    
-    public function admin_login()
+
+namespace App\Controllers\Admin;
+
+use App\Controllers\BaseController;
+use App\Models\LoginModel;
+use App\Models\SupportModel;
+use Config\Database;
+
+class Login extends BaseController
+{
+    public function index()
     {
-        if ($this->input->method(TRUE) !== 'POST') {
-            return redirect('admin/login');
+        if (session()->get('admin_login_id') && session()->get('admin_user')) {
+            return redirect()->to(site_url('admin/dashboard'));
         }
-        if ($this->form_validation->run('admin_login')) {
 
-            $username = $this->input->post('username');
-            $password = $this->input->post('password');
-            $continue_login = $this->input->post('continue_login'); // add this
+        return $this->loginForm();
+    }
 
-            $login_id = $this->loginmodel->login_valid($username, $password);
+    public function auth()
+    {
+        $username = $this->request->getPost('username');
+        $password = $this->request->getPost('password');
 
-            if ($login_id) {
-
-                $user = $this->loginmodel->profile($login_id);
-                if (!empty($user->last_activity)) {
-
-                    $minutes = (time() - strtotime($user->last_activity)) / 60;
- 
-                    // 30 min inactive = auto expire
-                    if ($minutes > 30) {
-
-                        $data['is_login'] = 0;
-                        $data['login_token'] = ''; 
-
-                        $this->supportmodel->update('users', $data, $login_id);
-
-                        $user->is_login = 0;
-                    }
-                }
-
-                // already logged in
-                if ($user->is_login == 1 && empty($continue_login)) {
-
-                    $this->session->set_flashdata(
-                        'login_warning',
-                        'Your account is currently open on another device. Continue logging in here? The previous session will be signed out automatically.'
-                    );
-
-                    return redirect('admin/login');
-                }
-
-                // continue or normal login
-                $token = md5(uniqid());
-
-                $data = [];
-                $data['is_login'] = 1;
-                $data['login_token'] = $token;
-                $data['last_activity'] = date('Y-m-d H:i:s');
-
-                $this->supportmodel->update('users', $data, $login_id);
-
-                $this->session->set_userdata('user_id', $login_id);
-                $this->session->set_userdata('admin_login_token', $token);
-                $this->session->set_userdata('admin_user', $user);
-                
-                $this->db->insert('user_login_activity', [
-                    'user_id'    => $login_id,
-                    'name'       => $user->userName,
-                    'login_as'   => 'Admin',
-                    'login_time' => date('Y-m-d H:i:s'),
-                    'ip_address' => $this->input->ip_address(),
-                    'user_agent' => $this->input->user_agent(),
-                    'session_id' => session_id(),
-                    'status'     => 'LOGIN'
-                ]);
-                $this->session->set_userdata('login_activity_id', $this->db->insert_id());
-
-                return redirect('admin/dashboard');
-
-            } else {
-
-                $this->session->set_flashdata(
-                    'login_faild',
-                    'Invalid Username/Password'
-                );
-
-                return redirect('admin/login');
-            }
-
-        } else {
-
-            $data['logo'] =
-                $this->supportmodel->find_col('config','logo',1)->logo;
-
-            $this->load->view('admin/login', $data);
+        if (! is_string($username) || ! is_string($password)
+            || ! $this->validateData(compact('username', 'password'), [
+                'username' => 'required',
+                'password' => 'required',
+            ])) {
+            return $this->loginForm(
+                ['error' => 'Username and password are required.'],
+                is_string($username) ? $username : ''
+            );
         }
+
+        $loginModel = new LoginModel();
+        $id = $loginModel->login_valid($username, $password);
+        $user = $id ? $loginModel->profile($id) : null;
+
+        if (! $user) {
+            return $this->loginForm(['error' => 'Invalid Username/Password'], $username);
+        }
+
+        $now = time();
+        $lastActivity = strtotime($user->last_activity ?? '');
+        $active = (int) $user->is_login === 1
+            && ($lastActivity === false || $now - $lastActivity <= 1800);
+
+        if ($active && $this->request->getPost('continue_login') !== '1') {
+            return $this->loginForm([
+                'warning' => 'Your account is currently open on another device. Continue logging in here?',
+            ], $username);
+        }
+
+        $db = Database::connect();
+        $session = session();
+        $session->regenerate(true);
+        $token = bin2hex(random_bytes(16));
+        $loginTime = date('Y-m-d H:i:s', $now);
+
+        $db->transStart();
+        $db->table('users')->where('id', $id)->update([
+            'is_login'      => 1,
+            'login_token'   => $token,
+            'last_activity' => $loginTime,
+        ]);
+        $db->table('user_login_activity')->insert([
+            'user_id'    => $id,
+            'name'       => $user->userName,
+            'login_as'   => 'Admin',
+            'login_time' => $loginTime,
+            'ip_address' => $this->request->getIPAddress(),
+            'user_agent' => $this->request->getUserAgent()->getAgentString(),
+            'session_id' => session_id(),
+            'status'     => 'LOGIN',
+        ]);
+        $activityId = $db->insertID();
+        $permissions = $loginModel->permission($user->userName);
+
+        if (! $db->transComplete()) {
+            return $this->loginForm(['error' => 'Login could not be completed. Please try again.'], $username);
+        }
+
+        unset($user->password, $user->confirm_passowrd, $user->login_token);
+        $session->set([
+            'admin_id'                => $id,
+            'admin_login_id'          => $id,
+            'admin_login_token'       => $token,
+            'admin_user'              => $user,
+            'admin_permission'        => $permissions,
+            'admin_login_activity_id' => $activityId,
+        ]);
+
+        return redirect()->to(site_url('admin/dashboard'))->withCookies();
     }
-    
-    public function dashboard(){
-        return redirect('admin/dashboard'); 
-    }
-    
+
     public function logout()
     {
-        $id = $this->session->userdata('user_id');
+        $session = session();
+        $id = $session->get('admin_login_id');
+        $token = $session->get('admin_login_token');
+        $activityId = $session->get('admin_login_activity_id');
 
-        $activityId = $this->session->userdata('login_activity_id');
+        if ($id && $token) {
+            $db = Database::connect();
+            $db->transStart();
+            $db->table('users')
+                ->where(['id' => $id, 'login_token' => $token])
+                ->update(['is_login' => 0, 'login_token' => '']);
 
-        if ($activityId) {
-            $this->db->where('id', $activityId);
-            $this->db->update('user_login_activity', [
-                'logout_time' => date('Y-m-d H:i:s'),
-                'status'      => 'LOGOUT'
-            ]);
+            if ($activityId) {
+                $db->table('user_login_activity')
+                    ->where(['id' => $activityId, 'user_id' => $id])
+                    ->update(['logout_time' => date('Y-m-d H:i:s'), 'status' => 'LOGOUT']);
+            }
+
+            $db->transComplete();
         }
- 
-        if (!empty($id)) {
 
-            $data = [];
+        $session->remove([
+            'admin_id', 'admin_login_id', 'admin_login_token',
+            'admin_user', 'admin_permission', 'admin_login_activity_id',
+        ]);
 
-            $data['is_login'] = 0;
-            $data['login_token'] = '';
+        return redirect()->to(site_url('admin/login'));
+    }
 
-            $this->supportmodel->update('users', $data, $id);
-        }
- 
-        $this->session->sess_destroy();
+    private function loginForm(array $messages = [], string $username = '')
+    {
+        $config = (new SupportModel())->find_col('config', 'logo', 1);
 
-        return redirect('admin/login');
-    }  
-    
-    // public function logout(){
-    //     $this->session->unset_userdata('user_id');
-    //     $this->session->unset_userdata('user');
-    //     $this->session->unset_userdata('permission');
-    //     return redirect('admin/login');
-    // }   
- }
+        return $this->response
+            ->setHeader('Cache-Control', 'no-store, private, max-age=0')
+            ->setBody(view('admin/login', [
+                'logo'     => $config->logo ?? '',
+                'username' => $username,
+                'error'    => $messages['error'] ?? session()->getFlashdata('error'),
+                'warning'  => $messages['warning'] ?? null,
+                'expired'  => $this->request->getGet('form_expired') === '1',
+            ]));
+    }
+}

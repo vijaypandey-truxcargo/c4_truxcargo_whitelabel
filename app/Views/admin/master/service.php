@@ -4,7 +4,7 @@ function validate(form) {
 }
 </script>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
 
@@ -32,7 +32,7 @@ function validate(form) {
 
                 <?= form_open_multipart('admin/service/import_service', [
                     'style' => 'display:flex; align-items:center; gap:10px; margin:0;'
-                ]); ?>
+                ]); ?><?= csrf_field() ?>
 
                     <input type="file" name="file" class="form-control" style="max-width:200px;">
 
@@ -54,14 +54,14 @@ function validate(form) {
             <div class="col-lg-12">
 
                 <?php
-                $error = $this->session->flashdata('error');
-                $error_class = $this->session->flashdata('error_class');
+                $error = session()->getFlashdata('error');
+                $error_class = session()->getFlashdata('error_class');
 
                 if ($error): ?>
 
-                    <div class="alert alert-dismissible <?= $error_class; ?>">
+                    <div class="alert alert-dismissible <?= esc($error_class) ?>">
 
-                        <strong><?= $error; ?></strong>
+                        <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string) $error)))) ?></strong>
 
                     </div>
 
@@ -73,7 +73,7 @@ function validate(form) {
         <!-- FILTER -->
         <div class="bs-example4">
 
-            <?= form_open('admin/service'); ?>
+            <?= form_open('admin/service'); ?><?= csrf_field() ?>
 
             <div class="row" style="margin-bottom:15px;">
 
@@ -87,10 +87,10 @@ function validate(form) {
 
                         <?php foreach ($key as $k): ?>
 
-                            <option value="<?= $k->name ?>"
+                            <option value="<?= esc($k->name) ?>"
                                 <?= ($selected_name == $k->name) ? 'selected' : '' ?>>
 
-                                <?= $k->name ?>
+                                <?= esc($k->name) ?>
 
                             </option>
 
@@ -111,10 +111,10 @@ function validate(form) {
 
                         <?php foreach ($key as $k): ?>
 
-                            <option value="<?= $k->code ?>"
+                            <option value="<?= esc($k->code) ?>"
                                 <?= ($selected_code == $k->code) ? 'selected' : '' ?>>
 
-                                <?= $k->code ?>
+                                <?= esc($k->code) ?>
 
                             </option>
 
@@ -210,9 +210,9 @@ function validate(form) {
 
                                 <td><?= $count; ?></td>
 
-                                <td><?= $row->name; ?></td>
+                                <td><?= esc($row->name) ?></td>
 
-                                <td><?= $row->code; ?></td>
+                                <td><?= esc($row->code) ?></td>
 
                                 <td>
 
@@ -224,7 +224,7 @@ function validate(form) {
 
                                 </td>
 
-                                <td><?= $row->created_at; ?></td>
+                                <td><?= esc($row->created_at) ?></td>
 
                                 <td width="18%">
 
@@ -240,9 +240,9 @@ function validate(form) {
                                         <?= form_open(
                                             'admin/service/delete_service',
                                             ['onsubmit'=>'return validate(this);']
-                                        ); ?>
+                                        ); ?><?= csrf_field() ?>
 
-                                            <?= form_hidden('id', $row->id); ?>
+                                            <?= form_hidden('id', (string) $row->id); ?>
 
                                             <?= form_submit([
                                                 'name'=>'submit',
@@ -266,7 +266,7 @@ function validate(form) {
 
             </table>
 
-            <p class="pagination"><?= $links; ?></p>
+            <?= $links; ?>
 
         </div>
 
@@ -276,17 +276,17 @@ function validate(form) {
 
 <script>
 
-document.getElementById('exportSampleBtn').addEventListener('click', function() {
+document.getElementById('exportSampleBtn')?.addEventListener('click', function() {
 
     window.location.href =
-        "<?= base_url('admin/service/export_sample_service'); ?>";
+        "<?= site_url('admin/service/export_sample_service'); ?>";
 
 });
 
-document.getElementById('exportBtn').addEventListener('click', function() {
+document.getElementById('exportBtn')?.addEventListener('click', function() {
 
     window.location.href =
-        "<?= base_url('admin/service/export_ticket_sample'); ?>";
+        "<?= site_url('admin/service/export_ticket_sample'); ?>";
 
 });
 

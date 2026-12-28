@@ -18,6 +18,7 @@ class LoginModel extends Model
             ->where([
                 'userName' => $username,
                 'password' => $password,
+                'status' => 1,
             ])
             ->get()
             ->getRow();

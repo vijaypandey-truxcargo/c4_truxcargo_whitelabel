@@ -1,3 +1,5 @@
+<?= link_tag('backend/css/select2.min.css') ?>
+<script src="<?= esc(base_url('backend/js/select2.min.js'), 'attr') ?>"></script>
 <style>
 .form-group {
 	margin-right: 10px !important;
@@ -62,7 +64,7 @@
 }
 </style>
 
-<div id="page-wrapper">
+<div class="admin-user-page clearfix">
 	<div class="col-md-12 graphs">
 		<div class="xs">
 
@@ -74,13 +76,13 @@
             <!-- RIGHT SIDE BUTTONS -->
             <div style="display:flex; align-items:center; gap:10px;">
 
-                <?php if (in_array("Add Access Control", $GLOBALS['permission'])): ?>
+                <?php if ($canView): ?>
                     <?= anchor('admin/users/', 'List User', [
                         'class' => 'btn btn-danger'
                     ]); ?>
                 <?php endif; ?>
 
-                <?= form_close(); ?>
+
 
             </div>
         </div>
@@ -89,16 +91,16 @@
         <div class="row">
             <div class="col-lg-12">
                 <?php
-                $error = $this->session->flashdata('error');
-                $error_class = $this->session->flashdata('error_class');
+                $error = session()->getFlashdata('user_message');
+                $error_class = (session()->getFlashdata('user_message_success') ? 'alert-success' : 'alert-danger');
                 if ($error): ?>
                     <div class="alert alert-dismissible <?= $error_class; ?>">
-                        <strong><?= $error; ?></strong>
+                        <strong><?= esc($error); ?></strong>
                     </div>
                 <?php endif; ?>
             </div>
         </div>
-			<div class="well1 white"> <?= form_open_multipart('admin/users/insert', ['class' => 'form-horizontal', 'id' => 'addUserForm']) ?> <ul class="nav nav-tabs" id="userTab" role="tablist">
+			<div class="well1 white"> <?= form_open_multipart('admin/users/insert', ['class' => 'form-horizontal', 'id' => 'addUserForm']) ?><?= csrf_field() ?> <ul class="nav nav-tabs" id="userTab" role="tablist">
 					<li class="nav-item active">
 						<a class="nav-link active" data-toggle="tab" href="#profile" role="tab">👤 PROFILE</a>
 					</li>
@@ -113,22 +115,22 @@
 							<div class="col-md-6">
 								<div class="form-group form-style">
 									<label>Name <span class="text-danger">*</span></label>
-									<input type="text" name="userName" class="form-control" required>
+									<input type="text" name="userName" class="form-control" maxlength="20" required>
 								</div>
 								<div class="form-group">
 									<label>Email ID <span class="text-danger">*</span></label>
-									<input type="email" name="userEmail" class="form-control" required>
+									<input type="email" name="userEmail" class="form-control" maxlength="32" required>
 								</div>
 								<div class="form-group">
 									<label>Contact No. <span class="text-danger">*</span></label>
-									<input type="text" name="userPhone" class="form-control" required>
+									<input type="text" name="userPhone" class="form-control" maxlength="10" inputmode="tel" required>
 								</div>
 								<div class="form-group">
 									<label>Role <span class="text-danger">*</span></label>
 									<select name="userRole" class="form-control" required>
 										<option value="">Select Role</option>
                               <?php foreach($role as $user_role) { ?>
-                                 <option value="<?php echo $user_role->id ?>"><?php echo $user_role->name ?></option>
+                                 <option value="<?= esc($user_role->id) ?>"><?= esc($user_role->name) ?></option>
                               <?php } ?>
 									</select>
 								</div>
@@ -155,9 +157,9 @@
 								<div class="form-group">
 									<label>KYC Type</label>
 									<select name="kycType" class="form-control">
-										<option value="all">Select KYC Type</option>
+										<option value="">Select KYC Type</option>
 										<?php foreach($kyc as $kyc_name) { ?>
-                                 <option value="<?php echo $kyc_name->id ?>"><?php echo $kyc_name->name ?></option>
+                                 <option value="<?= esc($kyc_name->id) ?>"><?= esc($kyc_name->name) ?></option>
                               <?php } ?>
 									</select>
 								</div>
@@ -167,19 +169,19 @@
 								</div>
 								<div class="form-group">
 									<label>KYC Document</label>
-									<input type="file" name="kycDoc" class="form-control">
+									<input type="file" name="kycDoc" class="form-control" accept="image/jpeg,image/png,application/pdf">
 								</div>
 								<div class="form-group">
 									<label>Profile Photo</label>
-									<input type="file" name="profilePhoto" class="form-control">
+									<input type="file" name="profilePhoto" class="form-control" accept="image/jpeg,image/png">
 								</div>
 								<div class="form-group">
 									<label>Password <span class="text-danger">*</span></label>
-									<input type="password" name="password" class="form-control" required>
+									<input type="password" name="password" class="form-control" maxlength="25" autocomplete="new-password" required>
 								</div>
 								<div class="form-group">
 									<label>Confirm Password <span class="text-danger">*</span></label>
-									<input type="password" name="confirmPassword" class="form-control" required>
+									<input type="password" name="confirmPassword" class="form-control" maxlength="25" autocomplete="new-password" required>
 								</div>
 								<div class="form-group">
 									<label>Status</label><br>
@@ -207,9 +209,9 @@
 									</div>
 								</div> <?php
                         foreach ($hubs as $hub): ?> <div class="hub-row">
-									<div class="hub-name"><?= $hub->name; ?></div>
+									<div class="hub-name"><?= esc($hub->name) ?></div>
 									<div class="hub-checkbox">
-										<input type="checkbox" name="userHubs[]" value="<?= $hub->id; ?>">
+										<input type="checkbox" name="userHubs[]" value="<?= esc($hub->id) ?>">
 									</div>
 								</div> <?php endforeach; ?>
 							</div>
@@ -228,7 +230,8 @@
 			</div>
 		</div>
 	</div>
-	<script>
+	</div>
+<script>
 	document.getElementById('selectAllHubs').addEventListener('change', function() {
 		document.querySelectorAll('input[name="userHubs[]"]').forEach(box => {
 			box.checked = this.checked;

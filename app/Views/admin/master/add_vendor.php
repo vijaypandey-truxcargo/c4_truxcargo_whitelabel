@@ -1,4 +1,4 @@
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
 
@@ -8,12 +8,12 @@
             <div class="clearfix"></div>
             <div class="col-lg-12">
                 <?php
-                    $error = $this->session->flashdata('error');
-                    $error_class = $this->session->flashdata('error_class');
+                    $error = session()->getFlashdata('error');
+                    $error_class = session()->getFlashdata('error_class');
                     if ($error):
                 ?>
-                <div class="alert alert-dismissible <?= $error_class; ?>">
-                    <strong><?= $error; ?></strong>
+                <div class="alert alert-dismissible <?= esc($error_class) ?>">
+                    <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string) $error)))) ?></strong>
                 </div>
                 <?php endif; ?>
             </div>
@@ -21,7 +21,7 @@
             <div class="clearfix"></div>
 
             <div class="well1 white">
-                <?= form_open_multipart('admin/vendor/insert_vendor', ['class' => 'form-floating']); ?>
+                <?= form_open_multipart('admin/vendor/insert_vendor', ['class' => 'form-floating']); ?><?= csrf_field() ?>
                 <fieldset>
                     <div class="row">
                         <!-- Left Column -->
@@ -58,7 +58,7 @@
                             
                                 <!-- Freight -->
 
-                            <?php $this->load->view('admin/master/vendor_mode_fields', ['vendor' => $vendor ?? null]); ?>
+                            <?= view('admin/master/vendor_mode_fields', ['vendor' => $vendor ?? null]) ?>
 
                               <!-- Address -->
                             <div class="form-group">
@@ -134,7 +134,7 @@
                     <div class="form-group">
                         <?= form_submit(['name' => 'submit', 'value' => 'Save', 'class' => 'btn btn-primary']); ?>
                     </div>
-                    <?php $this->load->view('admin/master/vendor_validation'); ?>
+                    <?= view('admin/master/vendor_validation') ?>
                 </fieldset>
                 <?= form_close(); ?>
             </div>

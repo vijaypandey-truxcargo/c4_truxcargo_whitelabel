@@ -1,3 +1,4 @@
+<style>.ndr-action-cell{min-width:76px;white-space:nowrap}.ndr-action-icons{display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap}.ndr-action-icons .fa-envelope{margin-left:0!important}</style>
     <style>
 
 .edit-icon {
@@ -60,17 +61,17 @@
 }
 
 </style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
 	<div class="col-md-12 graphs">
 		<div class="xs">
 			<h3 class="pull-left"><?= $page_title;?></h3>
-			<a href="<?= base_url('admin/TrackingExceptionReport/cs_overview'); ?>" class="btn btn-primary">CS Overview</a>
-            <a href="<?= base_url('admin/TrackingExceptionReport/export'); ?>" class="btn btn-success pull-right"><i class="fa fa-download"></i> Export All NDR</a>
+			<a href="<?= site_url('admin/TrackingExceptionReport/cs_overview'); ?>" class="btn btn-primary">CS Overview</a>
+            <a href="<?= site_url('admin/TrackingExceptionReport/export'); ?>" class="btn btn-success pull-right"><i class="fa fa-download"></i> Export All NDR</a>
 			<div class="clearfix"></div>
 			<!-- ALERT -->
-			<?php if($this->session->flashdata('error')): ?>
-				<div class="alert <?= $this->session->flashdata('error_class'); ?>">
-					<?= $this->session->flashdata('error'); ?>
+			<?php if(session()->getFlashdata('error')): ?>
+				<div class="alert <?= session()->getFlashdata('error_class'); ?>">
+					<?= session()->getFlashdata('error'); ?>
 				</div>
 				<?php endif; ?>
 					<div class="bs-example4" style="overflow-x: scroll; width: 100%;">
@@ -78,56 +79,52 @@
 							<div class="tab-content">
 								<div class="tab-pane active">
 									<div class="col-lg-12">
-                                        <?= form_open('admin/TrackingExceptionReport/index', ['class' => 'form-inline']); ?>
+                                        
 
                                        <div class="col-lg-12">
 
-                                            <?= form_open('admin/TrackingExceptionReport/index'); ?>
+                                            <?= form_open('admin/TrackingExceptionReport/index'); ?><?= csrf_field() ?>
 
                                             <div class="filter-bar">
 
                                                 <input type="text" name="awb" class="form-control" 
-                                                    value="<?= $this->session->userdata('awb');?>" placeholder="AWB">
+                                                    value="<?= esc($filters['awb'] ?? '', 'attr');?>" placeholder="AWB">
 
                                                 <input type="text" name="event_code" class="form-control" 
-                                                    value="<?= $this->session->userdata('event_code');?>" placeholder="Event Code">
+                                                    value="<?= esc($filters['event_code'] ?? '', 'attr');?>" placeholder="Event Code">
 
                                                 <input type="text" name="event_desc" class="form-control" 
-                                                    value="<?= $this->session->userdata('event_desc');?>" placeholder="Event Desc">
+                                                    value="<?= esc($filters['event_desc'] ?? '', 'attr');?>" placeholder="Event Desc">
 
                                                 <select class="form-control" name="date" id="date" onchange="dateSearch()">
                                                     <option value="All">All</option>
-                                                    <option value="Today" <?=($this->session->userdata('date')=='Today')?'selected':''; ?>>Today</option>
-                                                    <option value="Yesterday" <?=($this->session->userdata('date')=='Yesterday')?'selected':''; ?>>Yesterday</option>
-                                                    <option value="7 Days" <?=($this->session->userdata('date')=='7 Days')?'selected':''; ?>>Last 7 Days</option>
-                                                    <option value="30 Days" <?=($this->session->userdata('date')=='30 Days')?'selected':''; ?>>Last 30 Days</option>
-                                                    <option value="This Month" <?=($this->session->userdata('date')=='This Month')?'selected':''; ?>>This Month</option>
-                                                    <option value="Last Month" <?=($this->session->userdata('date')=='Last Month')?'selected':''; ?>>Last Month</option>
-                                                    <option value="Custom Range" <?=($this->session->userdata('date')=='Custom Range')?'selected':''; ?>>Custom Range</option>
+                                                    <option value="Today" <?=(($filters['date'] ?? '')=='Today')?'selected':''; ?>>Today</option>
+                                                    <option value="Yesterday" <?=(($filters['date'] ?? '')=='Yesterday')?'selected':''; ?>>Yesterday</option>
+                                                    <option value="7 Days" <?=(($filters['date'] ?? '')=='7 Days')?'selected':''; ?>>Last 7 Days</option>
+                                                    <option value="30 Days" <?=(($filters['date'] ?? '')=='30 Days')?'selected':''; ?>>Last 30 Days</option>
+                                                    <option value="This Month" <?=(($filters['date'] ?? '')=='This Month')?'selected':''; ?>>This Month</option>
+                                                    <option value="Last Month" <?=(($filters['date'] ?? '')=='Last Month')?'selected':''; ?>>Last Month</option>
+                                                    <option value="Custom Range" <?=(($filters['date'] ?? '')=='Custom Range')?'selected':''; ?>>Custom Range</option>
                                                 </select>
 
                                                 <input type="date" name="date1" id="show"
                                                     class="form-control"
-                                                    value="<?= $this->session->userdata('date1');?>"
-                                                    style="display:<?= ($this->session->userdata('date1'))?'block':'none'; ?>;">
+                                                    value="<?= esc($filters['date1'] ?? '', 'attr');?>"
+                                                    style="display:<?= (($filters['date1'] ?? ''))?'block':'none'; ?>;">
 
                                                 <input type="date" name="date2" id="show1"
                                                     class="form-control"
-                                                    value="<?= $this->session->userdata('date2');?>"
-                                                    style="display:<?= ($this->session->userdata('date2'))?'block':'none'; ?>;">
+                                                    value="<?= esc($filters['date2'] ?? '', 'attr');?>"
+                                                    style="display:<?= (($filters['date2'] ?? ''))?'block':'none'; ?>;">
 
                                                <button type="submit" name="apply" value="Apply" class="btn btn-primary">Apply</button>
                                                
-                                                <a href="<?= base_url('admin/TrackingExceptionReport/index/all'); ?>" 
+                                                <a href="<?= site_url('admin/TrackingExceptionReport/index/all'); ?>" 
                                                 class="btn btn-default">Reset</a>
 
                                             </div>
 
-                                            <?= form_close(); ?>
-
-                                            </div>
-
-                                        <?= form_close(); ?>
+                                            <?= form_close(); ?></div>
                                         </div>
                                          <div class="clearfix"></div>
 									<!-- TABLE -->
@@ -143,40 +140,40 @@
 												<th>Event Date</th>
 												<th>Expected Date</th>
 												<th width="10%">Comment</th>
-												<th>Action</th>
+												<th class="ndr-action-cell">Action</th>
 											</tr>
 										</thead>
 										<tbody>
-											<?php if(!empty($res)) { $i=1; foreach($res as $row){ ?>
+											<?php if(!empty($res)) { $i=$count+1; foreach($res as $row){ ?>
 												<tr>
 													<td>
 														<?= $i++; ?>
 													</td>
 													<td>
-                                                        <a href="<?= html_escape(base_url('admin/dashboard/summary') . '?lrn=' . rawurlencode((string) $row->awb_no)); ?>" target="_blank" rel="noopener noreferrer">
-                                                            <?= html_escape($row->awb_no); ?>
+                                                        <a href="<?= esc(site_url('admin/dashboard/summary') . '?lrn=' . rawurlencode((string) $row->awb_no)); ?>" target="_blank" rel="noopener noreferrer">
+                                                            <?= esc($row->awb_no); ?>
                                                         </a>
                                                     </td>
 													<td>
-														<?= $row->customer_name; ?>
+														<?= esc($row->customer_name ?? ''); ?>
 													</td>
 													<td>
-														<?= $row->vendor_name; ?>
+														<?= esc($row->vendor_name ?? ''); ?>
 													</td>
 													<td>
-														<?= $row->event_code; ?>
+														<?= esc($row->event_code ?? ''); ?>
 													</td>
 													<td>
-														<?= $row->event_desc; ?>
+														<?= esc($row->event_desc ?? ''); ?>
 													</td>
 													<td>
 													    <?php
-													        $date = DateTime::createFromFormat('d/m/Y h:i A', $row->event_datetime);
+													        $date = DateTime::createFromFormat('d/m/Y h:i A', (string)$row->event_datetime);
                                                                 echo $date ? $date->format('d M Y h:i A') : '';
 													    ?>
 													</td>
 													<td>
-														<?= $row->expected_date; ?>
+														<?= esc($row->expected_date ?? ''); ?>
 													</td>
 													<td>
 														<i class="fa fa-comment view-icon"
@@ -188,15 +185,12 @@
                                                         <button type="button" class="btn btn-danger btn-xs ndr-unread-badge" id="ndr-unread-<?= (int)$row->id ?>" onclick="view_comment(<?= (int)$row->id ?>)" data-toggle="modal" data-target="#view-comment"><?= (int)$unread_counts[$row->id] ?> New</button>
                                                     <?php endif; ?>
 													</td>
-													<td>
-														<i class="fa fa-edit edit-icon"
+													<td class="ndr-action-cell"><span class="ndr-action-icons"><i class="fa fa-edit edit-icon"
 															onclick="reply(this,<?= $row->id; ?>)"
-															data-awb="<?= $row->awb_no; ?>"
+															data-awb="<?= esc($row->awb_no, 'attr'); ?>"
 															data-toggle="modal"
 															data-target="#reply">
-														</i>
-														</i> <i class="fa fa-envelope" onclick="confirmSendMail(this,<?= $row->login_id; ?>)" aria-hidden="true" style="font-size:18px;color:chocolate;cursor:pointer;margin-left:6px;"> </i>
-													</td>
+														</i> <i class="fa fa-envelope" onclick="confirmSendMail(this,<?= $row->login_id; ?>)" aria-hidden="true" style="font-size:18px;color:chocolate;cursor:pointer;margin-left:6px;"> </i></span></td>
 												</tr>
 												<?php }} else { ?>
 													<tr>
@@ -205,9 +199,7 @@
 													<?php } ?>
 										</tbody>
 									</table>
-									<p class="pagination">
-										<?= $links; ?>
-									</p>
+									<?= $links; ?>
 								</div>
 							</div>
 						</div>
@@ -310,7 +302,7 @@ $(document).on('click', '.view-awb', function(){
 function view_awb(awb){
     // $.ajax({
     //     type: "POST",
-    //     url: '<?php echo base_url() ?>index.php/admin/TrackingExceptionReport/view_awb',
+    //     url: '<?= site_url('admin/TrackingExceptionReport/view_awb') ?>',
     //     data: {[csrfName]: csrfHash, awb: awb},
     //     success:function(data) { 
     //         $('#awbModalBody').html(data); 
@@ -318,11 +310,11 @@ function view_awb(awb){
     //     },
     //     error:function(){ alert('fail'); }
     // });
-    window.open(<?= json_encode(base_url('admin/dashboard/summary')); ?> + '?lrn=' + encodeURIComponent(awb), '_blank', 'noopener,noreferrer');
+    window.open(<?= json_encode(site_url('admin/dashboard/summary')); ?> + '?lrn=' + encodeURIComponent(awb), '_blank', 'noopener,noreferrer');
 }
 
 function view_comment(id) {
-    $.post('<?= base_url() ?>index.php/admin/TicketingNdr/view_comment', {
+    $.post('<?= site_url('admin/TrackingExceptionReport/view_comment') ?>', {
         [csrfName]: csrfHash,
         id: id
     }, function (data) {
@@ -334,7 +326,7 @@ function view_comment(id) {
 function reply(button, id) {
     var awb = $(button).data('awb');
 
-    $.post('<?= base_url() ?>index.php/admin/TicketingNdr/reply', {
+    $.post('<?= site_url('admin/TrackingExceptionReport/reply') ?>', {
         [csrfName]: csrfHash,
         id: id,
         awb: awb
@@ -347,16 +339,17 @@ function reply(button, id) {
 
 function submitComment(id) {
     var comment = $('#comment').val();
-    var status = $('#status').val();
+    var status = $('#reply #status').val();
+    var delay = status === 'Close' ? '' : $('#reply #delay').val();
 
     $.ajax({
         type: "POST",
-        url: '<?= base_url() ?>index.php/admin/TicketingNdr/submit',
+        url: '<?= site_url('admin/TrackingExceptionReport/submit') ?>',
         data: {
             [csrfName]: csrfHash,
             id: id,
             comment: comment,
-            status: status
+            status: status, delay: delay
         },
         beforeSend: function () {
             $('#loader').show();
@@ -386,7 +379,7 @@ function confirmSendMail(button, login_id) {
 
         $.ajax({
             type: "POST",
-            url: '<?= base_url() ?>index.php/admin/TrackingExceptionReport/send_mail',
+            url: '<?= site_url('admin/TrackingExceptionReport/send_mail') ?>',
             dataType: 'json',
             data: {
                 [csrfName]: csrfHash,
@@ -418,4 +411,13 @@ function confirmSendMail(button, login_id) {
     });
 }
 
+</script>
+<script>
+$(document).ajaxComplete(function(event,xhr){
+    var token=xhr.getResponseHeader('X-CSRF-Token');
+    if(token){
+        csrfHash=token;
+        $('input[type="hidden"]').filter(function(){return this.name===csrfName;}).val(token);
+    }
+});
 </script>

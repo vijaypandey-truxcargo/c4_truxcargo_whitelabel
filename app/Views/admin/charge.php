@@ -4,7 +4,7 @@ function validate(form) {
 }
 </script>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
 
@@ -16,27 +16,28 @@ function validate(form) {
             <!-- RIGHT SIDE BUTTONS -->
             <div style="display:flex; align-items:center; gap:10px;">
 
-                <?php if (in_array("Add Access Control", $GLOBALS['permission'])): ?>
-                    <?= anchor('admin/charge/add', 'New Chrage', [
+                <?php if (array_intersect(["Add Charge", "Add Access Control"], $GLOBALS['permission'])): ?>
+                    <?= anchor('admin/charge/add', 'New Charge', [
                         'class' => 'btn btn-danger'
                     ]); ?>
                 <?php endif; ?>
+                <?php if (array_intersect(["Import Charge", "Add Access Control"], $GLOBALS['permission'])): ?>
                 <button id="exportSampleBtn" type="button" class="btn btn-success">
                         Download Sample
                     </button>
                 <?= form_open_multipart('admin/charge/import', [
                     'style' => 'display:flex; align-items:center; gap:10px; margin:0;'
-                ]); ?>
+                ]); ?><?= csrf_field() ?>
 
                     <input type="file" name="file" class="form-control" style="max-width:200px;">
 
                     <input type="submit" class="btn btn-success" name="importSubmit" value="IMPORT">
 
-                    <button id="exportBtn" type="button" class="btn btn-success">
-                        Export All
-                    </button>
-
                 <?= form_close(); ?>
+                <?php endif ?>
+                <?php if (array_intersect(["Export Charge", "Add Access Control"], $GLOBALS['permission'])): ?>
+                    <button id="exportBtn" type="button" class="btn btn-success">Export All</button>
+                <?php endif ?>
 
             </div>
         </div>
@@ -45,11 +46,11 @@ function validate(form) {
         <div class="row">
             <div class="col-lg-12">
                 <?php
-                $error = $this->session->flashdata('error');
-                $error_class = $this->session->flashdata('error_class');
+                $error = session()->getFlashdata('error');
+                $error_class = session()->getFlashdata('error_class');
                 if ($error): ?>
-                    <div class="alert alert-dismissible <?= $error_class; ?>">
-                        <strong><?= $error; ?></strong>
+                    <div class="alert alert-dismissible <?= esc($error_class) ?>">
+                        <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string) $error)))) ?></strong>
                     </div>
                 <?php endif; ?>
             </div>
@@ -57,10 +58,10 @@ function validate(form) {
 
          <div class="bs-example4" data-example-id="contextual-table">
 
-                <?= form_open('admin/charge/index'); ?>
+                <?= form_open('admin/charge/index'); ?><?= csrf_field() ?>
                 <div class="row" style="margin-bottom:15px;">
                     <div class="col-md-4">
-                       <input type="text" name="name" placeholder="name" class="form-control" value="<?= isset($selected_name) ? $selected_name : '' ?>">
+                       <input type="text" name="name" placeholder="name" class="form-control" value="<?= esc($selected_name ?? '', 'attr') ?>">
 
                     </div>
 
@@ -102,7 +103,7 @@ function validate(form) {
                             foreach ($code as $key): $count++; ?>
                             <tr class="active">
                                 <td><?= $count; ?></td>
-                                <td><?= $key->name; ?></td>
+                                <td><?= esc($key->name) ?></td>
                                 <td><?= $key->is_gst_applicable == 1 ? 'Yes' : 'No'; ?></td>
                                 <td><?= $key->is_fsc_applicable_sales == 1 ? 'Yes' : 'No'; ?></td>
                                 <td><?= $key->is_fsc_applicable_purchase == 1 ? 'Yes' : 'No'; ?></td>
@@ -112,19 +113,21 @@ function validate(form) {
                                         <?= $key->status == 1 ? 'Active' : 'Inactive'; ?>
                                     </span>
                                 </td>
-                                <td><?= $key->created_at; ?></td>
+                                <td><?= esc($key->created_at) ?></td>
 
                                 <td width="18%">
-                                    <?php if (in_array("Add Access Control", $GLOBALS['permission'])): ?>
+                                    <?php if (array_intersect(["Edit Charge", "Add Access Control"], $GLOBALS['permission'])): ?>
 
                                         <?= anchor("admin/charge/edit_charge/{$key->id}", 'Edit', [
                                             'class' => 'btn btn-primary col-md-4'
                                         ]); ?>
 
+                                    <?php endif; ?>
+                                    <?php if (array_intersect(["Delete Charge", "Add Access Control"], $GLOBALS['permission'])): ?>
                                         <?= form_open('admin/charge/delete_charge', [
                                             'onsubmit' => 'return validate(this);'
-                                        ]); ?>
-                                            <?= form_hidden('id', $key->id); ?>
+                                        ]); ?><?= csrf_field() ?>
+                                            <?= form_hidden('id', (string) $key->id); ?>
                                             <?= form_submit([
                                                 'name' => 'submit',
                                                 'value' => 'Delete',
@@ -140,7 +143,7 @@ function validate(form) {
 
                 </table>
 
-                <p class="pagination"><?= $links; ?></p>
+                <?= $links; ?>
 
             </div>
 
@@ -150,11 +153,11 @@ function validate(form) {
 
 
 <script>
-document.getElementById('exportSampleBtn').addEventListener('click', function() {
-    window.location.href = "<?= base_url('admin/charge/export_sample_charge'); ?>";
+document.getElementById('exportSampleBtn')?.addEventListener('click', function() {
+    window.location.href = "<?= site_url('admin/charge/export_sample_charge'); ?>";
 });
 
-document.getElementById('exportBtn').addEventListener('click', function() {
-    window.location.href = "<?= base_url('admin/export/export_charge'); ?>";
+document.getElementById('exportBtn')?.addEventListener('click', function() {
+    window.location.href = "<?= site_url('admin/charge/export_all'); ?>";
 });
 </script>

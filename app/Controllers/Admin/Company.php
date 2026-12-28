@@ -1,44 +1,45 @@
-<?php include 'Secure.php';
-class Company extends Secure{
-    function __construct() {  parent::__construct(); }
+<?php
 
+namespace App\Controllers\Admin;
+class Company extends MasterController
+{
     public function index($count=0){
-          if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
+          if(! $this->hasMasterPermission()){ return $this->masterRedirect("admin/login/dashboard");}
         $condition='1=1';
         $config = array();
-        $config["base_url"] = base_url() . "admin/company/index";
-        $config["total_rows"] = $this->supportmodel->getRows('hub',$condition);
+        $config["base_url"] = site_url("admin/company/index");
+        $config["total_rows"] = $this->supportmodel->getRows('company',$condition);
         $config["per_page"] = 10;
         $config["uri_segment"] = 4;
 
-        $this->pagination->initialize($config);
-        $page = ($this->uri->segment(4))? $this->uri->segment(4) : 0;
+        $this->masterPagination($config);
+        $page = ($this->masterSegment(4))? $this->masterSegment(4) : 0;
         $data["count"] = $count;
-        $data["links"] = $this->pagination->create_links();
+        $data["links"] = $this->masterLinks();
         $data['code'] = $this->supportmodel->show_limit('company',$config["per_page"], $page,'Desc',$condition);
 
         $data['key'] = $this->supportmodel->distinct_rows('company','id','ASC');
 
-        $this->load->view('admin/header',['page_title'=>'Company']);
-        $this->load->view('admin/master/company', $data);
-        $this->load->view('admin/footer');
+        $this->masterView('admin/header',['page_title'=>'Company']);
+        $this->masterView('admin/master/company', $data);
+        return $this->masterView('admin/footer');
     }
 
     public function add_company(){
 
-    if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
-      $this->load->view('admin/header');
-      $this->load->view('admin/master/add_company');
-      $this->load->view('admin/footer');
+    if(! $this->hasMasterPermission()){ return $this->masterRedirect("admin/login/dashboard");}
+      $this->masterView('admin/header');
+      $this->masterView('admin/master/add_company');
+      return $this->masterView('admin/footer');
     }
 
     public function insert_company(){
 
-        $user = $this->session->userdata('admin_user');
+        $user = session()->get('admin_user');
         $updated_by = $user->id;
         $date = date('Y-m-d H:i:s');
 
-        $post = $this->input->post();
+        $post = $this->masterPost();
         unset($post['submit']);
 
         $data = [
@@ -64,9 +65,9 @@ class Company extends Secure{
             
             $activityData = [
 
-                'user_id' => $this->session->userdata('user_id'),
+                'user_id' => session()->get('admin_login_id'),
 
-                'user_name' => $this->session->userdata('admin_user')->userName, 
+                'user_name' => session()->get('admin_user')->userName,
 
                 'module_name' => 'Company',
 
@@ -76,7 +77,7 @@ class Company extends Secure{
 
                 'new_data' => json_encode($data),
 
-                'ip_address' => $this->input->ip_address(),
+                'ip_address' => $this->request->getIPAddress(),
 
                 'created_at' => date('Y-m-d H:i:s')
             ];
@@ -84,28 +85,28 @@ class Company extends Secure{
             // $this->supportmodel->insert('activity_logs',$activityData);
             $this->supportmodel->save_activity_log($activityData);
             
-            $this->session->set_flashdata('error','Successfully Added.');
-            $this->session->set_flashdata('error_class','alert-success');
-            return redirect('admin/company');
+            session()->setFlashdata('error','Successfully Added.');
+            session()->setFlashdata('error_class','alert-success');
+            return $this->masterRedirect('admin/company');
         } else {
-            $this->session->set_flashdata('error','Failed To Add.');
-            $this->session->set_flashdata('error_class','alert-danger');
-            return redirect('admin/company/add_company');
+            session()->setFlashdata('error','Failed To Add.');
+            session()->setFlashdata('error_class','alert-danger');
+            return $this->masterRedirect('admin/company/add_company');
         }
 
     }
 
     public function edit_company($id){
-        if(!in_array("Add Access Control", $GLOBALS['permission'])){ return redirect("admin/login/dashboard");}
-        $this->load->view('admin/header');
+        if(! $this->hasMasterPermission()){ return $this->masterRedirect("admin/login/dashboard");}
+        $this->masterView('admin/header');
         $data = $this->supportmodel->find('company',$id);
-        $this->load->view('admin/master/edit_company', compact('data'));
-        $this->load->view('admin/footer');
+        $this->masterView('admin/master/edit_company', compact('data'));
+        return $this->masterView('admin/footer');
     }
 
     public function update_company($id){
-         $post= $this->input->post();
-         $user = $this->session->userdata('admin_user');
+         $post= $this->masterPost();
+         $user = session()->get('admin_user');
          $updated_by = $user->id;
          $old_company = $this->supportmodel->find('company',$id);
          
@@ -138,8 +139,7 @@ class Company extends Secure{
             // ACTIVITY LOG DATA
             $activityData = [
 
-                'user_id' => $this->session
-                    ->userdata('user_id'),
+                'user_id' => session()->get('admin_login_id'),
 
                 'user_name' => $user->userName,
 
@@ -151,29 +151,29 @@ class Company extends Secure{
 
                 'new_data' => json_encode($logNewData),
 
-                'ip_address' => $this->input->ip_address(),
+                'ip_address' => $this->request->getIPAddress(),
 
                 'created_at' => date('Y-m-d H:i:s')
             ];
             
             //  $this->supportmodel->insert('activity_logs',$activityData);
              $this->supportmodel->save_activity_log($activityData);
-             $this->session->set_flashdata('error','Successfully Updated.');
-             $this->session->set_flashdata('error_class','alert-success');
-            return redirect('admin/company');
+             session()->setFlashdata('error','Successfully Updated.');
+             session()->setFlashdata('error_class','alert-success');
+            return $this->masterRedirect('admin/company');
          }
         else {
-            $this->session->set_flashdata('error','Failed To Add.');
-            $this->session->set_flashdata('error_class','alert-danger');
-            return redirect("admin/company/edit_company/{$id}");
+            session()->setFlashdata('error','Failed To Add.');
+            session()->setFlashdata('error_class','alert-danger');
+            return $this->masterRedirect("admin/company/edit_company/{$id}");
         }
     }
 
     public function delete_company()
     {
-        $id = $this->input->post('id');
+        $id = $this->masterPost('id');
 
-        $user = $this->session->userdata('admin_user');
+        $user = session()->get('admin_user');
 
         $oldData = $this->supportmodel->find('company', $id);
 
@@ -183,7 +183,7 @@ class Company extends Secure{
 
             $activityData = [
 
-                'user_id' => $this->session->userdata('user_id'),
+                'user_id' => session()->get('admin_login_id'),
 
                 'user_name' => $user->userName,
 
@@ -195,7 +195,7 @@ class Company extends Secure{
 
                 'new_data' => null,
 
-                'ip_address' => $this->input->ip_address(),
+                'ip_address' => $this->request->getIPAddress(),
 
                 'created_at' => date('Y-m-d H:i:s')
             ];
@@ -205,15 +205,15 @@ class Company extends Secure{
             $this->supportmodel->save_activity_log($activityData);
 
             // SUCCESS MESSAGE
-            $this->session->set_flashdata( 'error', 'Successfully Delete.' );
-            $this->session->set_flashdata('error_class','alert-success');
+            session()->setFlashdata( 'error', 'Successfully Delete.' );
+            session()->setFlashdata('error_class','alert-success');
 
         } else {
-            $this->session->set_flashdata( 'error', 'Failed To Delete.' );
-            $this->session->set_flashdata('error_class','alert-danger');
+            session()->setFlashdata( 'error', 'Failed To Delete.' );
+            session()->setFlashdata('error_class','alert-danger');
         }
 
-        return redirect('admin/company');
+        return $this->masterRedirect('admin/company');
     }
 
 
@@ -221,10 +221,8 @@ class Company extends Secure{
     {
         $data = $this->supportmodel->show('company',$order='DESC');
         $filename = 'Company_' . date('Ymd_His') . '.csv';
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename="' . $filename . '"');
 
-        $output = fopen('php://output', 'w');
+        $output = fopen('php://temp', 'w+');
 
         fputcsv($output, ['#','Code','Name','Phone','Email','Addeess','Website','City','State','Pincode','Pan Number','Cin Number','Gst Number','SAC Code','Created At','Status']);
         $i = 1;
@@ -236,7 +234,7 @@ class Company extends Secure{
                     $row->phone ?? '',
                     $row->email ?? '',
                     $row->address ?? '',
-                    $row->wesite ?? '',
+                    $row->website ?? '',
                     $row->city ?? '',
                     $row->state ?? '',
                     $row->pincode ?? '',
@@ -249,32 +247,31 @@ class Company extends Secure{
                 ]);
         }
 
-        fclose($output);
-        exit;
+        return $this->masterCsvResponse($output, $filename);
     }
 
     public function export_sample_company(){
-          $this->load->helper('download');
+
         $file_path = FCPATH . 'assets/sample-import-company.csv';
         if (file_exists($file_path)) {
-            force_download($file_path, NULL);
+            return $this->masterDownload($file_path, NULL);
         } else {
-            $this->session->set_flashdata('error', 'Some thing went wrong. Please try again.');
-            $this->session->set_flashdata('error_class','alert-danger');
-            redirect('admin/company');
+            session()->setFlashdata('error', 'Some thing went wrong. Please try again.');
+            session()->setFlashdata('error_class','alert-danger');
+            return $this->masterRedirect('admin/company');
         }
     }
     public function import_company()
     {
-        if ($this->input->post('importSubmit')) {
+        if ($this->masterPost('importSubmit')) {
     
-            if (!isset($_FILES['file']) || $_FILES['file']['error'] != 0) {
-                $this->session->set_flashdata('error', 'No file uploaded.');
-                $this->session->set_flashdata('error_class', 'alert-danger');
-                redirect('admin/company');
+            if (! $this->masterCsvUpload()) {
+                session()->setFlashdata('error', 'No file uploaded.');
+                session()->setFlashdata('error_class', 'alert-danger');
+                return $this->masterRedirect('admin/company');
             }
     
-            $filePath = $_FILES['file']['tmp_name'];
+            $filePath = $this->masterCsvUpload()->getTempName();
             $raw = file_get_contents($filePath);
             $raw = preg_replace('/^\xEF\xBB\xBF/', '', $raw);
             file_put_contents($filePath, $raw);
@@ -283,9 +280,9 @@ class Company extends Secure{
             $csv = array_map('str_getcsv', file($filePath));
     
             if (empty($csv) || count($csv) < 2) {
-                $this->session->set_flashdata('error', 'CSV file is empty.');
-                $this->session->set_flashdata('error_class', 'alert-danger');
-                redirect('admin/company');
+                session()->setFlashdata('error', 'CSV file is empty.');
+                session()->setFlashdata('error_class', 'alert-danger');
+                return $this->masterRedirect('admin/company');
             }
     
             $header = array_map('trim', $csv[0]);
@@ -319,12 +316,12 @@ class Company extends Secure{
                 $memData = [
                     'code'       => trim($row['Code']),
                     'name'       => trim($row['Name']),
-                    'Website'    => $row['website'] ?? '',
+                    'website'    => $row['Website'] ?? $row['website'] ?? '',
                     'email'      => $row['Email'] ?? '',
                     'phone'      => $row['Phone'] ?? '',
                     'city'       => $row['City'] ?? '',
-                    'State'      => $row['state'] ?? '',
-                    'address'    => $row['Address'] ?? '',
+                    'state'      => $row['State'] ?? $row['state'] ?? '',
+                    'address'    => $row['Address'] ?? $row['Addeess'] ?? '',
                     'pincode'    => $row['Pincode'] ?? '',
                     'pan_number' => $row['Pan Number'] ?? '',
                     'cin_number' => $row['Cin Number'] ?? '',
@@ -340,16 +337,16 @@ class Company extends Secure{
                     'code' => trim($row['Code'])
                 ];
     
-                $prevCompany = $this->db ->where($condition) ->get('company') ->row_array();
+                $prevCompany = $this->db ->where($condition) ->get('company') ->getRowArray();
     
                 if ($prevCount > 0) {
                     if ($this->supportmodel->update_condition('company', $memData, $condition)) {
                         $updateCount++;
                          $activityData = [
     
-                            'user_id' => $this->session->userdata('user_id'),
+                            'user_id' => session()->get('admin_login_id'),
     
-                            'user_name' => $this->session->userdata('admin_user')->userName,
+                            'user_name' => session()->get('admin_user')->userName,
     
                             'module_name' => 'Company',
     
@@ -363,8 +360,7 @@ class Company extends Secure{
                                 $memData
                             ),
     
-                            'ip_address' => $this->input
-                                ->ip_address(),
+                            'ip_address' => $this->request->getIPAddress(),
     
                             'created_at' => date(
                                 'Y-m-d H:i:s'
@@ -379,10 +375,9 @@ class Company extends Secure{
                         
                         $activityData = [
     
-                            'user_id' => $this->session
-                                ->userdata('user_id'),
+                            'user_id' => session()->get('admin_login_id'),
     
-                            'user_name' => $this->session->userdata('admin_user')->userName, 
+                            'user_name' => session()->get('admin_user')->userName,
     
                             'module_name' => 'Company',
     
@@ -394,8 +389,7 @@ class Company extends Secure{
                                 $memData
                             ),
     
-                            'ip_address' => $this->input
-                                ->ip_address(),
+                            'ip_address' => $this->request->getIPAddress(),
     
                             'created_at' => date(
                                 'Y-m-d H:i:s'
@@ -414,13 +408,13 @@ class Company extends Secure{
                 $msg .= "<br><b>Missing Code For:</b> " . implode(', ', array_unique($missingCodesList));
             }
     
-            $this->session->set_flashdata('error', $msg);
-            $this->session->set_flashdata('error_class', 'alert-success');
+            session()->setFlashdata('error', $msg);
+            session()->setFlashdata('error_class', 'alert-success');
     
-            redirect('admin/company');
+            return $this->masterRedirect('admin/company');
         }
     
-        redirect('admin/company');
+        return $this->masterRedirect('admin/company');
     }
 
     

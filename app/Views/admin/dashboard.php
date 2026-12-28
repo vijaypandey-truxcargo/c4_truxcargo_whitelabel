@@ -1,6 +1,4 @@
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css">
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
         body{
@@ -190,11 +188,12 @@
    <?php
         $kyc = $count('registration','status=1 and kyc=1');
    ?> 
-<div id="page-wrapper"> 
+<div class="admin-dashboard-content">
   <div class="graphs">
     <div class="dashboard-toolbar">
         <div class="dashboard-toolbar-row">
             <?= form_open('admin/dashboard/', ['class'=>'dashboard-filter-form']); ?>
+                <?= csrf_field() ?>
                 <div class="dashboard-filter-group">
                     <label>Month :</label>
                     <select class="form-control" name="month">
@@ -232,13 +231,14 @@
                 </div>
                 <div class="dashboard-filter-action">
                     <button type="submit" class="dashboard-apply-button">Apply</button>
-                    <a href="<?= base_url('admin/dashboard'); ?>" class="dashboard-reset-button">Reset</a>
+                    <a href="<?= site_url('admin/dashboard'); ?>" class="dashboard-reset-button">Reset</a>
                 </div>
             <?= form_close();?>
 
             <?= form_open('admin/dashboard/search', ['class'=>'dashboard-search-form']);?>
+                <?= csrf_field() ?>
                 <div class="dashboard-search-input">
-                    <input type="text" class="form-control" name="lrn" placeholder="Search by AWB / LR No.">
+                    <input type="text" class="form-control" name="lrn" placeholder="Search by AWB / LR No." value="<?= esc($search_term ?? '', 'attr') ?>" required>
                 </div>
                 <button type="submit" name="apply" value="Search" class="dashboard-search-button">
                     <i class="fa fa-search"></i> Search
@@ -247,6 +247,22 @@
         </div>
     </div>
 
+    <?php if ($searchError = session()->getFlashdata('dashboard_search_error')): ?>
+        <div class="alert alert-warning" role="alert"><?= esc($searchError) ?></div>
+    <?php endif ?>
+    <?php if (isset($search_term)): ?>
+        <div class="alert alert-info" role="status">
+            <?php if (empty($search_results)): ?>
+                No matching shipments.
+            <?php else: ?>
+                <ul>
+                    <?php foreach ($search_results as $shipment): ?>
+                        <li><?= esc($shipment['reference']) ?> · <?= esc($shipment['service']) ?> · <?= esc($shipment['status']) ?></li>
+                    <?php endforeach ?>
+                </ul>
+            <?php endif ?>
+        </div>
+    <?php endif ?>
     <hr>
 
     <div class="row">

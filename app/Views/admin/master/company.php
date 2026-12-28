@@ -4,7 +4,7 @@ function validate(form) {
 }
 </script>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
 
@@ -27,7 +27,7 @@ function validate(form) {
                     </button>
                 <?= form_open_multipart('admin/company/import_company', [
                     'style' => 'display:flex; align-items:center; gap:10px; margin:0;'
-                ]); ?>
+                ]); ?><?= csrf_field() ?>
 
                     <input type="file" name="file" class="form-control" style="max-width:200px;">
 
@@ -47,11 +47,11 @@ function validate(form) {
         <div class="row">
             <div class="col-lg-12">
                 <?php
-                $error = $this->session->flashdata('error');
-                $error_class = $this->session->flashdata('error_class');
+                $error = session()->getFlashdata('error');
+                $error_class = session()->getFlashdata('error_class');
                 if ($error): ?>
-                    <div class="alert alert-dismissible <?= $error_class; ?>">
-                        <strong><?= $error; ?></strong>
+                    <div class="alert alert-dismissible <?= esc($error_class) ?>">
+                        <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string) $error)))) ?></strong>
                     </div>
                 <?php endif; ?>
             </div>
@@ -79,11 +79,11 @@ function validate(form) {
                         foreach ($code as $key): $count++; ?>
                             <tr class="active">
                                 <td><?= $count; ?></td>
-                                <td><?= $key->code; ?></td>
-                                <td><?= $key->name; ?></td>
-                                <td><?= $key->phone; ?></td>
-                                <td><?= $key->email; ?></td>
-                                <td><?= $key->created_at; ?></td>
+                                <td><?= esc($key->code) ?></td>
+                                <td><?= esc($key->name) ?></td>
+                                <td><?= esc($key->phone) ?></td>
+                                <td><?= esc($key->email) ?></td>
+                                <td><?= esc($key->created_at) ?></td>
                                 <td>
                                     <span class="<?= $key->status == 1 ? 'text-success' : 'text-danger'; ?>">
                                         <?= $key->status == 1 ? 'Active' : 'Inactive'; ?>
@@ -100,9 +100,9 @@ function validate(form) {
                                          <?php if (in_array("Delete Company", $GLOBALS['permission'])): ?>
                                         <?= form_open('admin/company/delete_company', [
                                             'onsubmit' => 'return validate(this);'
-                                        ]); ?>
+                                        ]); ?><?= csrf_field() ?>
                                         
-                                            <?= form_hidden('id', $key->id); ?>
+                                            <?= form_hidden('id', (string) $key->id); ?>
                                             <?= form_submit([
                                                 'name' => 'submit',
                                                 'value' => 'Delete',
@@ -118,7 +118,7 @@ function validate(form) {
 
                 </table>
 
-                <p class="pagination"><?= $links; ?></p>
+                <?= $links; ?>
 
             </div>
 
@@ -128,11 +128,11 @@ function validate(form) {
 
 
 <script>
-document.getElementById('exportSampleBtn').addEventListener('click', function() {
-    window.location.href = "<?= base_url('admin/company/export_sample_company'); ?>";
+document.getElementById('exportSampleBtn')?.addEventListener('click', function() {
+    window.location.href = "<?= site_url('admin/company/export_sample_company'); ?>";
 });
 
-document.getElementById('exportBtn').addEventListener('click', function() {
-    window.location.href = "<?= base_url('admin/company/export_ticket_company'); ?>";
+document.getElementById('exportBtn')?.addEventListener('click', function() {
+    window.location.href = "<?= site_url('admin/company/export_ticket_company'); ?>";
 });
 </script>

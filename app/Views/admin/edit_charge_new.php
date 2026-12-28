@@ -25,7 +25,7 @@
 
 </style>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
 
@@ -35,13 +35,13 @@
             <div class="clearfix"></div>
 
             <div class="well1 white form-container">
-              <?= form_open_multipart('admin/charge/update_charge/'.$charge->id) ?>
+              <?= form_open_multipart('admin/charge/update_charge/'.$charge->id) ?><?= csrf_field() ?>
                     <fieldset>
 
                         <!-- NAME -->
                         <div class="form-group">
                             <label>Name</label>
-                            <input class="form-control" type="text" value="<?= $charge->name ?>" readonly>
+                            <input class="form-control" type="text" value="<?= esc($charge->name) ?>" readonly>
                         </div>
 
                         <!-- CHECKBOXS GROUP (MATCH Add Page) -->
@@ -78,7 +78,7 @@
                                 <label>IS Apply on Order Creation</label>
                             </div>
 
-                            <input type="hidden" name="id"  value="<?= $charge->id ?>">
+                            <input type="hidden" name="id"  value="<?= esc($charge->id) ?>">
 
                         </div>
 

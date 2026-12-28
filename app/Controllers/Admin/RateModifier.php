@@ -1,6 +1,8 @@
-<?php include 'Secure.php';
+<?php
 
-class RateModifier extends Secure {
+namespace App\Controllers\Admin;
+
+class RateModifier extends MasterController {
 
     protected $master = false;
     protected $modifierRoute = 'admin/RateModifier';
@@ -11,14 +13,14 @@ class RateModifier extends Secure {
     {
         $row = $this->supportmodel->find('rate_modifier', $id);
         if (!$row || (int) $row->status === 2 || ($this->master && $this->_normalize_id_list($row->customer_id) !== '')) {
-            show_404();
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
         return $row;
     }
 
     function __construct() {
         parent::__construct();
-        $this->load->vars([
+        $this->masterVars([
             'modifierRoute' => $this->modifierRoute,
             'master' => $this->master,
             'canDeleteModifier' => $this->canDeleteModifier(),
@@ -29,34 +31,34 @@ class RateModifier extends Secure {
     public function index($count = 0) 
     { 
         $filterPrefix = $this->master ? 'filter_rm_master_' : 'filter_rm_';
-        $selected_charge  = trim((string) $this->input->post('charge_name'));
-        $selected_billing = $this->input->post('billing_type');
-        $selected_status  = $this->input->post('status');
-        $selected_service = trim((string) $this->input->post('service_name'));
-        $selected_customer = trim(preg_replace('/\s+/', ' ', (string) $this->input->post('customer_name')));
+        $selected_charge  = trim((string) $this->masterPost('charge_name'));
+        $selected_billing = $this->masterPost('billing_type');
+        $selected_status  = $this->masterPost('status');
+        $selected_service = trim((string) $this->masterPost('service_name'));
+        $selected_customer = trim(preg_replace('/\s+/', ' ', (string) $this->masterPost('customer_name')));
 
-        if ($this->input->post('reset')) {
-            $this->session->unset_userdata([
+        if ($this->masterPost('reset')) {
+            session()->remove([
                 'apply_rm', $filterPrefix . 'charge', $filterPrefix . 'billing', $filterPrefix . 'status',
                 $filterPrefix . 'service', $filterPrefix . 'customer'
             ]);
-            return redirect($this->modifierRoute . '/index');
+            return $this->masterRedirect($this->modifierRoute . '/index');
         }
 
-        if (!empty($this->input->post('apply'))) {
-            $this->session->set_userdata('apply_rm', 'apply_rm');
-            $this->session->set_userdata($filterPrefix . 'charge', $selected_charge);
-            $this->session->set_userdata($filterPrefix . 'billing', $selected_billing);
-            $this->session->set_userdata($filterPrefix . 'status', $selected_status);
-            $this->session->set_userdata($filterPrefix . 'service', $selected_service);
-            $this->session->set_userdata($filterPrefix . 'customer', $selected_customer);
+        if (!empty($this->masterPost('apply'))) {
+            session()->set('apply_rm', 'apply_rm');
+            session()->set($filterPrefix . 'charge', $selected_charge);
+            session()->set($filterPrefix . 'billing', $selected_billing);
+            session()->set($filterPrefix . 'status', $selected_status);
+            session()->set($filterPrefix . 'service', $selected_service);
+            session()->set($filterPrefix . 'customer', $selected_customer);
         }
 
-        $filter_charge  = $this->session->userdata($filterPrefix . 'charge');
-        $filter_billing = $this->session->userdata($filterPrefix . 'billing');
-        $filter_status  = $this->session->userdata($filterPrefix . 'status');
-        $filter_service = $this->session->userdata($filterPrefix . 'service');
-        $filter_customer = $this->session->userdata($filterPrefix . 'customer');
+        $filter_charge  = session()->get($filterPrefix . 'charge');
+        $filter_billing = session()->get($filterPrefix . 'billing');
+        $filter_status  = session()->get($filterPrefix . 'status');
+        $filter_service = session()->get($filterPrefix . 'service');
+        $filter_customer = session()->get($filterPrefix . 'customer');
         $condition = $this->master
             ? "COALESCE(rate_modifier.customer_id, '') REGEXP '^[0,[:space:]]*$'"
             : "rate_modifier.customer_id REGEXP '(^|,)[[:space:]]*0*[1-9][0-9]*[[:space:]]*(,|$)'";
@@ -76,7 +78,7 @@ class RateModifier extends Secure {
             $condition .= " AND rate_modifier.status = " . $this->db->escape($filter_status);
         }
         if (!empty($filter_service)) {
-            $service_rows = $this->db->select('id')->like('name', $filter_service)->get('service')->result();
+            $service_rows = $this->db->select('id')->like('name', $filter_service)->get('service')->getResult();
             $service_ids = array_map(function ($row) { return (int) $row->id; }, $service_rows);
             if (empty($service_ids)) {
                 $condition .= " AND 1=0";
@@ -95,7 +97,7 @@ class RateModifier extends Secure {
                     OR last LIKE ?
                     OR CONCAT_WS(' ', first, last) LIKE ?",
                 array_fill(0, 5, $customer_like)
-            )->result();
+            )->getResult();
             $customer_ids = array_map(function ($row) { return (int) $row->id; }, $customer_rows);
             if (empty($customer_ids)) {
                 $condition .= " AND 1=0";
@@ -106,17 +108,17 @@ class RateModifier extends Secure {
         }
 
         // Pagination
-        $config["base_url"] = base_url($this->modifierRoute . '/index');
+        $config["base_url"] = site_url($this->modifierRoute . '/index');
         $config["total_rows"] = $this->supportmodel->getRows('rate_modifier', $condition);
         $config["per_page"] = 10;
         $config["uri_segment"] = 4;
 
-        $this->pagination->initialize($config);
+        $this->masterPagination($config);
 
-        $page = ($this->uri->segment(4)) ? $this->uri->segment(4) : 0;
+        $page = ($this->masterSegment(4)) ? $this->masterSegment(4) : 0;
 
         $data["count"]  = $count;
-        $data["links"]  = $this->pagination->create_links();
+        $data["links"]  = $this->masterLinks();
 
         // IMPORTANT FIX
         $data['code'] = $this->supportmodel->getRateModifiers($config["per_page"], $page, $condition);
@@ -129,7 +131,7 @@ class RateModifier extends Secure {
         $data['customer_map'] = [];
         if ($customerIds) {
             $customers = $this->db->select('id, username, code, first, last')
-                ->where_in('id', array_values($customerIds))->get('registration')->result();
+                ->where_in('id', array_values($customerIds))->get('registration')->getResult();
             foreach ($customers as $customer) {
                 $data['customer_map'][$customer->id] = [
                     'code' => $customer->code,
@@ -170,16 +172,16 @@ class RateModifier extends Secure {
         $data['selected_customer'] = $filter_customer;
 
 
-        $this->load->view('admin/header', ['page_title' => 'Rate Modifier']);
-        $this->load->view('admin/rate_modifier', $data);
-        $this->load->view('admin/footer');
+        $this->masterView('admin/header', ['page_title' => $this->master ? 'Rate Modifier Master' : 'Customer Rate Modifier']);
+        $this->masterView('admin/rate_modifier', $data);
+        return $this->masterView('admin/footer');
     }
 
 
     public function add()
     {
-        if (!in_array($this->master ? "Add Rate Modifier" : "Add Access Control", $GLOBALS['permission'])) {
-            return redirect("admin/login/dashboard");
+        if (! $this->hasMasterPermission()) {
+            return $this->masterRedirect("admin/login/dashboard");
         }
 
         $data = [
@@ -189,10 +191,10 @@ class RateModifier extends Secure {
             'vendors' => $this->supportmodel->select_rows( 'vendor', 'id,name', 'ASC', ['status' => 1] )
         ];
        
-        $this->load->view('admin/header');
+        $this->masterView('admin/header');
         $data['source'] = $this->assignmentSource;
-        $this->load->view('admin/add_rate_modifier', $data);
-        $this->load->view('admin/footer');
+        $this->masterView('admin/add_rate_modifier', $data);
+        return $this->masterView('admin/footer');
     }
 
 
@@ -213,38 +215,38 @@ class RateModifier extends Secure {
         ];
 
         foreach ($numberFields as $field) {
-            $this->form_validation->set_rules(
+            $this->form_validation->setRule(
                 $field,
                 ucwords(str_replace('_', ' ', $field)),
-                'numeric',
+                'permit_empty|numeric',
                 ['numeric' => 'The %s must be a valid number.']
             );
         }
 
-        $this->form_validation->set_rules('is_fuel_surcharge_applicable', 'Fuel Surcharge Applicable', 'required|in_list[0,1]');
-        $this->form_validation->set_rules(
+        $this->form_validation->setRule('is_fuel_surcharge_applicable', 'Fuel Surcharge Applicable', 'required|in_list[0,1]');
+        $this->form_validation->setRule(
             'rate_mod',
             'Rate Per',
             'required|integer|in_list[1,2,3,4,5,6,7,8]'
         );
 
-        $this->form_validation->set_rules(
+        $this->form_validation->setRule(
             'charge_id',
             'Charge',
             'required|integer'
         );
-        $this->form_validation->set_rules(
+        $this->form_validation->setRule(
             'billing_type',
             'Billing Type',
             'required'
         );
-        $this->form_validation->set_rules(
+        $this->form_validation->setRule(
             'status',
             'Status',
             'required|in_list[0,1]'
         );
 
-        $post = $this->input->post();
+        $post = $this->masterPost();
         $formRoute = $this->modifierRoute . ($editing ? '/edit/' . $editing->id : '/add');
         if ($this->assignmentSource) {
             $post['charge_id'] = $this->assignmentSource->charge_id;
@@ -252,10 +254,10 @@ class RateModifier extends Secure {
         } elseif ($this->master) {
             $post['customer_id'] = [];
         }
-        if ($this->form_validation->run() === FALSE) {
-            $this->session->set_flashdata('error', validation_errors());
-            $this->session->set_flashdata('error_class', 'alert-danger');
-            return redirect($formRoute);
+        if ($this->form_validation->run($this->masterPost()) === FALSE) {
+            session()->setFlashdata('error', implode(' ', $this->form_validation->getErrors()));
+            session()->setFlashdata('error_class', 'alert-danger');
+            return $this->masterRedirect($formRoute);
         }
 
         unset($post['submit']);
@@ -266,7 +268,7 @@ class RateModifier extends Secure {
             ->where('id', $chargeId)
             ->where('status', 1)
             ->get('charge')
-            ->row();
+            ->getRow();
         if (!$charge) {
             $errors[] = 'Please select a valid active charge.';
         }
@@ -333,9 +335,9 @@ class RateModifier extends Secure {
         }
 
         if (!empty($errors)) {
-            $this->session->set_flashdata('error', implode('<br>', $errors));
-            $this->session->set_flashdata('error_class', 'alert-danger');
-            return redirect($formRoute);
+            session()->setFlashdata('error', implode('<br>', $errors));
+            session()->setFlashdata('error_class', 'alert-danger');
+            return $this->masterRedirect($formRoute);
         }
 
         $data = [
@@ -375,13 +377,13 @@ class RateModifier extends Secure {
         if ($editing) {
             $this->db->trans_begin();
             $this->db->query('SELECT id FROM charge WHERE id = ? FOR UPDATE', [$chargeId]);
-            $current = $this->db->query('SELECT * FROM rate_modifier WHERE id = ? AND COALESCE(status,0) <> 2 FOR UPDATE', [$editing->id])->row();
+            $current = $this->db->query('SELECT * FROM rate_modifier WHERE id = ? AND COALESCE(status,0) <> 2 FOR UPDATE', [$editing->id])->getRow();
             $existing = $this->master ? $this->_find_import_modifier($chargeId, '') : null;
             if (!$current || ($this->_normalize_id_list($current->customer_id) === '') !== $this->master || ($existing && $existing->id != $editing->id)) {
                 $this->db->trans_rollback();
-                $this->session->set_flashdata('error', $this->master ? 'The master record is unavailable or the selected charge already has a master rate.' : 'The assigned rate is no longer available.');
-                $this->session->set_flashdata('error_class', 'alert-danger');
-                return redirect($formRoute);
+                session()->setFlashdata('error', $this->master ? 'The master record is unavailable or the selected charge already has a master rate.' : 'The assigned rate is no longer available.');
+                session()->setFlashdata('error_class', 'alert-danger');
+                return $this->masterRedirect($formRoute);
             }
             unset($data['created_date'], $data['customer_id']);
             $data['updated_date'] = date('Y-m-d H:i:s');
@@ -390,14 +392,14 @@ class RateModifier extends Secure {
                 $rows = $this->db->query(
                     'SELECT id, customer_id FROM rate_modifier WHERE charge_id = ? AND COALESCE(status,0) <> 2 ORDER BY id FOR UPDATE',
                     [$chargeId]
-                )->result();
+                )->getResult();
                 $this->moveCustomerAssignments($rows, explode(',', $this->_normalize_id_list($current->customer_id)), $editing->id);
             }
             $this->activitylogger->log('Rate Modifier', 'UPDATE', $editing->id, $current, $data);
             $saved = $this->db->trans_complete();
-            $this->session->set_flashdata('error', $saved ? 'Rate Modifier updated.' : 'Update failed.');
-            $this->session->set_flashdata('error_class', $saved ? 'alert-success' : 'alert-danger');
-            return redirect($saved ? $this->modifierRoute : $formRoute);
+            session()->setFlashdata('error', $saved ? 'Rate Modifier updated.' : 'Update failed.');
+            session()->setFlashdata('error_class', $saved ? 'alert-success' : 'alert-danger');
+            return $this->masterRedirect($saved ? $this->modifierRoute : $formRoute);
         }
 
         if ($this->assignmentSource) {
@@ -405,7 +407,7 @@ class RateModifier extends Secure {
             $rows = $this->db->query(
                 'SELECT id, customer_id FROM rate_modifier WHERE charge_id = ? AND COALESCE(status,0) <> 2 ORDER BY id FOR UPDATE',
                 [$chargeId]
-            )->result();
+            )->getResult();
             $validSource = false;
             foreach ($rows as $row) {
                 if ($row->id == $this->assignmentSource->id && $this->_normalize_id_list($row->customer_id) === '') {
@@ -419,9 +421,9 @@ class RateModifier extends Secure {
                 $this->activitylogger->log('Rate Modifier', 'INSERT', $newId, null, $data);
             }
             $saved = $this->db->trans_complete() && $validSource;
-            $this->session->set_flashdata('error', $saved ? 'Rate modifier assigned to selected customers.' : 'Assignment could not be saved.');
-            $this->session->set_flashdata('error_class', $saved ? 'alert-success' : 'alert-danger');
-            return redirect($this->modifierRoute);
+            session()->setFlashdata('error', $saved ? 'Rate modifier assigned to selected customers.' : 'Assignment could not be saved.');
+            session()->setFlashdata('error_class', $saved ? 'alert-success' : 'alert-danger');
+            return $this->masterRedirect($this->modifierRoute);
         }
 
         // Use the same charge/customer matching as CSV import. This updates
@@ -459,36 +461,36 @@ class RateModifier extends Secure {
                     $oldData,
                     $updateData
                 );
-                $this->session->set_flashdata('error', 'Rate Modifier updated successfully.');
-                $this->session->set_flashdata('error_class', 'alert-success');
+                session()->setFlashdata('error', 'Rate Modifier updated successfully.');
+                session()->setFlashdata('error_class', 'alert-success');
             } else {
-                $this->session->set_flashdata('error', 'Failed to update Rate Modifier.');
-                $this->session->set_flashdata('error_class', 'alert-danger');
+                session()->setFlashdata('error', 'Failed to update Rate Modifier.');
+                session()->setFlashdata('error_class', 'alert-danger');
             }
-            return redirect($this->modifierRoute . '/');
+            return $this->masterRedirect($this->modifierRoute . '/');
         }
 
         if ($this->supportmodel->insert('rate_modifier', $data)) {
             $activityData = [
-                'user_id' => $this->session->userdata('user_id'),
-                'user_name' => $this->session->userdata('admin_user')->userName, 
+                'user_id' => session()->get('admin_login_id'),
+                'user_name' => session()->get('admin_user')->userName,
                 'module_name' => 'Rate Modifier',
                 'action_type' => 'INSERT',
                 'old_data' => null,
                 'new_data' => json_encode($post),
-                'ip_address' => $this->input->ip_address(),
+                'ip_address' => $this->request->getIPAddress(),
                 'created_at' => date('Y-m-d H:i:s')
             ];
             
             $this->supportmodel->save_activity_log($activityData);
              
-            $this->session->set_flashdata('error','Successfully Added.');
-            $this->session->set_flashdata('error_class','alert-success');
-            return redirect($this->modifierRoute . '/');
+            session()->setFlashdata('error','Successfully Added.');
+            session()->setFlashdata('error_class','alert-success');
+            return $this->masterRedirect($this->modifierRoute . '/');
         } else {
-            $this->session->set_flashdata('error','Failed To Add.');
-            $this->session->set_flashdata('error_class','alert-danger');
-            return redirect($this->modifierRoute . '/add');
+            session()->setFlashdata('error','Failed To Add.');
+            session()->setFlashdata('error_class','alert-danger');
+            return $this->masterRedirect($this->modifierRoute . '/add');
         }
     }
     
@@ -667,29 +669,29 @@ class RateModifier extends Secure {
 
     private function canDeleteModifier()
     {
-        return (int) ($this->session->userdata('admin_user')->role ?? 0) === 1
+        return (int) (session()->get('admin_user')->role ?? 0) === 1
             && in_array('Delete Rate Modifier', $GLOBALS['permission'], true);
     }
 
     public function delete()
     {
         if (!$this->canDeleteModifier()) {
-            show_error('Access denied', 403);
+            return $this->response->setStatusCode(403)->setBody('Access denied');
         }
-        if ($this->input->method() !== 'post') {
-            show_error('POST required', 405);
+        if (strtolower($this->request->getMethod()) !== 'post') {
+            return $this->response->setStatusCode(405)->setBody('POST required');
         }
-        $id = $this->input->post('id');
+        $id = $this->masterPost('id');
         $oldData = $this->modifierRow($id);
         if (!$this->supportmodel->update('rate_modifier', ['status' => 2], $id)) {
-            $this->session->set_flashdata('error', 'Unable to delete the rate modifier.');
-            $this->session->set_flashdata('error_class', 'alert-danger');
-            return redirect($this->modifierRoute);
+            session()->setFlashdata('error', 'Unable to delete the rate modifier.');
+            session()->setFlashdata('error_class', 'alert-danger');
+            return $this->masterRedirect($this->modifierRoute);
         }
         $this->activitylogger->log('Rate Modifier', 'DELETE', $id, $oldData, ['status' => 2]);
-        $this->session->set_flashdata('error','Rate modifier deleted.');
-        $this->session->set_flashdata('error_class','alert-success');
-        return redirect($this->modifierRoute . '/');
+        session()->setFlashdata('error','Rate modifier deleted.');
+        session()->setFlashdata('error_class','alert-success');
+        return $this->masterRedirect($this->modifierRoute . '/');
     }
     
     public function edit($id)
@@ -705,33 +707,33 @@ class RateModifier extends Secure {
         $data['vendors'] = $this->supportmodel->select_rows('vendor', 'id,name', 'ASC', ['status' => 1]);
         $data['source'] = $data['row'];
         $data['editing'] = true;
-        $this->load->view('admin/header', ['page_title' => 'Edit Rate Modifier']);
-        $this->load->view('admin/add_rate_modifier', $data);
-        $this->load->view('admin/footer');
+        $this->masterView('admin/header', ['page_title' => 'Edit Rate Modifier']);
+        $this->masterView('admin/add_rate_modifier', $data);
+        return $this->masterView('admin/footer');
     }
 
     public function update($id)
     {
-        $this->load->library('form_validation');
+        $this->masterLibrary('form_validation');
 
         return $this->saveFullForm($this->modifierRow($id));
     }
 
     public function import()
     {
-        if (!$this->input->post('importSubmit')) {
-            redirect($this->modifierRoute);
+        if (!$this->masterPost('importSubmit')) {
+            return $this->masterRedirect($this->modifierRoute);
         }
 
         /* ================= FILE CHECK ================= */
 
-        if (!isset($_FILES['file']) || $_FILES['file']['error'] != 0) {
-            $this->session->set_flashdata('error', 'Please choose a CSV file before clicking Import.');
-            $this->session->set_flashdata('error_class', 'alert-danger');
-            redirect($this->modifierRoute);
+        if (! $this->masterCsvUpload()) {
+            session()->setFlashdata('error', 'Please choose a CSV file before clicking Import.');
+            session()->setFlashdata('error_class', 'alert-danger');
+            return $this->masterRedirect($this->modifierRoute);
         }
 
-        $filePath = $_FILES['file']['tmp_name'];
+        $filePath = $this->masterCsvUpload()->getTempName();
 
         /* ================= REMOVE BOM ================= */
 
@@ -744,9 +746,9 @@ class RateModifier extends Secure {
         $csv = array_map('str_getcsv', file($filePath));
 
         if (empty($csv) || count($csv) < 2) {
-            $this->session->set_flashdata('error', 'The CSV file is empty or has no data rows. Please download a fresh sample file.');
-            $this->session->set_flashdata('error_class', 'alert-danger');
-            redirect($this->modifierRoute);
+            session()->setFlashdata('error', 'The CSV file is empty or has no data rows. Please download a fresh sample file.');
+            session()->setFlashdata('error_class', 'alert-danger');
+            return $this->masterRedirect($this->modifierRoute);
         }
 
         /* ================= NORMALIZE HEADER ================= */
@@ -794,13 +796,13 @@ class RateModifier extends Secure {
         $missingHeaders = array_diff($requiredHeaders, $header);
         if (!empty($missingHeaders)) {
             $missingHeaderLabels = array_map([$this, '_import_field_label'], $missingHeaders);
-            $this->session->set_flashdata(
+            session()->setFlashdata(
                 'error',
                 'CSV format is incorrect. Missing column(s): ' . implode(', ', $missingHeaderLabels)
                 . '. Please use the latest downloaded sample file.'
             );
-            $this->session->set_flashdata('error_class', 'alert-danger');
-            redirect($this->modifierRoute);
+            session()->setFlashdata('error_class', 'alert-danger');
+            return $this->masterRedirect($this->modifierRoute);
         }
 
         $csvData = [];
@@ -957,7 +959,7 @@ class RateModifier extends Secure {
             $chargeName = $value('charge_name');
             $charge = $this->db->where('name', $chargeName)
                             ->get('charge')
-                            ->row();
+                            ->getRow();
 
             if (!$charge) {
                 $recordError($row, $rowNo, "Charge name '{$chargeName}' was not found. Please select a valid active charge name.");
@@ -1289,7 +1291,7 @@ class RateModifier extends Secure {
         }
         fclose($output);
 
-        $fileurl = base_url($this->modifierRoute . '/download_import_report/' . $filename);
+        $fileurl = site_url($this->modifierRoute . '/download_import_report/' . $filename);
 
         if (!empty($errors)) {
             $duplicateMessage = $removedDuplicateCount > 0
@@ -1298,12 +1300,12 @@ class RateModifier extends Secure {
             if ($removedBlankModifierCount > 0) {
                 $duplicateMessage .= "<b>Duplicate blank-customer rows removed:</b> {$removedBlankModifierCount}<br>";
             }
-            $this->session->set_flashdata(
+            session()->setFlashdata(
                 'error',
                 "<b>Imported:</b> {$insertCount}<br><b>Updated:</b> {$updateCount}<br>"
                 . $duplicateMessage . "<b>Errors:</b><br>" . implode('<br>', $errors)
             );
-            $this->session->set_flashdata('error_class', 'alert-danger');
+            session()->setFlashdata('error_class', 'alert-danger');
         } else {
             $duplicateMessage = $removedDuplicateCount > 0
                 ? ", {$removedDuplicateCount} duplicate customer code(s) removed from older rows"
@@ -1311,38 +1313,39 @@ class RateModifier extends Secure {
             if ($removedBlankModifierCount > 0) {
                 $duplicateMessage .= ", {$removedBlankModifierCount} duplicate blank-customer row(s) removed";
             }
-            $this->session->set_flashdata(
+            session()->setFlashdata(
                 'error',
                 "CSV Imported Successfully ({$insertCount} new, {$updateCount} updated rows{$duplicateMessage})"
             );
-            $this->session->set_flashdata('error_class', 'alert-success');
+            session()->setFlashdata('error_class', 'alert-success');
         }
 
         echo "
         <script>
             window.location.href = '" . $fileurl . "';
             setTimeout(function() {
-                window.location.href = '" . base_url($this->modifierRoute) . "';
+                window.location.href = '" . site_url($this->modifierRoute) . "';
             }, 2000);
         </script>
         ";
-        exit;
+
+        return;
     }
 
     public function download_import_report($filename = '')
     {
         $filename = basename((string) $filename);
         if (!preg_match('/^' . ($this->master ? 'RateModifierMaster' : 'RateModifier') . '_Import_Result_[0-9]{8}_[0-9]{6}\.csv$/', $filename)) {
-            show_404();
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
 
         $filepath = FCPATH . 'uploads/rate_modifier_report/' . $filename;
         if (!is_file($filepath)) {
-            show_404();
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
 
-        $this->load->helper('download');
-        force_download($filepath, null);
+
+        return $this->masterDownload($filepath, null);
     }
 
     private function _manual_number_value($post, $field)
@@ -1363,8 +1366,8 @@ class RateModifier extends Secure {
         }
 
         foreach (['Y-m-d', 'd-m-Y', 'd/m/Y', 'd.m.Y'] as $format) {
-            $parsedDate = DateTime::createFromFormat('!' . $format, $date);
-            $dateErrors = DateTime::getLastErrors();
+            $parsedDate = \DateTime::createFromFormat('!' . $format, $date);
+            $dateErrors = \DateTime::getLastErrors();
             $hasDateErrors = is_array($dateErrors)
                 && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0);
 
@@ -1394,7 +1397,7 @@ class RateModifier extends Secure {
                 ->select('id')
                 ->where('status', 1)
                 ->get($table)
-                ->result_array();
+                ->getResultArray();
             return array_map('intval', array_column($rows, 'id'));
         }
 
@@ -1416,7 +1419,7 @@ class RateModifier extends Secure {
             ->where('status', 1)
             ->where_in('id', $ids)
             ->get($table)
-            ->result_array();
+            ->getResultArray();
         $foundIds = array_map('intval', array_column($rows, 'id'));
 
         if (count($foundIds) !== count($ids)) {
@@ -1512,7 +1515,7 @@ class RateModifier extends Secure {
             ->where('charge_id', $chargeId)
             ->order_by('id', 'ASC')
             ->get('rate_modifier')
-            ->result();
+            ->getResult();
 
         // A blank customer code is a valid global/default modifier. Match it
         // explicitly before checking customer-specific rows. This keeps a
@@ -1529,7 +1532,7 @@ class RateModifier extends Secure {
                 ->group_end()
                 ->order_by('id', 'ASC')
                 ->get('rate_modifier')
-                ->row();
+                ->getRow();
 
             if ($blankModifier) {
                 return $blankModifier;
@@ -1587,7 +1590,7 @@ class RateModifier extends Secure {
             ->where('charge_id', $chargeId)
             ->where('id !=', $keepId)
             ->get('rate_modifier')
-            ->result();
+            ->getResult();
 
         foreach ($modifiers as $modifier) {
             $modifierCustomerIds = $this->_normalize_id_list($modifier->customer_id ?? '');
@@ -1627,7 +1630,7 @@ class RateModifier extends Secure {
             ->where('charge_id', $chargeId)
             ->where('id !=', $keepId)
             ->get('rate_modifier')
-            ->result();
+            ->getResult();
 
         foreach ($modifiers as $modifier) {
             if ($this->_normalize_id_list($modifier->customer_id ?? '') !== '') {
@@ -1737,7 +1740,7 @@ class RateModifier extends Secure {
             ->select($codeField)
             ->where_in($codeField, $codeList)
             ->get($table)
-            ->result_array();
+            ->getResultArray();
 
         $foundCodes = [];
         foreach ($rows as $row) {
@@ -1757,8 +1760,8 @@ class RateModifier extends Secure {
         }
 
         foreach (['d-m-Y', 'd/m/Y', 'd.m.Y', 'd-m-y', 'd/m/y', 'd.m.y'] as $format) {
-            $parsedDate = DateTime::createFromFormat($format, $date);
-            $dateErrors = DateTime::getLastErrors();
+            $parsedDate = \DateTime::createFromFormat($format, $date);
+            $dateErrors = \DateTime::getLastErrors();
             $hasDateErrors = is_array($dateErrors)
                 && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0);
 
@@ -1771,7 +1774,7 @@ class RateModifier extends Secure {
         if (ctype_digit($date) && strlen($date) >= 5) {
             $serial = (int) $date;
             if ($serial > 0) {
-                $parsedDate = (new DateTime('1899-12-30'))->modify("+{$serial} days");
+                $parsedDate = (new \DateTime('1899-12-30'))->modify("+{$serial} days");
                 return $parsedDate->format('d-m-Y');
             }
         }
@@ -1820,13 +1823,13 @@ class RateModifier extends Secure {
 
     private function _valid_date_dmy($date)
     {
-        $d = DateTime::createFromFormat('d-m-Y', $date);
+        $d = \DateTime::createFromFormat('d-m-Y', $date);
         return $d && $d->format('d-m-Y') === $date;
     }
 
     private function _convert_dmy_to_ymd($date)
     {
-        return DateTime::createFromFormat('d-m-Y', $date)->format('Y-m-d');
+        return \DateTime::createFromFormat('d-m-Y', $date)->format('Y-m-d');
     }
 
     private function _format_export_date($date)
@@ -1837,12 +1840,12 @@ class RateModifier extends Secure {
         }
 
         $datePart = substr($date, 0, 10);
-        $parsedDate = DateTime::createFromFormat('Y-m-d', $datePart);
+        $parsedDate = \DateTime::createFromFormat('Y-m-d', $datePart);
         if ($parsedDate && $parsedDate->format('Y-m-d') === $datePart) {
             return "'" . $parsedDate->format('d-m-Y');
         }
 
-        $parsedDate = DateTime::createFromFormat('d-m-Y', $datePart);
+        $parsedDate = \DateTime::createFromFormat('d-m-Y', $datePart);
         return ($parsedDate && $parsedDate->format('d-m-Y') === $datePart)
             ? "'" . $parsedDate->format('d-m-Y')
             : '';
@@ -1864,12 +1867,12 @@ class RateModifier extends Secure {
     }
 
     public function export_sample_rate(){
-        $this->load->helper('download');
+
         $file_path = FCPATH . 'assets/sample-rate-modifier.csv';
         if (!file_exists($file_path)) {
-            $this->session->set_flashdata('error', 'Some thing went wrong. Please try again.');
-            $this->session->set_flashdata('error_class','alert-danger');
-            redirect('admin/charge');
+            session()->setFlashdata('error', 'Some thing went wrong. Please try again.');
+            session()->setFlashdata('error_class','alert-danger');
+            return $this->masterRedirect($this->modifierRoute);
         }
 
         $template_handle = fopen($file_path, 'rb');
@@ -1879,9 +1882,9 @@ class RateModifier extends Secure {
         }
 
         if (!$headers) {
-            $this->session->set_flashdata('error', 'Some thing went wrong. Please try again.');
-            $this->session->set_flashdata('error_class','alert-danger');
-            redirect('admin/charge');
+            session()->setFlashdata('error', 'Some thing went wrong. Please try again.');
+            session()->setFlashdata('error_class','alert-danger');
+            return $this->masterRedirect($this->modifierRoute);
         }
 
         // Include every active charge. Only a matching rate_modifier row
@@ -1900,7 +1903,7 @@ class RateModifier extends Secure {
             ->order_by('c.id', 'ASC')
             ->order_by('rm.id', 'ASC')
             ->get()
-            ->result();
+            ->getResult();
 
         $output = fopen('php://temp', 'r+');
         fputcsv($output, $headers);
@@ -1960,7 +1963,7 @@ class RateModifier extends Secure {
         $csv = stream_get_contents($output);
         fclose($output);
 
-        force_download('sample-rate-modifier.csv', $csv);
+        return $this->masterDownload('sample-rate-modifier.csv', $csv);
     }
 
     private function getIdsByCodes($table, $codeField, $codes)
@@ -1975,7 +1978,7 @@ class RateModifier extends Secure {
             return '';
         }
 
-        $rows = $this->db ->select('id') ->where_in($codeField, $codeArr) ->get($table) ->result();
+        $rows = $this->db ->select('id') ->where_in($codeField, $codeArr) ->get($table) ->getResult();
         if (count($rows) !== count(array_unique($codeArr))) {
             return false;
         }
@@ -1997,9 +2000,145 @@ class RateModifier extends Secure {
             ->select($codeField)
             ->where_in('id', $idList)
             ->get($table)
-            ->result_array();
+            ->getResultArray();
 
         return implode(',', array_column($rows, $codeField));
     }
 
+
+    public function export_all()
+    {
+        if ($this->master) {
+            if (! $this->hasMasterPermission()) {
+                return $this->response->setStatusCode(403)->setBody('Access denied');
+            }
+            $this->db->where("COALESCE(rm.customer_id, '') REGEXP '^[0,[:space:]]*$'", null, false);
+        }
+        if (! $this->master) {
+            $this->db->where("rm.customer_id REGEXP '(^|,)[[:space:]]*0*[1-9][0-9]*[[:space:]]*(,|$)'", null, false);
+        }
+        $this->db->select('rm.*,c.name AS charge_name');
+        $this->db->from('rate_modifier rm');
+        $this->db->where('COALESCE(rm.status,0) <> 2', null, false);
+        $this->db->join('charge c', 'c.id = rm.charge_id', 'left');
+        $this->db->order_by('rm.id', 'DESC');
+
+        $data = $this->db->get()->getResult();
+
+        $filename = 'RateModifier_' . date('Ymd_His') . '.csv';
+
+        $output = fopen('php://temp', 'w+');
+
+        /* ================= CSV HEADER ================= */
+
+        fputcsv($output, [
+            '#',
+            'charge_name',
+            'billing_type',
+            'fixed_amount',
+            'min_amount',
+            'percentage_on_freight',
+            'percentage_on_shipment_value',
+            'min_chargeable_weight',
+            'max_chargeable_weight',
+            'min_actual_weight',
+            'max_actual_weight',
+            'min_volume_weight',
+            'max_volume_weight',
+            'min_no_of_boxes',
+            'max_no_of_boxes',
+            'min_per_box_actual_weight',
+            'max_per_box_actual_weight',
+            'min_dimension',
+            'max_dimension',
+            'is_origin_oda',
+            'is_destination_oda',
+            'is_fuel_surcharge_applicable',
+            'min_dimension_per_pcs',
+            'max_dimension_per_pcs',
+            'customer_code',
+            'service_code',
+            'vendor_code',
+            'effective_from',
+            'effective_to',
+            'rate_mode',
+            'status'
+        ]);
+
+        /* ================= RATE MODE MAP ================= */
+
+        $rateModeMap = [
+            1 => 'RATE PER PCS',
+            2 => 'RATE PER KG',
+            3 => 'RATE PER HALF KG',
+            4 => 'RATE MIN PER BOX WEIGHT',
+            5 => 'RATE PER UNIT TYPE',
+            6 => 'RATE PER TOTAL AWB',
+            7 => 'RATE PER TOTAL BAGS',
+            8 => 'RATE MONTHLY TOTAL BAGS'
+        ];
+
+        /* ================= DATA ROWS ================= */
+
+        $i = 1;
+        foreach ($data as $row) {
+            if($row->effective_to == '0000-00-00' || $row->effective_to == ''){
+                $row->effective_to = '';
+            }
+            $customer_codes = '';
+            if (!empty($row->customer_id)) {
+                $customers = $this->db ->select('code') ->where_in('id', explode(',', $row->customer_id))->get('registration')->getResultArray();
+                $customer_codes = implode(',', array_column($customers, 'code'));
+            }
+            $service_codes = '';
+            if (!empty($row->service_id)) {
+                $services = $this->db ->select('code') ->where_in('id', explode(',', $row->service_id))->get('service')->getResultArray();
+                $service_codes = implode(',', array_column($services, 'code'));
+            }
+            $vendor_codes = '';
+            if (!empty($row->vendor_id)) {
+                $vendors = $this->db ->select('code') ->where_in('id', explode(',', $row->vendor_id))->get('vendor')->getResultArray();
+                $vendor_codes = implode(',', array_column($vendors, 'code'));
+            }
+            fputcsv($output, [
+                $i++,
+                $row->charge_name ?? '',
+                $row->billing_type ?? '',
+                $row->fixed_amount ?? '',
+                $row->min_amount ?? '',
+                $row->percentage_on_freight ?? '',
+                $row->percentage_on_shipment_value ?? '',
+                $row->min_chargeable_weight ?? '',
+                $row->max_chargeable_weight ?? '',
+                $row->min_actual_weight ?? '',
+                $row->max_actual_weight ?? '',
+                $row->min_volume_weight ?? '',
+                $row->max_volume_weight ?? '',
+                $row->min_no_of_boxes ?? '',
+                $row->max_no_of_boxes ?? '',
+                $row->min_per_box_actual_weight ?? '',
+                $row->max_per_box_actual_weight ?? '',
+                $row->min_dimension ?? '',
+                $row->max_dimension ?? '',
+                ($row->is_origin_oda == 1) ? "TRUE" : "FALSE",
+                ($row->is_destination_oda == 1) ? "TRUE" : "FALSE",
+                $row->is_fuel_surcharge_applicable ? "Yes" : "No",
+                ($row->min_dimension_per_pcs  == 1)  ? "TRUE" : "FALSE",
+                ($row->max_dimension_per_pcs  == 1)  ? "TRUE" : "FALSE",
+                $customer_codes,
+                $service_codes,
+                $vendor_codes,
+                !empty($row->effective_from)
+                    ? "'" . date('d-m-Y', strtotime($row->effective_from))
+                    : '',
+                !empty($row->effective_to)
+                    ? "'" . date('d-m-Y', strtotime($row->effective_to))
+                    : '',
+                $rateModeMap[$row->rate_mod] ?? '',
+                ($row->status == 1 ? 'Active' : 'Inactive')
+            ]);
+        }
+
+        return $this->masterCsvResponse($output, $filename);
+    }
 }

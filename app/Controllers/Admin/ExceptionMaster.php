@@ -1,27 +1,28 @@
-<?php include 'Secure.php';
-class ExceptionMaster extends Secure{
-    function __construct() {  parent::__construct(); }
+<?php
 
+namespace App\Controllers\Admin;
+class ExceptionMaster extends MasterController
+{
     public function index($count = 0)
     {
-        if (!in_array("Add Access Control", $GLOBALS['permission'])) {
-            return redirect("admin/login/dashboard");
+        if (! $this->hasMasterPermission()) {
+            return $this->masterRedirect("admin/login/dashboard");
         }
 
-        $selected_status_code = $this->input->post('status_code');
-        $selected_desc        = $this->input->post('desc');
-        $selected_is_ndr      = $this->input->post('is_ndr');
+        $selected_status_code = $this->masterPost('status_code');
+        $selected_desc        = $this->masterPost('desc');
+        $selected_is_ndr      = $this->masterPost('is_ndr');
 
-        if (!empty($this->input->post('apply'))) {
+        if (!empty($this->masterPost('apply'))) {
 
-            $this->session->set_userdata('filter_status_code', $selected_status_code); 
-            $this->session->set_userdata('filter_desc', $selected_desc);
-            $this->session->set_userdata('filter_is_ndr', $selected_is_ndr);
+            session()->set('filter_exception_status_code', $selected_status_code);
+            session()->set('filter_exception_desc', $selected_desc);
+            session()->set('filter_exception_is_ndr', $selected_is_ndr);
         }
 
-        $filter_status_code = $this->session->userdata('filter_status_code');
-        $filter_desc        = $this->session->userdata('filter_desc');
-        $filter_is_ndr      = $this->session->userdata('filter_is_ndr');
+        $filter_status_code = session()->get('filter_exception_status_code');
+        $filter_desc        = session()->get('filter_exception_desc');
+        $filter_is_ndr      = session()->get('filter_exception_is_ndr');
 
         $condition = "1=1";
 
@@ -32,25 +33,25 @@ class ExceptionMaster extends Secure{
         }
 
         if (!empty($filter_desc)) {
-            $condition .= " AND `desc` LIKE '%".$filter_desc."%'";
+            $condition .= " AND `desc` LIKE " . $this->db->escape('%' . (string) $filter_desc . '%');
         }
 
         if ($filter_is_ndr != '') {
-            $condition .= " AND is_ndr = '".$filter_is_ndr."'";
+            $condition .= " AND is_ndr = " . $this->db->escape((string) $filter_is_ndr);
         }
 
         $config = array();
-        $config["base_url"] = base_url("admin/exceptionMaster/index");
+        $config["base_url"] = site_url("admin/exceptionMaster/index");
         $config["total_rows"] = $this->supportmodel->getRows('exception_master', $condition);
         $config["per_page"] = 10;
         $config["uri_segment"] = 4;
 
-        $this->pagination->initialize($config);
+        $this->masterPagination($config);
 
-        $page = ($this->uri->segment(4)) ? $this->uri->segment(4) : 0;
+        $page = ($this->masterSegment(4)) ? $this->masterSegment(4) : 0;
 
         $data["count"] = $count;
-        $data["links"] = $this->pagination->create_links();
+        $data["links"] = $this->masterLinks();
 
         $data['code'] = $this->supportmodel->show_limit( 'exception_master', $config["per_page"], $page, 'DESC', $condition );
 
@@ -58,41 +59,41 @@ class ExceptionMaster extends Secure{
         $data['selected_desc'] = $filter_desc;
         $data['selected_is_ndr'] = $filter_is_ndr;
 
-        $this->load->view('admin/header', ['page_title' => 'Exception Master']);
-        $this->load->view('admin/exception_master', $data);
-        $this->load->view('admin/footer');
+        $this->masterView('admin/header', ['page_title' => 'Exception Master']);
+        $this->masterView('admin/exception_master', $data);
+        return $this->masterView('admin/footer');
     }  
 
     public function reset_filter()
     {
-        $this->session->unset_userdata([
-            'filter_status_code',
-            'filter_desc',
-            'filter_is_ndr'
+        session()->remove([
+            'filter_exception_status_code',
+            'filter_exception_desc',
+            'filter_exception_is_ndr'
         ]);
 
-        return redirect('admin/exceptionMaster/index');
+        return $this->masterRedirect('admin/exceptionMaster/index');
     }
 
     public function add()
     {
-        if (!in_array("Add Access Control", $GLOBALS['permission'])) {
-            return redirect("admin/login/dashboard");
+        if (! $this->hasMasterPermission()) {
+            return $this->masterRedirect("admin/login/dashboard");
         }
 
-        $this->load->view('admin/header', [
+        $this->masterView('admin/header', [
             'page_title' => 'Add Exception Master'
         ]);
 
-        $this->load->view('admin/add_exception_master');
+        $this->masterView('admin/add_exception_master');
 
-        $this->load->view('admin/footer');
+        return $this->masterView('admin/footer');
     }
 
 
     public function insert()
     {
-        $post = $this->input->post();
+        $post = $this->masterFields(['status_code','status_type','code_type','desc','is_ndr','create_ticket','ticket_department','ticket_priority','status']);
 
         unset($post['submit']);
 
@@ -100,11 +101,11 @@ class ExceptionMaster extends Secure{
 
         if ($record) {
 
-            $this->session->set_flashdata( 'error', 'Already inserted status code.' );
+            session()->setFlashdata( 'error', 'Already inserted status code.' );
 
-            $this->session->set_flashdata('error_class','alert-danger');
+            session()->setFlashdata('error_class','alert-danger');
 
-            return redirect('admin/exceptionMaster/add');
+            return $this->masterRedirect('admin/exceptionMaster/add');
         }
 
         // CHECKBOX VALUES
@@ -113,17 +114,17 @@ class ExceptionMaster extends Secure{
         $post['create_ticket'] = isset($post['create_ticket']) ? 1 : 0;
 
         // DROPDOWN VALUES
-        $post['ticket_department'] = $this->input->post('ticket_department');
+        $post['ticket_department'] = $this->masterPost('ticket_department');
 
-        $post['ticket_priority'] = $this->input->post('ticket_priority');
+        $post['ticket_priority'] = $this->masterPost('ticket_priority');
 
         // STATUS
-        $post['status'] = $this->input->post('status');
+        $post['status'] = $this->masterPost('status');
 
         // DATE & USER
         $post['created_at'] =  date('Y-m-d H:i:s');
 
-        //$post['updated_by'] = $this->session->userdata('login_id');
+        //$post['updated_by'] = session()->get('login_id');
 
         $exceptionId = $this->supportmodel->insert('exception_master', $post);
 
@@ -131,43 +132,43 @@ class ExceptionMaster extends Secure{
 
             $this->activitylogger->log('Exception Master', 'INSERT', $exceptionId, null, $post);
 
-           $this->session->set_flashdata( 'error', 'Successfully Added.' );
+           session()->setFlashdata( 'error', 'Successfully Added.' );
 
-            $this->session->set_flashdata('error_class','alert-success');
+            session()->setFlashdata('error_class','alert-success');
 
-            return redirect('admin/exceptionMaster/');
+            return $this->masterRedirect('admin/exceptionMaster/');
         }
 
         else {
 
-            $this->session->set_flashdata( 'error', 'Failed To Add.' );
+            session()->setFlashdata( 'error', 'Failed To Add.' );
 
-            $this->session->set_flashdata('error_class','alert-danger');
+            session()->setFlashdata('error_class','alert-danger');
 
-            return redirect('admin/exceptionMaster/add');
+            return $this->masterRedirect('admin/exceptionMaster/add');
         }
     }
 
     public function edit($id)
     {
-        if (!in_array("Add Access Control", $GLOBALS['permission'])) {
-            return redirect("admin/login/dashboard");
+        if (! $this->hasMasterPermission()) {
+            return $this->masterRedirect("admin/login/dashboard");
         }
 
-        $this->load->view('admin/header', [
+        $this->masterView('admin/header', [
             'page_title' => 'Edit Exception Master'
         ]);
 
         $data['exception'] = $this->supportmodel->find('exception_master', $id);
 
-        $this->load->view('admin/edit_exception_master',$data);
+        $this->masterView('admin/edit_exception_master',$data);
 
-        $this->load->view('admin/footer');
+        return $this->masterView('admin/footer');
     }
     
     public function update($id)
     {
-        $post = $this->input->post();
+        $post = $this->masterFields(['status_code','status_type','code_type','desc','is_ndr','create_ticket','ticket_department','ticket_priority','status']);
 
         unset($post['submit']);
 
@@ -190,7 +191,7 @@ class ExceptionMaster extends Secure{
         // UPDATED INFO
         $post['updated_at'] = date('Y-m-d H:i:s');
 
-        $post['updated_by'] = $this->session->userdata('admin_user')->id;  
+        $post['updated_by'] = session()->get('admin_user')->id;
       
         // UPDATE
         $oldData = $this->supportmodel->find('exception_master', $id);
@@ -200,25 +201,25 @@ class ExceptionMaster extends Secure{
 
             $this->activitylogger->log('Exception Master', 'UPDATE', $id, $oldData, $post);
 
-             $this->session->set_flashdata( 'error', 'Successfully Updated.' );
+             session()->setFlashdata( 'error', 'Successfully Updated.' );
 
-            $this->session->set_flashdata('error_class','alert-success');
+            session()->setFlashdata('error_class','alert-success');
 
-            return redirect('admin/exceptionMaster/');
+            return $this->masterRedirect('admin/exceptionMaster/');
         }
         else {
 
-            $this->session->set_flashdata( 'error', 'Failed To Update.' );
+            session()->setFlashdata( 'error', 'Failed To Update.' );
 
-            $this->session->set_flashdata('error_class','alert-danger');
+            session()->setFlashdata('error_class','alert-danger');
 
-            return redirect( 'admin/exceptionMaster/edit/'.$id );
+            return $this->masterRedirect( 'admin/exceptionMaster/edit/'.$id );
         }
     }
 
     public function delete()
     {
-        $id = (int)$this->input->post('id');
+        $id = (int)$this->masterPost('id');
         $oldData = $this->supportmodel->find('exception_master', $id);
         $deleted = $this->supportmodel->delete('exception_master', $id);
 
@@ -226,26 +227,26 @@ class ExceptionMaster extends Secure{
             $this->activitylogger->log('Exception Master', 'DELETE', $id, $oldData, null);
         }
 
-        $this->session->set_flashdata('error','Successfully Deleted.');
+        session()->setFlashdata('error','Successfully Deleted.');
 
-        $this->session->set_flashdata('error_class','alert-success');
+        session()->setFlashdata('error_class','alert-success');
 
-        return redirect('admin/exceptionMaster/');
+        return $this->masterRedirect('admin/exceptionMaster/');
     }
 
      public function import()
     {
-        if ($this->input->post('importSubmit')) {
+        if ($this->masterPost('importSubmit')) {
 
-            if (!isset($_FILES['file']) || $_FILES['file']['error'] != 0) {
+            if (! $this->masterCsvUpload()) {
 
-                $this->session->set_flashdata('error', 'No file uploaded.');
-                $this->session->set_flashdata('error_class', 'alert-danger');
+                session()->setFlashdata('error', 'No file uploaded.');
+                session()->setFlashdata('error_class', 'alert-danger');
 
-                return redirect('admin/exceptionMaster');
+                return $this->masterRedirect('admin/exceptionMaster');
             }
 
-            $filePath = $_FILES['file']['tmp_name'];
+            $filePath = $this->masterCsvUpload()->getTempName();
 
             $raw = file_get_contents($filePath);
 
@@ -257,10 +258,10 @@ class ExceptionMaster extends Secure{
 
             if (empty($csv) || count($csv) < 2) {
 
-                $this->session->set_flashdata('error', 'CSV file is empty.');
-                $this->session->set_flashdata('error_class', 'alert-danger');
+                session()->setFlashdata('error', 'CSV file is empty.');
+                session()->setFlashdata('error_class', 'alert-danger');
 
-                return redirect('admin/exceptionMaster');
+                return $this->masterRedirect('admin/exceptionMaster');
             }
 
             $header = array_map('trim', $csv[0]);
@@ -305,7 +306,7 @@ class ExceptionMaster extends Secure{
                     'status' => $status,
                     'created_at' => date('Y-m-d H:i:s'),
                     //'updated_at' => date('Y-m-d H:i:s'),
-                    //'updated_by' => $this->session->userdata('login_id')
+                    //'updated_by' => session()->get('login_id')
                 ];
 
                 $condition = [
@@ -344,41 +345,91 @@ class ExceptionMaster extends Secure{
                 $msg .= implode('<br>', $skipMsg);
             }
 
-            $this->session->set_flashdata('error', $msg);
-            $this->session->set_flashdata('error_class', 'alert-success');
+            session()->setFlashdata('error', $msg);
+            session()->setFlashdata('error_class', 'alert-success');
 
-            return redirect('admin/exceptionMaster');
+            return $this->masterRedirect('admin/exceptionMaster');
         }
 
-        return redirect('admin/exceptionMaster');
+        return $this->masterRedirect('admin/exceptionMaster');
     } 
  
     public function export_sample_exception_master()
     {
-        $this->load->helper('download');
+
 
         $file_path =
             FCPATH . 'assets/sample-import-exception-master.csv';
 
         if (file_exists($file_path)) {
 
-            force_download($file_path, NULL);
+            return $this->masterDownload($file_path, NULL);
 
         } else {
 
-            $this->session->set_flashdata(
+            session()->setFlashdata(
                 'error',
                 'Some thing went wrong. Please try again.'
             );
 
-            $this->session->set_flashdata(
+            session()->setFlashdata(
                 'error_class',
                 'alert-danger'
             );
 
-            return redirect('admin/exceptionMaster');
+            return $this->masterRedirect('admin/exceptionMaster');
         }
     }
 
+
+    public function export_all()
+    {
+        $data = $this->supportmodel->show('exception_master', $order = 'DESC');
+
+        $filename = 'ExceptionMaster_' . date('Ymd_His') . '.csv';
+
+        $output = fopen('php://temp', 'w+');
+
+        fputcsv($output, [
+            '#',
+            'Status Code',
+            'Description',
+            'Add In NDR',
+            'Create Ticket',
+            'Ticket Department',
+            'Ticket Priority',
+            'Status',
+            'Created At'
+        ]);
+
+        $i = 1;
+
+        foreach ($data as $row) {
+
+            fputcsv($output, [
+
+                $i++,
+
+                $row->status_code ?? '',
+
+                $row->desc ?? '',
+
+                ($row->is_ndr == 1) ? 'Yes' : 'No',
+
+                ($row->create_ticket == 1) ? 'Yes' : 'No',
+
+                $row->ticket_department ?? '',
+
+                $row->ticket_priority ?? '',
+
+                ($row->status == 1) ? 'Active' : 'Inactive',
+
+                $row->created_at ?? ''
+
+            ]);
+        }
+
+        return $this->masterCsvResponse($output, $filename);
+    }
 } 
  

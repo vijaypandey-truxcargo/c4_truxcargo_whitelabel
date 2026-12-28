@@ -4,7 +4,7 @@ function validate(form) {
 }
 </script>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
 
@@ -27,7 +27,7 @@ function validate(form) {
                     </button>
                 <?= form_open_multipart('admin/state/import_state', [
                     'style' => 'display:flex; align-items:center; gap:10px; margin:0;'
-                ]); ?>
+                ]); ?><?= csrf_field() ?>
 
                     <input type="file" name="file" class="form-control" style="max-width:200px;">
 
@@ -47,11 +47,11 @@ function validate(form) {
         <div class="row">
             <div class="col-lg-12">
                 <?php
-                $error = $this->session->flashdata('error');
-                $error_class = $this->session->flashdata('error_class');
+                $error = session()->getFlashdata('error');
+                $error_class = session()->getFlashdata('error_class');
                 if ($error): ?>
-                    <div class="alert alert-dismissible <?= $error_class; ?>">
-                        <strong><?= $error; ?></strong>
+                    <div class="alert alert-dismissible <?= esc($error_class) ?>">
+                        <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>', '<br/>', '<br />'], "\n", (string) $error)))) ?></strong>
                     </div>
                 <?php endif; ?>
             </div>
@@ -76,7 +76,7 @@ function validate(form) {
                         foreach ($code as $key): $count++; ?>
                             <tr class="active">
                                 <td><?= $count; ?></td>
-                                <td><?= $key->states; ?></td>
+                                <td><?= esc($key->states) ?></td>
                                 <td><?= $key->state_code ?? ''; ?></td>
                                 <td>
                                     <span class="<?= $key->status == 1 ? 'text-success' : 'text-danger'; ?>">
@@ -94,8 +94,8 @@ function validate(form) {
                                         <?php if (in_array("Delete State", $GLOBALS['permission'])): ?>
                                         <?= form_open('admin/state/delete_state', [
                                             'onsubmit' => 'return validate(this);'
-                                        ]); ?>
-                                            <?= form_hidden('id', $key->id); ?>
+                                        ]); ?><?= csrf_field() ?>
+                                            <?= form_hidden('id', (string) $key->id); ?>
                                             <?= form_submit([
                                                 'name' => 'submit',
                                                 'value' => 'Delete',
@@ -111,7 +111,7 @@ function validate(form) {
 
                 </table>
 
-                <p class="pagination"><?= $links; ?></p>
+                <?= $links; ?>
 
             </div>
 
@@ -121,11 +121,11 @@ function validate(form) {
 
 
 <script>
-document.getElementById('exportSampleBtn').addEventListener('click', function() {
-    window.location.href = "<?= base_url('admin/state/export_sample_state'); ?>";
+document.getElementById('exportSampleBtn')?.addEventListener('click', function() {
+    window.location.href = "<?= site_url('admin/state/export_sample_state'); ?>";
 });
 
-document.getElementById('exportBtn').addEventListener('click', function() {
-    window.location.href = "<?= base_url('admin/state/export_ticket_state'); ?>";
+document.getElementById('exportBtn')?.addEventListener('click', function() {
+    window.location.href = "<?= site_url('admin/state/export_ticket_state'); ?>";
 });
 </script>

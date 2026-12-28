@@ -1,5 +1,6 @@
+<style>.pickup-filter-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.pickup-filter-actions .btn{margin:0!important;white-space:nowrap}</style>
 <style>.On{color: green;} .Off{color: red}</style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
        
@@ -19,7 +20,7 @@
                     </button>
                 <?= form_open_multipart('admin/order/import_warehouse', [
                     'style' => 'display:flex; align-items:center; gap:10px; margin:0;'
-                ]); ?>
+                ]); ?><?= csrf_field() ?>
 
                     <input type="file" name="file" class="form-control" accept=".csv,text/csv" style="max-width:200px;">
 
@@ -33,8 +34,8 @@
  	  <div class="clearfix"></div>
  	   <div class="col-lg-12">
                 <?php
-                    $error = $this->session->flashdata('error');
-                    $error_class = $this->session->flashdata('error_class');
+                    $error = session()->getFlashdata('error');
+                    $error_class = session()->getFlashdata('error_class');
                     if ($error):
                 ?>
                 <div class="alert alert-dismissible <?= $error_class; ?>">
@@ -42,10 +43,10 @@
                 </div>
                 <?php endif; ?>
                 <?php if (!empty($import_result_download)): ?>
-                    <a class="btn btn-primary" id="downloadWarehouseImportResult" href="<?= base_url('admin/order/download_warehouse_import_result'); ?>">Download Result CSV</a>
+                    <a class="btn btn-primary" id="downloadWarehouseImportResult" href="<?= site_url('admin/order/download_warehouse_import_result'); ?>">Download Result CSV</a>
                     <script>
                         setTimeout(function () {
-                            window.location.href = <?= json_encode(base_url('admin/order/download_warehouse_import_result')); ?>;
+                            window.location.href = <?= json_encode(site_url('admin/order/download_warehouse_import_result')); ?>;
                         }, 2500);
                     </script>
                 <?php endif; ?>
@@ -53,33 +54,31 @@
 
             <div class="clearfix"></div>
             <div class="bs-example4" data-example-id="contextual-table">
-                <?= form_open('admin/order/warehouse');?>
+                <?= form_open('admin/order/warehouse');?><?= csrf_field() ?>
                 <div class="col-lg-3">
                   <p class="input-group">
                       <select class="form-control" name="login_id">
-                          <option value="All" <?php if($this->session->userdata('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
+                          <option value="All" <?php if(($filters['login_id'] ?? '')=='All'){echo 'selected="selected"';}?>>All Members</option>
                          <?php foreach ($customer as $key){ ?>
-                           <option value="<?php echo $key->id;?>" <?php if($this->session->userdata('login_id')==$key->id){echo 'selected="selected"';}?>><?= html_escape($key->first.' '.$key->last.' ('.$key->code.')'); ?> </option>
+                           <option value="<?php echo $key->id;?>" <?php if(($filters['login_id'] ?? '')==$key->id){echo 'selected="selected"';}?>><?= esc($key->first.' '.$key->last.' ('.$key->code.')'); ?> </option>
                          <?php }?>
                       </select>                     
                   </p>
                 </div> 
               <div class="col-lg-4">
                    <p class="input-group">
-                      <input type="text" class="form-control" id="customer" name="customer" value="<?= $this->session->userdata('customer');?>"  placeholder="Search by Warehouse, Customer Name, Phone no">
+                      <input type="text" class="form-control" id="customer" name="customer" value="<?= ($filters['customer'] ?? '');?>"  placeholder="Search by Warehouse, Customer Name, Phone no">
                   </p>                  
                </div>
                <div class="col-lg-3" id="apply">
-                  <p class="input-group">
+                  <p class="pickup-filter-actions">
                       <input type="submit" name="apply" value="Apply" class="btn btn-primary">
-                      <a href="<?= base_url('admin/order/warehouse/all'); ?>" class="btn btn-default" style="margin-left: 8px;">Reset</a>
+                      <a href="<?= site_url('admin/order/warehouse/all'); ?>" class="btn btn-default" style="margin-left: 8px;">Reset</a>
+                      <button class="btn btn-default" type="submit" form="pickup-report-warehouse"><i class="fa fa-download"></i> All Data</button>
                   </p>                  
                   </div> 
               <?= form_close();?>
-              <?= form_open('admin/order/report_warehouse',['target'=>'_blank'])?>
-                     <input type="hidden" name="condition" value="<?= $condition;?>">
-                     <button class="btn btn-default pull-right" style="margin-bottom: 12px" type="submit"><i class="fa fa-download"></i> All Data</button>
-                  <?= form_close();?>
+              <?= form_open('admin/order/report_warehouse',['target'=>'_blank','id'=>'pickup-report-warehouse'])?><?= csrf_field() ?><?= form_close();?>
               <div class="clearfix"></div>
               
               <table class="table table-responsive" style="margin-top: 40px" id="example">
@@ -111,7 +110,7 @@
                           <?php endforeach;?>
                   </tbody>
               </table>
-              <p class="pagination"><?php echo $links; ?></p>
+              <?= $links; ?>
           </div>
         </div>
         
@@ -125,7 +124,7 @@
                 <h4 class="modal-title"><strong> ADD NEW PICKUP POINT</strong></h4>
             </div>
             <form autocomplete="off" id="upload_form" name = "myForm"  method="post"autocomplete="off">
-                <input type="hidden" name="<?= $this->security->get_csrf_token_name();?>" value="<?= $this->security->get_csrf_hash();?>" />  
+                <input type="hidden" name="<?= csrf_token();?>" value="<?= csrf_hash();?>" />  
             <div class="modal-body">
                 <div class="row">
                      <div class="col-lg-4">     
@@ -237,7 +236,7 @@
       else{  $('#submit').css('opacity', '1');  document.getElementById("perror").innerHTML= "";
     $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/admin/secure/state',
+                url: '<?= site_url('admin/order/warehouse_state') ?>',
                 data: {[csrfName]: csrfHash,pincode:pin},
                 dataType: 'json',
                 success:function(data) {
@@ -256,7 +255,7 @@
  <script>  
  $(document).ready(function(){
      document.getElementById('exportSampleBtn').addEventListener('click', function() {
-        window.location.href = "<?= base_url('admin/order/export_sample_warehouse'); ?>";
+        window.location.href = "<?= site_url('admin/order/export_sample_warehouse'); ?>";
     });
      
       $('#upload_form').on('submit', function(e){  
@@ -275,7 +274,7 @@
           else {document.getElementById("error1").innerHTML= "";
       
                 $.ajax({  
-                     url:"<?php echo base_url()?>index.php/admin/order/warehouse_submit",   
+                     url:"<?= site_url('admin/order/warehouse_submit') ?>",   
                      method:"POST",  
                      data:new FormData(this),  
                      contentType: false,  
@@ -299,7 +298,7 @@
  function show(id){
     $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/admin/order/show_warehouse',
+                url: '<?= site_url('admin/order/show_warehouse') ?>',
                 data: {[csrfName]: csrfHash,id:id},
                 success:function(data) {
                     $('#show1').html(data);	 
@@ -311,3 +310,15 @@
       }      
   </script>
     
+<script>
+$(function() {
+    $('select[name="login_id"]').select2({width:'100%'});
+    $(document).ajaxComplete(function(event,xhr) {
+        var token=xhr.getResponseHeader('X-CSRF-Token');
+        if(token) {
+            csrfHash=token;
+            $('input[type="hidden"]').filter(function(){return this.name===csrfName;}).val(token);
+        }
+    });
+});
+</script>

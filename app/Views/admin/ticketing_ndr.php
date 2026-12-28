@@ -49,13 +49,27 @@
         margin-left: 8px;
     } 
 
+    .edd-action-column {
+        min-width: 76px;
+        white-space: nowrap;
+    }
+    .edd-actions {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 10px;
+    }
+    .edd-actions .mail-icon {
+        margin-left: 0;
+    }
+
     .mail-icon:hover {
         color: #e68900;
     }
     
 </style>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
 
@@ -66,8 +80,8 @@
             <div class="row">
                 <div class="col-lg-12">
                     <?php 
-                    $error = $this->session->flashdata('error');
-                    $error_class = $this->session->flashdata('error_class');
+                    $error = session()->getFlashdata('error');
+                    $error_class = session()->getFlashdata('error_class');
                     if ($error):
                     ?>
                         <div class="alert alert-dismissible <?= $error_class; ?>">
@@ -85,7 +99,7 @@
 
                             <!-- FILTER FORM -->
                             <div class="col-lg-12">
-                                <?= form_open('admin/TicketingNdr/' . $this->router->fetch_method(), ['class' => 'ndr-filters']); ?>
+                                <?= form_open('admin/ticketingNdr/index', ['class' => 'ndr-filters']); ?><?= csrf_field() ?>
 
                                 <!-- USER -->
                                 <div class="ndr-field ndr-field-wide">
@@ -93,8 +107,8 @@
                                         <option value="All">All Members</option>
                                         <?php foreach ($key as $member): ?>
                                             <option value="<?= $member->id; ?>"
-                                                <?= ($this->session->userdata('login_id') == $member->id) ? 'selected' : ''; ?>>
-                                                <?= html_escape($member->first . ' ' . $member->last . ' (' . $member->code . ')'); ?>
+                                                <?= (($filters['login_id'] ?? '') == $member->id) ? 'selected' : ''; ?>>
+                                                <?= esc($member->first . ' ' . $member->last . ' (' . $member->code . ')'); ?>
                                             </option>
                                         <?php endforeach; ?>
                                     </select>
@@ -105,7 +119,7 @@
                                     <input type="text"
                                         class="form-control"
                                         name="lrn"
-                                        value="<?= $this->session->userdata('lrn'); ?>"
+                                        value="<?= esc($filters['lrn'] ?? '', 'attr'); ?>"
                                         placeholder="Search by AWB No.">
                                 </div>
 
@@ -113,9 +127,9 @@
                                 <div class="ndr-field">
                                     <select class="form-control" name="status">
                                         <option value="All">Status</option>
-                                        <option value="Open" <?= ($this->session->userdata('status') == 'Open') ? 'selected' : ''; ?>>Open</option>
-                                        <option value="Pending" <?= ($this->session->userdata('status') == 'Pending') ? 'selected' : ''; ?>>Pending</option>
-                                        <option value="Close" <?= ($this->session->userdata('status') == 'Close') ? 'selected' : ''; ?>>Close</option>
+                                        <option value="Open" <?= (($filters['status'] ?? '') == 'Open') ? 'selected' : ''; ?>>Open</option>
+                                        <option value="Pending" <?= (($filters['status'] ?? '') == 'Pending') ? 'selected' : ''; ?>>Pending</option>
+                                        <option value="Close" <?= (($filters['status'] ?? '') == 'Close') ? 'selected' : ''; ?>>Close</option>
                                     </select>
                                 </div>
 
@@ -123,31 +137,31 @@
                                 <div class="ndr-field">
                                     <select class="form-control" name="date" id="date" onchange="dateSearch()">
                                         <option value="All">All</option>
-                                        <option value="Today" <?= ($this->session->userdata('date') == 'Today') ? 'selected' : ''; ?>>Today</option>
-                                        <option value="Yesterday" <?= ($this->session->userdata('date') == 'Yesterday') ? 'selected' : ''; ?>>Yesterday</option>
-                                        <option value="7 Days" <?= ($this->session->userdata('date') == '7 Days') ? 'selected' : ''; ?>>Last 7 Days</option>
-                                        <option value="30 Days" <?= ($this->session->userdata('date') == '30 Days') ? 'selected' : ''; ?>>Last 30 Days</option>
-                                        <option value="This Month" <?= ($this->session->userdata('date') == 'This Month') ? 'selected' : ''; ?>>This Month</option>
-                                        <option value="Last Month" <?= ($this->session->userdata('date') == 'Last Month') ? 'selected' : ''; ?>>Last Month</option>
-                                        <option value="Custom Range" <?= ($this->session->userdata('date') == 'Custom Range') ? 'selected' : ''; ?>>Custom Range</option>
+                                        <option value="Today" <?= (($filters['date'] ?? '') == 'Today') ? 'selected' : ''; ?>>Today</option>
+                                        <option value="Yesterday" <?= (($filters['date'] ?? '') == 'Yesterday') ? 'selected' : ''; ?>>Yesterday</option>
+                                        <option value="7 Days" <?= (($filters['date'] ?? '') == '7 Days') ? 'selected' : ''; ?>>Last 7 Days</option>
+                                        <option value="30 Days" <?= (($filters['date'] ?? '') == '30 Days') ? 'selected' : ''; ?>>Last 30 Days</option>
+                                        <option value="This Month" <?= (($filters['date'] ?? '') == 'This Month') ? 'selected' : ''; ?>>This Month</option>
+                                        <option value="Last Month" <?= (($filters['date'] ?? '') == 'Last Month') ? 'selected' : ''; ?>>Last Month</option>
+                                        <option value="Custom Range" <?= (($filters['date'] ?? '') == 'Custom Range') ? 'selected' : ''; ?>>Custom Range</option>
                                     </select>
                                 </div>
 
                                 <!-- DATE RANGE -->
-                                <div class="ndr-field" id="show" style="display:<?= $this->session->userdata('date') === 'Custom Range' ? 'block' : 'none'; ?>;">
+                                <div class="ndr-field" id="show" style="display:<?= ($filters['date'] ?? '') === 'Custom Range' ? 'block' : 'none'; ?>;">
                                     <input type="date" name="date1" class="form-control"
-                                        value="<?= $this->session->userdata('date1'); ?>">
+                                        value="<?= esc($filters['date1'] ?? '', 'attr'); ?>">
                                 </div>
 
-                                <div class="ndr-field" id="show1" style="display:<?= $this->session->userdata('date') === 'Custom Range' ? 'block' : 'none'; ?>;">
+                                <div class="ndr-field" id="show1" style="display:<?= ($filters['date'] ?? '') === 'Custom Range' ? 'block' : 'none'; ?>;">
                                     <input type="date" name="date2" class="form-control"
-                                        value="<?= $this->session->userdata('date2'); ?>">
+                                        value="<?= esc($filters['date2'] ?? '', 'attr'); ?>">
                                 </div>
 
                                 <!-- ACTION -->
                                 <div class="ndr-actions" id="apply">
                                     <input type="submit" name="apply" value="Apply" class="btn btn-primary">
-                                    <a href="<?= base_url('admin/TicketingNdr/index/all'); ?>" class="btn btn-default">Reset</a>
+                                    <a href="<?= site_url('admin/ticketingNdr/index/all'); ?>" class="btn btn-default">Reset</a>
                                     <button id="exportBtn" type="button" class="btn btn-success">
                                         Export All
                                     </button>
@@ -169,25 +183,25 @@
                                         <th width="10%">Payment Mode</th>
                                         <th>Status</th>
                                         <th width="10%">Comment</th>
-                                        <th>Action</th>
+                                        <th class="edd-action-column">Action</th>
                                     </tr>
                                 </thead>
 
                                 <tbody>
-                                    <?php $count = 1; foreach ($res as $row): ?>
+                                    <?php $count = $count + 1; foreach ($res as $row): ?>
                                         <tr>
                                             <td><?= $count++; ?></td>
                                             <td><?= !empty($row->created_date) ? date('d M Y', strtotime($row->created_date)) : ''; ?></td>
                                             <td><?= $user($row->login_id); ?></td>
                                             <td> <a href="javascript:void(0);" 
-                                                onclick="view_awb('<?= $row->awb_no ?>')">
-                                                    <?= $row->awb_no; ?>
+                                                class="view-awb" data-awb="<?= esc($row->awb_no, 'attr') ?>">
+                                                    <?= esc($row->awb_no ?? '') ?>
                                                 </a>
                                             </td>
-                                            <td><?= $row->expected_date; ?></td>
-                                            <td><?= $row->panel;?></td>
-                                            <td><?= $row->mode;?></td>
-                                            <td><?= $row->status ?? '';?></td>
+                                            <td><?= esc($row->expected_date ?? '') ?></td>
+                                            <td><?= esc($row->panel ?? '') ?></td>
+                                            <td><?= esc($row->mode ?? '') ?></td>
+                                            <td><?= esc($row->status ?? '') ?></td>
 
                                             <td>
                                                 <i class="fa fa-comment view-icon"
@@ -197,23 +211,22 @@
                                                 </i>
                                             </td>
 
-                                            <td>
+                                            <td class="edd-action-column"><span class="edd-actions">
                                                 <i class="fa fa-edit edit-icon"
                                                     onclick="reply(this,<?= $row->id; ?>)"
-                                                    data-awb="<?= $row->awb_no; ?>"
+                                                    data-awb="<?= esc($row->awb_no ?? '') ?>"
                                                     data-toggle="modal"
                                                     data-target="#reply">
                                                 </i> 
                                                   
-                                                <i class="fa fa-envelope mail-icon" onclick="openMailConfirm(this,<?= $row->id; ?>)" data-awb="<?= $row->awb_no; ?>" title="Send Mail"> </i>
-                                                
+                                                <i class="fa fa-envelope mail-icon" onclick="openMailConfirm(this,<?= $row->id; ?>)" data-awb="<?= esc($row->awb_no ?? '') ?>" title="Send Mail"> </i></span>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
                                 </tbody>
                             </table>
 
-                            <p class="pagination"><?= $links; ?></p>
+                            <?= $links; ?>
 
                         </div>
                     </div>
@@ -299,7 +312,7 @@
 function reply(button, id) {
     var awb = $(button).data('awb');
 
-    $.post('<?= base_url() ?>index.php/admin/TicketingNdr/reply', {
+    $.post('<?= site_url('admin/ticketingNdr/reply') ?>', {
         [csrfName]: csrfHash,
         id: id,
         awb: awb
@@ -317,7 +330,7 @@ function submitComment(id) {
 
     $.ajax({
         type: "POST",
-        url: '<?= base_url() ?>index.php/admin/TicketingNdr/submit',
+        url: '<?= site_url('admin/ticketingNdr/submit') ?>',
         data: {
             [csrfName]: csrfHash,
             id: id,
@@ -355,7 +368,7 @@ $(document).on('change', '#status', function () {
 });
 
 function view_comment(id) {
-    $.post('<?= base_url() ?>index.php/admin/TicketingNdr/view_comment', {
+    $.post('<?= site_url('admin/ticketingNdr/view_comment') ?>', {
         [csrfName]: csrfHash,
         id: id
     }, function (data) {
@@ -364,7 +377,7 @@ function view_comment(id) {
 }
 
 $('#exportBtn').click(function () {
-    window.location.href = "<?= base_url('admin/TicketingNdr/export_ticket_ndr'); ?>";
+    window.location.href = "<?= site_url('admin/ticketingNdr/export_ticket_ndr'); ?>";
 });
 
 function dateSearch() {
@@ -385,7 +398,7 @@ $(document).on('click', '.view-awb', function(){
 function view_awb(awb){
     $.ajax({
         type: "POST",
-        url: '<?php echo base_url() ?>index.php/admin/TrackingExceptionReport/view_awb',
+        url: '<?= site_url('admin/ticketingNdr/view_awb') ?>',
         data: {[csrfName]: csrfHash, awb: awb},
         success:function(data) { 
             $('#awbModalBody').html(data); 
@@ -411,7 +424,7 @@ function sendTicketMail() {
 
     $.ajax({
         type: "POST",
-        url: '<?= base_url() ?>index.php/admin/TicketingNdr/send_ticket_mail',
+        url: '<?= site_url('admin/ticketingNdr/send_ticket_mail') ?>',
         dataType: 'json',
         data: {
             [csrfName]: csrfHash,
@@ -440,39 +453,16 @@ function sendTicketMail() {
     });
 }
 
-function sendTicketMail() {
-    var id = $('#mailConfirmId').val();
-    var awb = $('#mailConfirmAwb').val();
-
-    $.ajax({
-        type: "POST",
-        url: '<?= base_url() ?>index.php/admin/TicketingNdr/send_ticket_mail',
-        dataType: 'json',
-        data: {
-            [csrfName]: csrfHash,
-            id: id,
-            awb: awb
-        },
-        beforeSend: function () {
-            $('#loader').show();
-        },
-        success: function (res) {
-            $('#loader').hide();
-            $('#mailConfirmModal').modal('hide');
-
-            if (res && res.status) {
-                $('#success-body').html(res.message);
-                $('#success').modal('show');
-            } else {
-                alert((res && res.message) ? res.message : 'Mail send failed.');
-            }
-        },
-        error: function () {
-            $('#loader').hide();
-            $('#mailConfirmModal').modal('hide');
-            alert('fail');
+</script>
+<script>
+$(function(){
+    $('select[name="login_id"]').select2({width:'100%'});
+    $(document).ajaxComplete(function(event,xhr){
+        var token=xhr.getResponseHeader('X-CSRF-Token');
+        if(token){
+            csrfHash=token;
+            $('input[type="hidden"]').filter(function(){return this.name===csrfName;}).val(token);
         }
-    });  
-}
-
+    });
+});
 </script>

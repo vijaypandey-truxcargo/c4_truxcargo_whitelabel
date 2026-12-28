@@ -18,19 +18,19 @@
     }
     .mis-customer-name:hover { color: #0b4778; }
 </style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left">All B2B Order</h3>
 	  <div class="clearfix"></div>
           <div class="bs-example4" data-example-id="contextual-table">
-           <?= form_open('admin/order/');?>
+           <?= form_open('admin/order/index');?><?= csrf_field() ?>
               <div class="col-lg-3">
                     <p class="input-group">
                       <select class="form-control" name="login_id">
-                          <option value="All" <?php if($this->session->userdata('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
+                          <option value="All" <?php if(($filters['login_id'] ?? '')=='All'){echo 'selected="selected"';}?>>All Members</option>
                          <?php foreach ($key as $customer){ ?>
-                          <option value="<?= (int) $customer->id; ?>" <?= $this->session->userdata('login_id') == $customer->id ? 'selected' : ''; ?>><?= html_escape($customer->code . ' - ' . $customer->first); ?></option>
+                          <option value="<?= (int) $customer->id; ?>" <?= ($filters['login_id'] ?? '') == $customer->id ? 'selected' : ''; ?>><?= esc($customer->code . ' - ' . $customer->first); ?></option>
                          <?php }?>
                       </select>   
                    </p>
@@ -38,40 +38,40 @@
               
               <div class="col-lg-3"> 
                   <p class="input-group">
-                      <input type="text" class="form-control" id="lrn" name="lrn" value="<?= $this->session->userdata('lrn');?>" placeholder="Search by LR No.">
+                      <input type="text" class="form-control" id="lrn" name="lrn" value="<?= esc($filters['lrn'] ?? '', 'attr');?>" placeholder="Search by LR No.">
                    </p>
                 </div> 
               
                <div class="col-lg-3">
                  <p class="input-group">
                       <select class="form-control" name="payment" >
-                          <option value="All" <?php if($this->session->userdata('payment')=='All'){echo 'selected="selected"';}?>>All Payments </option>
-                          <option value="CoD" <?php if($this->session->userdata('payment')=='CoD'){echo 'selected="selected"';}?>>COD</option>
-                          <option value="Prepaid" <?php if($this->session->userdata('payment')=='Prepaid'){echo 'selected="selected"';}?>>Prepaid</option>
+                          <option value="All" <?php if(($filters['payment'] ?? '')=='All'){echo 'selected="selected"';}?>>All Payments </option>
+                          <option value="CoD" <?php if(($filters['payment'] ?? '')=='CoD'){echo 'selected="selected"';}?>>COD</option>
+                          <option value="Prepaid" <?php if(($filters['payment'] ?? '')=='Prepaid'){echo 'selected="selected"';}?>>Prepaid</option>
                       </select>                     
                   </p>
                 </div> 
                <div class="col-lg-3">
                   <p class="input-group">
                       <select class="form-control" name="status">
-                          <option value="All" <?php if($this->session->userdata('status')=='All'){echo 'selected="selected"';}?>>All Status</option>
-                          <option value="Manifested" <?php if($this->session->userdata('status')=='Manifested'){echo 'selected="selected"';}?>>Manifested</option>
-                          <option value="In Transit" <?php if($this->session->userdata('status')=='In Transit'){echo 'selected="selected"';}?>>In Transit</option>
-                           <option value="Pending" <?php if($this->session->userdata('status')=='Pending'){echo 'selected="selected"';}?>>Pending</option>
-                          <option value="Dispatched" <?php if($this->session->userdata('status')=='Dispatched'){echo 'selected="selected"';}?>>Out For Delivery</option>
-                           <option value="Delivered" <?php if($this->session->userdata('status')=='Delivered'){echo 'selected="selected"';}?>>Delivered</option>
-                           <option value="RTO" <?php if($this->session->userdata('status')=='RTO'){echo 'selected="selected"';}?>>RTO</option>
-                            <option value="LOST" <?php if($this->session->userdata('status')=='LOST'){echo 'selected="selected"';}?>>LOST</option>
-                           <option value="Not Picked" <?php if($this->session->userdata('status')=='Not Picked'){echo 'selected="selected"';}?>>Not Picked</option>
+                          <option value="All" <?php if(($filters['status'] ?? '')=='All'){echo 'selected="selected"';}?>>All Status</option>
+                          <option value="Manifested" <?php if(($filters['status'] ?? '')=='Manifested'){echo 'selected="selected"';}?>>Manifested</option>
+                          <option value="In Transit" <?php if(($filters['status'] ?? '')=='In Transit'){echo 'selected="selected"';}?>>In Transit</option>
+                           <option value="Pending" <?php if(($filters['status'] ?? '')=='Pending'){echo 'selected="selected"';}?>>Pending</option>
+                          <option value="Dispatched" <?php if(($filters['status'] ?? '')=='Dispatched'){echo 'selected="selected"';}?>>Out For Delivery</option>
+                           <option value="Delivered" <?php if(($filters['status'] ?? '')=='Delivered'){echo 'selected="selected"';}?>>Delivered</option>
+                           <option value="RTO" <?php if(($filters['status'] ?? '')=='RTO'){echo 'selected="selected"';}?>>RTO</option>
+                            <option value="LOST" <?php if(($filters['status'] ?? '')=='LOST'){echo 'selected="selected"';}?>>LOST</option>
+                           <option value="Not Picked" <?php if(($filters['status'] ?? '')=='Not Picked'){echo 'selected="selected"';}?>>Not Picked</option>
                       </select>                 
                   </p>
                 </div>   
                <div class="col-lg-3">
                   <p class="input-group">
                       <select class="form-control" name="panel">
-                          <option value="All" <?php if($this->session->userdata('panel')=='All'){echo 'selected="selected"';}?>>All Panel</option>
+                          <option value="All" <?php if(($filters['panel'] ?? '')=='All'){echo 'selected="selected"';}?>>All Panel</option>
                          <?php foreach($partner as $partner){?>
-                          <option value="<?= $partner->title;?>" <?php if($this->session->userdata('panel')==$partner->title){echo 'selected="selected"';}?>><?= $partner->title;?></option>
+                          <option value="<?= esc($partner->title);?>" <?php if(($filters['panel'] ?? '')==$partner->title){echo 'selected="selected"';}?>><?= esc($partner->title);?></option>
                           <?php }?>
                        </select>                 
                   </p>
@@ -79,33 +79,33 @@
                <div class="col-lg-3">
                   <p class="input-group">  
                       <select class="form-control" name="date" id="date" onchange="dateSearch()">
-                          <option value="All" <?php if($this->session->userdata('date')=='All'){echo 'selected="selected"';}?>>All</option>
-                          <option value="Today" <?php if($this->session->userdata('date')=='Today'){echo 'selected="selected"';}?>>Today</option>
-                          <option value="Yesterday" <?php if($this->session->userdata('date')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
-                          <option value="7 Days" <?php if($this->session->userdata('date')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
-                          <option value="30 Days" <?php if($this->session->userdata('date')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
-                          <option value="This Month" <?php if($this->session->userdata('date')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
-                          <option value="Last Month" <?php if($this->session->userdata('date')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
-                          <option value="Custom Range" <?php if($this->session->userdata('date')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
+                          <option value="All" <?php if(($filters['date'] ?? '')=='All'){echo 'selected="selected"';}?>>All</option>
+                          <option value="Today" <?php if(($filters['date'] ?? '')=='Today'){echo 'selected="selected"';}?>>Today</option>
+                          <option value="Yesterday" <?php if(($filters['date'] ?? '')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
+                          <option value="7 Days" <?php if(($filters['date'] ?? '')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
+                          <option value="30 Days" <?php if(($filters['date'] ?? '')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
+                          <option value="This Month" <?php if(($filters['date'] ?? '')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
+                          <option value="Last Month" <?php if(($filters['date'] ?? '')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
+                          <option value="Custom Range" <?php if(($filters['date'] ?? '')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
                       </select>                     
                   </p>
                   </div> 
                       
-                 <div class="col-lg-3" id="show" style="display:<?php if($this->session->userdata('date1')){echo 'block';} else {echo 'none';}?>">
+                 <div class="col-lg-3" id="show" style="display:<?php if(($filters['date1'] ?? '')){echo 'block';} else {echo 'none';}?>">
                   <p class="input-group">
-                      <input type="date" name="date1" class="form-control" value="<?= $this->session->userdata('date1');?>">        
+                      <input type="date" name="date1" class="form-control" value="<?= esc($filters['date1'] ?? '', 'attr');?>">        
                   </p>
                   </div>
-                  <div class="col-lg-3" id="show1" style="display:<?php if($this->session->userdata('date2')){echo 'block';} else {echo 'none';}?>">
+                  <div class="col-lg-3" id="show1" style="display:<?php if(($filters['date2'] ?? '')){echo 'block';} else {echo 'none';}?>">
                   <p class="input-group">
-                      <input type="date" name="date2" class="form-control" value="<?= $this->session->userdata('date2');?>">        
+                      <input type="date" name="date2" class="form-control" value="<?= esc($filters['date2'] ?? '', 'attr');?>">        
                   </p>
                   </div>
                           
                   <div class="col-lg-3" id="apply">
                   <p class="input-group">
                       <input type="submit" name="apply" value="Apply" class="btn btn-primary">
-                      <a href="<?= base_url('admin/order/index/all'); ?>" class="btn btn-default" style="margin-left: 8px;">Reset</a>
+                      <a href="<?= site_url('admin/order/index/all'); ?>" class="btn btn-default" style="margin-left: 8px;">Reset</a>
                   </p>                  
                   </div> 
                <?= form_close();?>
@@ -119,7 +119,7 @@
                     <button class="btn LOST status">LOST : <?= $lost;?></button>
                     <button class="btn NOT status">Not Picked : <?= $not_picked;?></button>
                 </div>
-                  <div style="width:95% ;overflow-x: scroll">       
+                  <div style="width:100%;overflow-x:auto">       
                 <table class="table table-responsive" style="margin-top: 40px; width: 100%; max-width: 100%"  id="example2">
                   <thead>
                       <tr>
@@ -144,26 +144,26 @@
                if(empty($count)){ $count =0;} else {$count=$count;}   foreach ($arr as $key){$count++; 
                 ?>
                 <tr>
-                    <td><input type="checkbox" name="lr_no" class="mani" id="lr_no" value="<?= $key['id'];?>"></td>
+                    <td><input type="checkbox" name="lr_no" class="mani" value="<?= $key['id'];?>"></td>
                     <td><?= $user($key['login_id']);?></td>
-                    <td><?= html_escape($key['booking_by']);?></td>
-                    <td><a href="<?= html_escape(base_url('admin/dashboard/summary') . '?lrn=' . rawurlencode((string)$key['lrnum'])); ?>" target="_blank" rel="noopener noreferrer" title="View LR summary"><?= html_escape($key['lrnum']); ?></a></td>
-                    <td><?= $key['order_id'];?></td>
-                     <td><?= substr($key['waybill'],0,15);?></td>
+                    <td><?= esc($key['booking_by']);?></td>
+                    <td><a href="<?= esc(site_url('admin/dashboard/summary') . '?lrn=' . rawurlencode((string)$key['lrnum'])); ?>" target="_blank" rel="noopener noreferrer" title="View LR summary"><?= esc($key['lrnum']); ?></a></td>
+                    <td><?= esc($key['order_id'] ?? ''); ?></td>
+                     <td><?= esc(substr($key['waybill'],0,15));?></td>
                     <td><?= date('d M, Y',strtotime($key['date']));?></td>
-                    <td><?= $key['manifested'];?></td>
-                     <td><?= $key['origin'];?></td>
-                    <td><?= $key['d_mode'];?></td>
-                    <td><?= $key['cod'];?></td>
-                     <td><?= $key['profit'];?></td>
-                    <td><?= $key['service_name'];?></td>
-                    <td><span class="status <?= $key['status'];?>"><?= $key['status'];?></span></td>
+                    <td><?= esc($key['manifested'] ?? ''); ?></td>
+                     <td><?= esc($key['origin'] ?? ''); ?></td>
+                    <td><?= esc($key['d_mode'] ?? ''); ?></td>
+                    <td><?= esc($key['cod'] ?? ''); ?></td>
+                     <td><?= esc($key['profit'] ?? ''); ?></td>
+                    <td><?= esc($key['service_name'] ?? ''); ?></td>
+                    <td><span class="status <?= esc($key['status'] ?? ''); ?>"><?= esc($key['status'] ?? ''); ?></span></td>
                 </tr>  
                <?php }?>
                   </tbody>
               </table>
               </div>
-               <p class="pagination"><?php echo $links; ?></p>
+               <?= $links; ?>
           </div>
         </div>
         <div class="loader" id="loader"><img src="<?= base_url('assets/images/loading.gif');?>"></div>
@@ -231,22 +231,39 @@ document.addEventListener('keydown', function(event) {
            $('#footer').css('display', 'none');
        }
        
-       function report(){
-           var fav = [];
-           $.each($("input[name='lr_no']:checked"), function(){  fav.push($(this).val());});
-           $.ajax({  
-                     url:"<?php echo base_url() ?>index.php/admin/order/report",   
-                     method:"POST",  
-                     data:{[csrfName]: csrfHash,id:fav}, 
-                     beforeSend: function() {
-                        $('#loader').css('display', 'block');
-                      },
-                     success:function(data){  
-                          $('#loader').css('display', 'none');
-                           $('#report_order').html(data);  
-                      }  
-                });   
-      }
+       function report() {
+           var ids = $("input[name='lr_no']:checked").map(function(){return this.value;}).get();
+           if (!ids.length) return;
+           var data = new FormData();
+           data.append(csrfName,csrfHash);
+           ids.forEach(function(id){ data.append('id[]',id); });
+           $('#loader').show();
+           fetch(<?= json_encode(site_url('admin/order/report')) ?>,{method:'POST',body:data,credentials:'same-origin'})
+               .then(function(response){
+                   var token = response.headers.get('X-CSRF-Token');
+                   if (token) {
+                       csrfHash=token;
+                       $('input[type="hidden"]').filter(function(){return this.name===csrfName;}).val(token);
+                   }
+                   if (!response.ok) throw new Error('Unable to download report.');
+                   return response.blob();
+               })
+               .then(function(blob){
+                   var url=URL.createObjectURL(blob);
+                   var link=document.createElement('a');
+                   link.href=url;
+                   link.download='b2b-orders-<?= date('Y-m-d') ?>.csv';
+                   document.body.appendChild(link);
+                   link.click();
+                   link.remove();
+                   setTimeout(function(){URL.revokeObjectURL(url);},1000);
+               })
+               .catch(function(error){alert(error.message);})
+               .finally(function(){$('#loader').hide();});
+       }
+       $(function() {
+           $('select[name="login_id"]').select2({width:'100%'});
+       });
   </script>
    
  

@@ -18,7 +18,7 @@
         font-weight:bold;
     }
 </style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
    <div class="col-md-12 graphs">
       <div class="xs">
          <h3 class="pull-left">Add Customer</h3>
@@ -26,17 +26,17 @@
          <div class="clearfix"></div>
          <div class="col-lg-12">
             <?php
-               $error = $this->session->flashdata('error');
-               $error_class = $this->session->flashdata('error_class');
+               $error = session()->getFlashdata('error');
+               $error_class = session()->getFlashdata('error_class');
                if($error): ?>
-            <div class="alert alert-dismissible <?= $error_class;?>">
-               <strong><?= $error;?></strong>
+            <div class="alert alert-dismissible <?= esc($error_class) ?>">
+               <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>','<br/>','<br />'],"\n",(string)$error)))) ?></strong>
             </div>
             <?php endif;?>
          </div>
          <div class="clearfix"></div>
          <div class="well1 white">
-            <?= form_open_multipart("admin/customer/insert",['class'=>'form-floating']) ?>
+            <?= form_open_multipart("admin/customer/insert",['class'=>'form-floating']) ?><?= csrf_field() ?>
             <fieldset>
                <!-- ================= PRIMARY INFO ======================= -->
                <h3>Primary Info</h3>
@@ -92,7 +92,7 @@
                <div class="col-lg-4">
                   <div class="form-group">
                      <label class="required">Password</label>
-                     <?= form_input(['name'=>'password','class'=>'form-control1','required'=>'required']);?>
+                     <?= form_password(['name'=>'password','class'=>'form-control1','required'=>'required','autocomplete'=>'new-password']);?>
                   </div>
                </div>
                <div class="col-lg-4">
@@ -147,7 +147,7 @@
                      <select name="hub" class="form-control" required>
                         <option value="">Select Anyone</option>
                         <?php foreach ($hub as $hub_list): ?>
-                        <option value="<?= $hub_list->id ?>"><?= $hub_list->name ?></option>
+                        <option value="<?= esc($hub_list->id) ?>"><?= esc($hub_list->name) ?></option>
                         <?php endforeach; ?>
                      </select>
                   </div>
@@ -186,7 +186,7 @@
                      <select name="state" class="form-control">
                         <option value="">Select Any State</option>
                         <?php foreach ($state as $s): ?>
-                        <option value="<?= $s->state ?>"><?= $s->state ?></option>
+                        <option value="<?= esc($s->state) ?>"><?= esc($s->state) ?></option>
                         <?php endforeach; ?>
                      </select>
                   </div>
@@ -221,7 +221,7 @@
                      <select name="sales_man" class="form-control">
                         <option value="">Select All</option>
                         <?php foreach ($users as $u): ?>
-                        <option value="<?= $u->id ?>"><?= $u->userName ?></option>
+                        <option value="<?= esc($u->id) ?>"><?= esc($u->userName) ?></option>
                         <?php endforeach; ?>
                      </select>
                   </div>
@@ -232,7 +232,7 @@
                         <select name="cs_person" class="form-control">
                         <option value="">Select All</option>
                         <?php foreach ($users as $u): ?>
-                        <option value="<?= $u->id ?>"><?= $u->userName ?></option>
+                        <option value="<?= esc($u->id) ?>"><?= esc($u->userName) ?></option>
                         <?php endforeach; ?>
                      </select>
                   </div>
@@ -243,7 +243,7 @@
                       <select name="billing_person" class="form-control">
                         <option value="">Select All</option>
                         <?php foreach ($users as $u): ?>
-                        <option value="<?= $u->id ?>"><?= $u->userName ?></option>
+                        <option value="<?= esc($u->id) ?>"><?= esc($u->userName) ?></option>
                         <?php endforeach; ?>
                      </select>
                   </div>
@@ -380,7 +380,7 @@
                      <label>B2B Panel</label>
                      <select name="panel" class="form-control">
                         <?php foreach ($key as $k): ?>
-                        <option value="<?= $k->title ?>"><?= $k->title ?></option>
+                        <option value="<?= esc($k->title) ?>"><?= esc($k->title) ?></option>
                         <?php endforeach; ?>
                      </select>
                   </div>
@@ -557,7 +557,7 @@
                   </div>
                </div>
                <div class="clearfix"></div>
-               <?php $this->load->view('admin/customer_weight_rates'); ?>
+               <?= view('admin/customer_weight_rates', ['weightRateModel'=>$weightRateModel,'weight_rates'=>$weight_rates ?? []]) ?>
                <div class="col-lg-4">
                   <div class="form-group">
                      <?php if(in_array("Add Customer", $GLOBALS['permission'])): ?>
