@@ -10,25 +10,25 @@ function validate(form) {
         return confirm('Do you really want to delete this record ?');   
 }
 </script> 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left"> Invoice: <?= $invoice->title.$invoice->invoice_no;?></h3>
             <br> <br>  <h4>UserID : <?php  $login = $user($invoice->login_id);  echo   $login->username;?></h4>   
-             <?= anchor('admin/invoice/b2c','Back',['class'=>'btn btn-success pull-right']);?>
+             <?= anchor('admin/billing/outstanding','Back',['class'=>'btn btn-success pull-right']);?>
  	    <div class="clearfix"></div>
            
             <div class="bs-example4" data-example-id="contextual-table" >
-               <?php  if($previous){?> <a href="<?= base_url("admin/invoice/b2c_invoice_info/{$previous->id}");?>" class="btn btn-warning ">Previous</a>
-               <?php  } if($next){ ?> <a href="<?= base_url("admin/invoice/b2c_invoice_info/{$next->id}");?>" class="btn btn-primary">Next</a><?php }?>
-              <a href="<?= base_url("admin/invoice/edit_b2c_invoice/{$invoice->id}");?>" class="btn btn-warning pull-right" style="margin:0 10px">Edit Invoice</a>
+               <?php  if($previous){?> <a href="<?= site_url("admin/invoice/b2c_invoice_info/{$previous->id}");?>" class="btn btn-warning ">Previous</a>
+               <?php  } if($next){ ?> <a href="<?= site_url("admin/invoice/b2c_invoice_info/{$next->id}");?>" class="btn btn-primary">Next</a><?php }?>
+              <a href="<?= site_url("admin/invoice/edit_b2c_invoice/{$invoice->id}");?>" class="btn btn-warning pull-right" style="margin:0 10px">Edit Invoice</a>
           
                <button class="pull-right btn btn-primary" onclick="printDiv('invoice')" ><i class="fa fa-print"></i> Print</button>
                <div id="invoice" class="invoice">
                    <div class="invoice-body">
                       <div class="col-lg-4">
                           <div class="invoice-logo">
-                              <img src="<?= base_url("uploads/profile/{$this->wconfig->logo}");?>">
+                              <img src="<?= base_url("uploads/profile/{$wconfig->logo}");?>">
                           </div>
                       </div>
                       <div class="col-lg-8">
@@ -39,17 +39,17 @@ function validate(form) {
                       </div>
                       <div class="clearfix"></div>
                       <div class="col-lg-6">
-                         <p class="mt-1"><b><?= $this->wconfig->company;?></b><br>
-                              <?php if($this->wconfig->cin){ echo 'CIN : '.$this->wconfig->cin.'<br>'; }?>
-                              <?php if($this->wconfig->pan){ echo 'PAN : '.$this->wconfig->pan.'<br>'; }?>
-                              <?php if($this->wconfig->gst){ echo 'GST : '.$this->wconfig->gst.'<br>'; }?>
-                              <?php if($this->wconfig->tan){ echo 'TAN : '.$this->wconfig->tan.'<br>'; }?>
+                         <p class="mt-1"><b><?= $wconfig->company;?></b><br>
+                              <?php if($wconfig->cin){ echo 'CIN : '.$wconfig->cin.'<br>'; }?>
+                              <?php if($wconfig->pan){ echo 'PAN : '.$wconfig->pan.'<br>'; }?>
+                              <?php if($wconfig->gst){ echo 'GST : '.$wconfig->gst.'<br>'; }?>
+                              <?php if($wconfig->tan){ echo 'TAN : '.$wconfig->tan.'<br>'; }?>
                           ORIGINAL FOR RECIPIENT</p>
                        </div>    
                       <div class="col-lg-6">
                           <p class="mt-1 text-right"><b> Address:</b><br>
-                         <?= $this->wconfig->address;?>  <br>
-                              +91 <?= $this->wconfig->phone;?> </p>
+                         <?= $wconfig->address;?>  <br>
+                              +91 <?= $wconfig->phone;?> </p>
                        </div>   
                       <div class="clearfix"></div>
                       <hr>
@@ -107,7 +107,7 @@ function validate(form) {
                                    <td colspan="5" class="text-right">Sub Total </td>
                                    <td><?= number_format($taxable,2); ?></td>
                                </tr>
-                               <?php if(trim($state)==$this->wconfig->state){?>
+                               <?php if(trim($state)==$wconfig->state){?>
                                <tr>
                                    <td colspan="5" class="text-right">CGST @<?= $per/2;?>% </td>
                                    <td><?= number_format($gst/2,2); ?></td>
@@ -143,11 +143,11 @@ function validate(form) {
                       </div>
                       <div class="col-lg-12 mt-4">
                           <p><b>Terms :</b></p>
-                          <p>Please make all cheques/DD payable to <?= $this->wconfig->company;?><br>
+                          <p>Please make all cheques/DD payable to <?= $wconfig->company;?><br>
                               Remittance to be made to the following accounts<br>
-                              A/C Holder Name: <?= $this->wconfig->holder_name;?><br>
-                              A/C Number: <?= $this->wconfig->bank;?><br>
-                              IFSC Code: <?= $this->wconfig->ifsc;?></p> 
+                              A/C Holder Name: <?= $wconfig->holder_name;?><br>
+                              A/C Number: <?= $wconfig->bank;?><br>
+                              IFSC Code: <?= $wconfig->ifsc;?></p> 
                            
                           <p class="mt-4">Please download the charge calculator from given link: <a href="<?= base_url("inv/b2c_report/{$invoice->id}");?>" target="_blank"><b>Invoice Report</b></a> </p>
                       </div>  
@@ -183,7 +183,7 @@ function validate(form) {
                                     </div> 
                                     <div class="col-lg-2">
                                         <?php if(in_array("Add Billing", $GLOBALS['permission'])){  
-                                        echo form_open('admin/invoice/delete_memob2c',['onsubmit'=>'return validate(this);']),
+                                        echo form_open('admin/invoice/delete_memob2c',['onsubmit'=>'return validate(this);']), csrf_field(),
                                              form_hidden('id',$memo1->id),
                                              form_submit(['name'=>'submit','value'=>'X','class'=>'btn btn-danger pull-right']),
                                              form_close();
@@ -219,7 +219,7 @@ function validate(form) {
                 <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
                 <h4 class="modal-title"><strong id="show1"> Invoice : #<?= $invoice->title.$invoice->invoice_no;?></strong></h4>
             </div>
-           <?= form_open('admin/invoice/payment_record') ?>
+           <?= form_open('admin/invoice/payment_record') ?><?= csrf_field() ?>
                 <div class="modal-body"> 
                    <div class="row">  
                          <input type="hidden" name="id"  value="<?= $invoice->id;?>">
@@ -259,3 +259,4 @@ function validate(form) {
     </div>
 </div> 
   
+<script>$(function(){ if($.fn.select2) $('select[name="login_id"],select[name="userid"]').each(function(){ if(!$(this).hasClass("select2-hidden-accessible")) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

@@ -1,20 +1,20 @@
 <style>
     .tb { font-size:19px !important;}
 </style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
           <h3 class="pull-left"><?= $page_title?></h3>
 	  <div class="clearfix"></div>
           <div class="bs-example4" data-example-id="contextual-table">
             <div class="row">
-              <?= form_open('admin/profit/index');?>
+              <?= form_open('admin/profit/index') ?><?= csrf_field() ?>
                 <div class="col-lg-3">
                     <p class="input-group">
                       <select class="form-control" name="login_id">
-                          <option value="All" <?php if($this->session->userdata('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
+                          <option value="All" <?php if(($filters['login_id']??'')=='All'){echo 'selected="selected"';}?>>All Members</option>
                          <?php foreach ($key as $key){ ?>
-                          <option value="<?php echo $key->id;?>" <?php if($this->session->userdata('login_id')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
+                          <option value="<?php echo $key->id;?>" <?php if(($filters['login_id']??'')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
                          <?php }?>
                       </select>   
                    </p>
@@ -22,9 +22,9 @@
                 <div class="col-lg-3">
                   <p class="input-group">
                       <select class="form-control" name="panel">
-                          <option value="All" <?php if($this->session->userdata('panel')=='All'){echo 'selected="selected"';}?>>All Panel</option>
+                          <option value="All" <?php if(($filters['panel']??'')=='All'){echo 'selected="selected"';}?>>All Panel</option>
                          <?php foreach($partner as $partner1){?>
-                          <option value="<?= $partner1->title;?>" <?php if($this->session->userdata('panel')==$partner1->title){echo 'selected="selected"';}?>><?= $partner1->title;?></option>
+                          <option value="<?= $partner1->title;?>" <?php if(($filters['panel']??'')==$partner1->title){echo 'selected="selected"';}?>><?= $partner1->title;?></option>
                           <?php }?>
                        </select>                 
                   </p>
@@ -32,16 +32,16 @@
                 <div class="col-lg-3">
                  <p class="input-group">
                       <select class="form-control" name="month" >
-                          <option value="All" <?php if($this->session->userdata('month')=='All'){echo 'selected="selected"';}?>>All Months </option>
+                          <option value="All" <?php if(($filters['month']??'')=='All'){echo 'selected="selected"';}?>>All Months </option>
                          <?php $m = date('Y-m', strtotime("-32 month"));for($i=0;$i<33;$i++){ $month = date('Y-m', strtotime("+$i month $m"));?>
-                          <option value="<?= $month;?>" <?php if($this->session->userdata('month')==$month){echo 'selected="selected"';}?>><?= date('M Y',strtotime($month));?></option>
+                          <option value="<?= $month;?>" <?php if(($filters['month']??'')==$month){echo 'selected="selected"';}?>><?= date('M Y',strtotime($month));?></option>
                           <?php }?>
                       </select>                     
                   </p>
                 </div> 
                 <div class="col-lg-2" id="apply">
                   <p class="input-group">
-                      <input type="submit" name="apply" value="Apply" class="btn btn-primary">        
+                      <input type="submit" name="apply" value="Apply" class="btn btn-primary"> <a class="btn btn-default" href="<?= site_url('admin/profit/index/all') ?>">Reset</a>        
                   </p>                  
                 </div> 
                <?= form_close();?>
@@ -177,3 +177,5 @@
             </div>
           </div>
         </div>
+
+<script>$(function(){ if($.fn.select2) $('select[name="login_id"],select[name="userid"]').each(function(){ if(!$(this).hasClass("select2-hidden-accessible")) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

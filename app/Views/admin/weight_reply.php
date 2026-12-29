@@ -1,12 +1,12 @@
 <style>.mb-1{margin-bottom: 12px !important}</style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
   <div class="col-md-12 graphs">
       <div class="xs">
         <h3 class="pull-left">Weight Dispute</h3>	
-         <a href="<?= base_url('admin/weight/raised')?>" class="btn btn-success pull-right">Back</a>
+         <a href="<?= site_url('admin/weight/raised')?>" class="btn btn-success pull-right">Back</a>
         <div class="col-lg-12">
-            <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+            <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
                 <div class="alert alert-dismissible <?= $error_class;?>"> <strong><?= $error;?></strong> </div>
                 <?php endif;?>
@@ -36,28 +36,28 @@
                   <div class="col-lg-3"><label class=" form-control-label">Charged Amount:</label></div>
                   <div class="col-lg-3 mb-1"><?= $data->amount;?></div>
                   <div class="col-lg-3"><label class=" form-control-label">Dispute Description :</label></div>
-                  <div class="col-lg-3 mb-1"><?= $data->detail;?></div>
+                  <div class="col-lg-3 mb-1"><?= esc($data->detail);?></div>
                   <?php if(!empty($data->uimage)){?>
                   <div class="col-lg-3"><label class=" form-control-label">Attachment :</label></div>
                   <div class="col-lg-3 mb-1"><img src="<?= base_url().'uploads/weight/'.$data->uimage;?>"  data-toggle="modal" data-target="#request"></div>
                   <?php }  if(!empty($data->previous)){?>
                   <div class="col-lg-3"><label class=" form-control-label">Previous Info</label></div>
-                  <div class="col-lg-3 mb-1"><?= $data->previous;?></div>
+                  <div class="col-lg-3 mb-1"><?= esc($data->previous);?></div>
                   <?php }?>
                 
                   <div class="col-lg-3"><label class=" form-control-label">Status :</label></div>
                   <div class="col-lg-3 mb-1"><span class="status <?= $data->status;?>"><?= $data->status;?></span>
                        <br>
                     <?php                    
-                    if($data->status!='Close'){?>
+                    if($data->status!='Close' && in_array('Add Weight',$GLOBALS['permission'])){?>
                         <button class="btn btn-success" onclick="reply(<?= $data->id;?>)" data-toggle="modal" data-target="#reply"> Status</button>
-                    <?php } else {
+                    <?php } elseif(in_array('Add Weight',$GLOBALS['permission'])) {
                        if($num==0){
                          if($data->reply!='Settle'){?>
                           <button class="btn btn-success"  data-toggle="modal" data-target="#settle"> Settlement</button>
                         <?php  } 
                         else if($data->reply=='Settle'){ 
-                           echo form_open('admin/weight/reopen');?>
+                           echo form_open('admin/weight/reopen'), csrf_field();?>
                            <input type="hidden" name="id" value="<?= $data->id;?>">
                            <input type="submit" class="btn btn-primary mt-20" value="Reopen">
                         <?php  echo form_close(); 
@@ -80,7 +80,7 @@
                         <div class="col-lg-9">
                             <label class=" form-control-label">
                             <?php if($key->user=='Admin'){ echo $key->user;} else { echo 'User';}?> :</label>
-                            <span class="tt"><?= $key->answer;?></span>
+                            <span class="tt"><?= esc($key->answer);?></span>
                             <?php if(!empty($key->image)){?><a href="<?= base_url().'uploads/weight/'.$key->image;?>" target="_blank"> <img src="<?= base_url().'uploads/weight/'.$key->image;?>" style="width: 15%; display: block;"></a> <?php } ?>
                         </div>
                         <div class="col-lg-3 tt text-right"><?=  date('d M Y h:i A',strtotime($key->date));?></div>
@@ -89,7 +89,7 @@
                     <hr>
                     <?php if($data->status!='Close'){?>
                     <form action="" method="post" name="myForm" id="upload_form" enctype="multipart/form-data">
-                        <input type="hidden" name="<?= $this->security->get_csrf_token_name();?>" value="<?= $this->security->get_csrf_hash();?>" />
+                        <?= csrf_field() ?>
                         <input type="hidden" name="ticket_id" value="<?=$data->id;?>">
                         <input type="hidden" name="user" value="Admin">
                         <div class="col-lg-6">   
@@ -132,10 +132,10 @@
             <div class="modal-body"> 
                 <div class="row">                                        
                     <div class="col-md-12">
-                    <?= form_open('admin/weight/settlement');?>
+                    <?= form_open('admin/weight/settlement') ?><?= csrf_field() ?>
                         <input type="hidden" name="id" value="<?= $data->id;?>">
                         <label>Charge Weight</label>
-                        <input type="number" name="weight" class="form-control" required="required">
+                        <input type="number" step="0.01" min="0.01" name="weight" class="form-control" required="required">
                         <input type="submit"  class="btn btn-primary mt-20">
                     <?= form_close();?>    
                     </div>
@@ -155,10 +155,10 @@
             <div class="modal-body"> 
                 <div class="row">                                        
                     <div class="col-md-12">
-                    <?= form_open('admin/cn/weight_recon');?>
+                    <?= form_open('admin/cn/weight_recon') ?><?= csrf_field() ?>
                         <input type="hidden" name="id" value="<?= $data->id;?>">
                         <label>Charge Weight</label>
-                        <input type="number" name="weight" class="form-control" required="required">
+                        <input type="number" step="0.01" min="0.01" name="weight" class="form-control" required="required">
                         <input type="submit"  class="btn btn-primary mt-20">
                     <?= form_close();?>    
                     </div>
@@ -202,7 +202,7 @@
              if(document.myForm.answer.value=== "" && document.myForm.reply.value=== "" ) { r=0; document.getElementById("error1").innerHTML= "Please Enter Reply!";  return false;  } 
              else {document.getElementById("error1").innerHTML= "";
                $.ajax({  
-                     url:"<?php echo base_url() ?>index.php/admin/weight/submit_reply",   
+                     url:"<?= site_url('admin/weight/submit_reply') ?>",   
                      method:"POST",  
                      data:new FormData(this),  
                      contentType: false,  
@@ -232,9 +232,10 @@
   function reply(id){
     $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/admin/weight/reply_status',
+                url: '<?= site_url('admin/weight/reply_status') ?>',
                 data: {[csrfName]: csrfHash,id:id},
-                success:function(data) {
+                success:function(data,status,xhr) {
+                    csrfHash=xhr.getResponseHeader('X-CSRF-Token')||csrfHash; $('input[name='+csrfName+']').val(csrfHash);
                     $('#reply1').html(data);	 
                 },
                 error:function()    {
@@ -246,7 +247,7 @@
        var status = $('#status').val();
        $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/admin/weight/submit_status',
+                url: '<?= site_url('admin/weight/submit_status') ?>',
                 data: {[csrfName]: csrfHash,id:id,status:status},
                  beforeSend: function() {
                         $('#loader').css('display', 'block');

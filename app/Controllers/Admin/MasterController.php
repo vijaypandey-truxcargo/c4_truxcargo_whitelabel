@@ -172,19 +172,20 @@ abstract class MasterController extends BaseController
         $start = max(0, $page - 2);
         $end = min($pages - 1, $page + 2);
         $base = rtrim($config['base_url'], '/') . '/';
+        $query = empty($config['query']) ? '' : '?' . http_build_query($config['query']);
         $html .= '<nav aria-label="Page navigation"><ul class="pagination">';
         if ($page > 0) {
-            $html .= '<li><a aria-label="Previous page" href="' . esc($base . (($page - 1) * $perPage), 'attr') . '">&lt;</a></li>';
+            $html .= '<li><a aria-label="Previous page" href="' . esc($base . (($page - 1) * $perPage) . $query, 'attr') . '">&lt;</a></li>';
         }
         for ($i = $start; $i <= $end; $i++) {
             if ($i === $page) {
                 $html .= '<li class="active"><span aria-current="page">' . ($i + 1) . '</span></li>';
             } else {
-                $html .= '<li><a href="' . esc($base . ($i * $perPage), 'attr') . '">' . ($i + 1) . '</a></li>';
+                $html .= '<li><a href="' . esc($base . ($i * $perPage) . $query, 'attr') . '">' . ($i + 1) . '</a></li>';
             }
         }
         if ($page < $pages - 1) {
-            $html .= '<li><a aria-label="Next page" href="' . esc($base . (($page + 1) * $perPage), 'attr') . '">&gt;</a></li>';
+            $html .= '<li><a aria-label="Next page" href="' . esc($base . (($page + 1) * $perPage) . $query, 'attr') . '">&gt;</a></li>';
         }
         return $html . '</ul></nav></div>';
     }

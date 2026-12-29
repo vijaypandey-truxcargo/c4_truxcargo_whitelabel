@@ -1,20 +1,20 @@
-  <div id="page-wrapper">
+  <div class="master-page clearfix">
         <div class="col-md-12 graphs">
 	   <div class="xs">
   	    <h3 class="pull-left">Edit Matrix List</h3>
             <?= anchor('admin/matrix/','View Matrix List',['class'=>'btn btn-success pull-right']);?>
 		<div class="col-lg-12">
-          <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+          <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
-                  <div class="alert alert-dismissible <?= $error_class;?>">
-                      <strong><?= $error;?></strong>
+                  <div class="alert alert-dismissible <?= esc($error_class,'attr');?>">
+                      <strong><?= esc($error);?></strong>
                   </div>
                 <?php endif;?>
               </div>
 	 <div class="clearfix"></div>
   	    <div class="well1 white">
-            <?= form_open_multipart("admin/matrix/update/{$data->id}",['class'=>'form-floating'])?>
+            <?= form_open_multipart("admin/matrix/update/{$data->id}",['class'=>'form-floating'])?><?= csrf_field() ?>
            <fieldset>
                <div class="col-lg-6">
               <div class="form-group">
@@ -138,3 +138,8 @@
          <?= form_close();?>
       </div>
     </div>
+
+<script>
+$(function(){ if ($.fn.select2) $('select[name="login_id"],select[name="panel"],select[name="vendor_id"]').each(function(){ if(!$(this).hasClass('select2-hidden-accessible')) $(this).select2({width:'100%'}); }); });
+</script>
+</div></div>

@@ -1,4 +1,4 @@
-  <div id="page-wrapper">
+  <div class="master-page clearfix">
         <div class="col-md-12 graphs">
 	   <div class="xs">
              <div style="margin-bottom:15px; width:100%; display:flex; justify-content:space-between; align-items:center;">
@@ -15,18 +15,18 @@
             </div>
         </div>
 		<div class="col-lg-12">
-          <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+          <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
-                  <div class="alert alert-dismissible <?= $error_class;?>">
-                      <strong><?= $error;?></strong>
+                  <div class="alert alert-dismissible <?= esc($error_class,'attr');?>">
+                      <strong><?= esc($error);?></strong>
                   </div>
                 <?php endif;?> 
               </div>
 	      <div class="clearfix"></div>
   	    <div class="well1 white">
             <div id="matrixImportResultMessage"></div>
-            <?= form_open_multipart('admin/matrix/import_matrix',['class'=>'form-floating','autocomplete'=>'off','id'=>'matrixImportForm'])?>
+            <?= form_open_multipart('admin/matrix/import_matrix',['class'=>'form-floating','autocomplete'=>'off','id'=>'matrixImportForm'])?><?= csrf_field() ?>
           <fieldset>
             <div class="col-lg-12">
               <div class="alert alert-info">
@@ -79,7 +79,7 @@
 <script>
 
     document.getElementById('exportSampleBtn').onclick = function() {
-        window.location.href = "<?= base_url('admin/matrix/export_sample_matrix'); ?>";
+        window.location.href = "<?= site_url('admin/matrix/export_sample_matrix'); ?>";
     };
 
     document.getElementById('matrixImportForm').addEventListener('submit', function(event) {
@@ -104,6 +104,7 @@
             headers: {'X-Requested-With': 'XMLHttpRequest'}
         })
         .then(function(response) {
+            var token = response.headers.get('X-CSRF-Token'); if (token) { var csrfInput = form.querySelector('input[name="'+csrfName+'"]'); if (csrfInput) csrfInput.value = token; }
             var disposition = response.headers.get('Content-Disposition') || '';
             var encodedMessage = response.headers.get('X-Matrix-Import-Message');
             var messageClass = response.headers.get('X-Matrix-Import-Class') || 'success';
@@ -131,6 +132,7 @@
             return response.text().then(function(html) {
                 var parsedPage = new DOMParser().parseFromString(html, 'text/html');
                 var serverMessage = parsedPage.querySelector('.alert strong');
+                var newToken = parsedPage.querySelector('input[name="'+csrfName+'"]'); if (newToken) { var csrfInput = form.querySelector('input[name="'+csrfName+'"]'); if (csrfInput) csrfInput.value = newToken.value; }
                 var errorMessage = serverMessage ? serverMessage.textContent : 'Matrix import failed. Please check the file and try again.';
                 messageBox.innerHTML = '<div class="alert alert-danger"><strong></strong></div>';
                 messageBox.querySelector('strong').textContent = errorMessage;
@@ -146,3 +148,8 @@
     });
 </script>    
 
+
+<script>
+$(function(){ if ($.fn.select2) $('select[name="login_id"],select[name="panel"],select[name="vendor_id"]').each(function(){ if(!$(this).hasClass('select2-hidden-accessible')) $(this).select2({width:'100%'}); }); });
+</script>
+</div></div>

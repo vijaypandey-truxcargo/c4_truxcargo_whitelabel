@@ -1,25 +1,21 @@
 <?php
-include 'Secure.php';
+namespace App\Controllers\Admin;
 
-class DtdcPincode extends Secure
+class DtdcPincode extends MasterController
 {
     private $fields = ['origin_city', 'pincode', 'city', 'state', 'zone'];
     private $headers = ['ORIGIN CITY', 'DEST. PINCODE', 'DEST. CITY', 'DEST. STATE', 'ZONE'];
 
-    private function allowed($write = false)
+    protected function hasMasterPermission(): bool
     {
-        if (!in_array('View Pincode', $GLOBALS['permission']) ||
-            ($write && !in_array('Add Pincode', $GLOBALS['permission']))) {
-            redirect('admin/login/dashboard');
-            return false;
-        }
-        return true;
+        $permissions = session()->get('admin_permission') ?? [];
+        $write = in_array(service('router')->methodName(),['save','delete','import'],true);
+        return in_array('View Pincode',$permissions,true) && (!$write || in_array('Add Pincode',$permissions,true));
     }
-
     private function message($text, $success = false)
     {
-        $this->session->set_flashdata('error', $text);
-        $this->session->set_flashdata('error_class', $success ? 'alert-success' : 'alert-danger');
+        session()->setFlashdata('error', $text);
+        session()->setFlashdata('error_class', $success ? 'alert-success' : 'alert-danger');
     }
 
     private function normalize($input)
@@ -36,38 +32,36 @@ class DtdcPincode extends Secure
 
     public function index($offset = 0)
     {
-        if (!$this->allowed()) return;
-        $search = $this->input->get('pincode');
+        $search = $this->request->getGet('pincode');
         $search = is_string($search) ? trim($search) : '';
         $condition = $search !== '' ? ['pincode'=>$search] : [];
         $offset = max(0, (int)$offset);
-        $this->pagination->initialize([
-            'base_url'=>base_url('admin/DtdcPincode/index'),
+        $this->masterPagination([
+            'base_url'=>site_url('admin/DtdcPincode/index'),
             'total_rows'=>$this->db->where($condition)->count_all_results('dtdc_pincode'),
-            'per_page'=>10, 'uri_segment'=>4, 'reuse_query_string'=>true
+            'per_page'=>10, 'uri_segment'=>4, 'query'=>['pincode'=>$search]
         ]);
         $edit = null;
-        if ($this->input->get('edit') && in_array('Add Pincode', $GLOBALS['permission'])) {
-            $edit = $this->db->get_where('dtdc_pincode', ['id'=>(int)$this->input->get('edit')])->row();
+        if ($this->request->getGet('edit') && in_array('Add Pincode', $GLOBALS['permission'])) {
+            $edit = $this->db->get_where('dtdc_pincode', ['id'=>(int)$this->request->getGet('edit')])->getRow();
         }
         $data = [
-            'rows'=>$this->db->where($condition)->order_by('id', 'DESC')->limit(10, $offset)->get('dtdc_pincode')->result(),
+            'rows'=>$this->db->where($condition)->order_by('id', 'DESC')->limit(10, $offset)->get('dtdc_pincode')->getResult(),
             'search'=>$search, 'count'=>$offset, 'edit'=>$edit,
-            'links'=>$this->pagination->create_links(),
+            'links'=>$this->masterLinks(),
             'can_write'=>in_array('Add Pincode', $GLOBALS['permission'])
         ];
-        $this->load->view('admin/header', ['page_title'=>'DTDC Pincodes']);
-        $this->load->view('admin/dtdc_pincode', $data);
-        $this->load->view('admin/footer');
+        $this->masterView('admin/header', ['page_title'=>'DTDC Pincodes']);
+        $this->masterView('admin/dtdc_pincode', $data);
+        return $this->masterView('admin/footer');
     }
 
     public function save()
     {
-        if (!$this->allowed(true)) return;
-        if ($this->input->method() !== 'post') { show_error('Method not allowed', 405); return; }
-        $id = (int)$this->input->post('id');
-        $data = $this->normalize((array)$this->input->post());
-        $old = $id ? $this->db->get_where('dtdc_pincode', ['id'=>$id])->row() : null;
+        if (strtolower($this->request->getMethod()) !== 'post') { return $this->response->setStatusCode(405)->setBody('Method not allowed'); }
+        $id = (int)$this->masterPost('id');
+        $data = $this->normalize((array)$this->masterPost());
+        $old = $id ? $this->db->get_where('dtdc_pincode', ['id'=>$id])->getRow() : null;
         if (!$data || ($id && !$old)) {
             $this->message('Enter all five fields and a valid six-digit destination pincode.');
         } else {
@@ -83,46 +77,47 @@ class DtdcPincode extends Secure
                 $this->message($ok ? 'DTDC pincode saved successfully.' : 'Unable to save DTDC pincode.', (bool)$ok);
             }
         }
-        redirect('admin/DtdcPincode');
+        return $this->masterRedirect('admin/DtdcPincode');
     }
 
     public function delete()
     {
-        if (!$this->allowed(true)) return;
-        if ($this->input->method() !== 'post') { show_error('Method not allowed', 405); return; }
-        $id = (int)$this->input->post('id');
-        $old = $this->db->get_where('dtdc_pincode', ['id'=>$id])->row();
+        if (strtolower($this->request->getMethod()) !== 'post') { return $this->response->setStatusCode(405)->setBody('Method not allowed'); }
+        $id = (int)$this->masterPost('id');
+        $old = $this->db->get_where('dtdc_pincode', ['id'=>$id])->getRow();
         $ok = $old && $this->db->delete('dtdc_pincode', ['id'=>$id]);
         if ($ok) $this->activitylogger->log('DTDC Pincode', 'DELETE', $id, $old, null);
         $this->message($ok ? 'DTDC pincode deleted.' : 'Record not found or could not be deleted.', (bool)$ok);
-        redirect('admin/DtdcPincode');
+        return $this->masterRedirect('admin/DtdcPincode');
     }
 
     public function import()
     {
-        if (!$this->allowed(true)) return;
-        if ($this->input->method() !== 'post') { show_error('Method not allowed', 405); return; }
-        $file = isset($_FILES['file']) ? $_FILES['file'] : [];
-        if (empty($file['tmp_name']) || $file['error'] !== UPLOAD_ERR_OK ||
-            strtolower(pathinfo($file['name'], PATHINFO_EXTENSION)) !== 'csv' || !is_uploaded_file($file['tmp_name'])) {
+        if (strtolower($this->request->getMethod()) !== 'post') { return $this->response->setStatusCode(405)->setBody('Method not allowed'); }
+        $file = $this->masterCsvUpload();
+        if (!$file) {
             $this->message('Upload a CSV file using the sample format.');
-            redirect('admin/DtdcPincode'); return;
+            return $this->masterRedirect('admin/DtdcPincode');
         }
-        $stream = fopen($file['tmp_name'], 'r');
-        $header = fgetcsv($stream);
+        $stream = fopen($file->getTempName(), 'r');
+        if (!$stream) {
+            $this->message('Unable to read CSV file.');
+            return $this->masterRedirect('admin/DtdcPincode');
+        }
+        $header = fgetcsv($stream,0,',','"','');
         if (is_array($header)) {
             $header = array_map(function ($value) { return strtoupper(trim(preg_replace('/^\xEF\xBB\xBF/', '', $value))); }, $header);
         }
         if ($header !== $this->headers) {
             fclose($stream);
             $this->message('CSV headers must be: '.implode(', ', $this->headers));
-            redirect('admin/DtdcPincode'); return;
+            return $this->masterRedirect('admin/DtdcPincode');
         }
         $inserted = $updated = $skipped = 0;
-        while (($row = fgetcsv($stream)) !== false) {
+        while (($row = fgetcsv($stream,0,',','"','')) !== false) {
             if ($row === [null]) continue;
             if (count($row) !== 5 || !($data = $this->normalize(array_combine($this->fields, $row)))) { $skipped++; continue; }
-            $old = $this->db->get_where('dtdc_pincode', ['origin_city'=>$data['origin_city'], 'pincode'=>$data['pincode']])->row();
+            $old = $this->db->get_where('dtdc_pincode', ['origin_city'=>$data['origin_city'], 'pincode'=>$data['pincode']])->getRow();
             $ok = $old ? $this->db->where('id', $old->id)->update('dtdc_pincode', $data) : $this->db->insert('dtdc_pincode', $data);
             if (!$ok) { $skipped++; continue; }
             $id = $old ? $old->id : $this->db->insert_id();
@@ -131,21 +126,18 @@ class DtdcPincode extends Secure
         }
         fclose($stream);
         $this->message("Import finished. Inserted: $inserted | Updated: $updated | Skipped invalid rows: $skipped", ($inserted + $updated) > 0);
-        redirect('admin/DtdcPincode');
+        return $this->masterRedirect('admin/DtdcPincode');
     }
 
     public function export($sample = '')
     {
-        if (!$this->allowed()) return;
-        header('Content-Type: text/csv; charset=UTF-8');
-        header('Content-Disposition: attachment; filename="'.($sample === 'sample' ? 'DTDC_Pincode_Sample' : 'DTDC_Pincodes_'.date('Ymd_His')).'.csv"');
-        $stream = fopen('php://output', 'w');
+        $stream = fopen('php://temp', 'r+');
         fputcsv($stream, $this->headers);
         if ($sample === 'sample') {
             fputcsv($stream, ['DELHI', '110001', 'DELHI', 'DELHI', 'WITHIN CITY']);
         } else {
             $query = $this->db->select(implode(',', $this->fields))->order_by('id', 'ASC')->get('dtdc_pincode');
-            while ($row = $query->unbuffered_row('array')) {
+            while ($row = $query->getUnbufferedRow('array')) {
                 $values = [];
                 foreach ($this->fields as $field) {
                     $value = $row[$field];
@@ -154,6 +146,6 @@ class DtdcPincode extends Secure
                 fputcsv($stream, $values);
             }
         }
-        fclose($stream);
+        return $this->masterCsvResponse($stream,($sample === 'sample' ? 'DTDC_Pincode_Sample' : 'DTDC_Pincodes_'.date('Ymd_His')).'.csv');
     }
 }

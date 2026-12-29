@@ -1,4 +1,4 @@
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
           <style>
@@ -13,7 +13,7 @@
           <div class="appointment-toolbar">
               <h3><?= $page_title;?></h3>
               <?= form_open_multipart('admin/info/appointment_csv_preview', array('id'=>'appointment_csv_form','class'=>'appointment-csv-controls')); ?>
-                  <a href="<?= base_url('admin/info/appointment_csv_sample');?>" class="btn btn-success">Download Sample</a>
+                  <a href="<?= site_url('admin/info/appointment_csv_sample');?>" class="btn btn-success">Download Sample</a>
                   <input type="file" name="appointment_csv" id="appointment_csv" accept=".csv" aria-label="Appointment CSV file" title="Up to 25 appointments, CSV up to 256 KB" required>
                   <button type="submit" id="csv_preview_button" class="btn btn-success">IMPORT</button>
               <?= form_close(); ?>
@@ -28,7 +28,7 @@
                   </table></div>
                   <button type="button" id="csv_apply_button" class="btn btn-success">Apply Previewed Appointments</button>
                   <button type="button" id="csv_result_button" class="btn btn-default" disabled>Download Results CSV</button>
-                  <a href="<?= base_url('admin/info/appointment');?>" class="btn btn-default">Refresh Appointment List</a>
+                  <a href="<?= site_url('admin/info/appointment');?>" class="btn btn-default">Refresh Appointment List</a>
               </div>
           </div>
           <div class="bs-example4" data-example-id="contextual-table">
@@ -36,60 +36,60 @@
             <div class="col-lg-4">
                  <p class="input-group">
                    <select class="form-control" name="login_id">
-                      <option value="All" <?php if($this->session->userdata('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
+                      <option value="All" <?php if(($filters['login_id'] ?? '')=='All'){echo 'selected="selected"';}?>>All Members</option>
                          <?php foreach ($reg as $reg){ ?>
-                          <option value="<?= $reg->id;?>" <?php if($this->session->userdata('login_id')==$reg->id){echo 'selected="selected"';}?>><?= $reg->first.' '.$reg->last.' ('.$reg->username.')';?> </option>
+                          <option value="<?= (int)$reg->id; ?>" <?php if(($filters['login_id'] ?? '')==$reg->id){echo 'selected="selected"';}?>><?= esc($reg->first.' '.$reg->last.' ('.$reg->username.')'); ?> </option>
                          <?php }?>
                       </select>   
                  </p>
             </div> 
               <div class="col-lg-4"> 
                  <p class="input-group">
-                      <input type="text" class="form-control" id="lrn" name="lrn" value="<?= $this->session->userdata('lrn');?>" placeholder="Search by LR NO.">
+                      <input type="text" class="form-control" id="lrn" name="lrn" value="<?= esc($filters['lrn'] ?? ''); ?>" placeholder="Search by LR NO.">
                   </p>
                 </div> 
             <div class="col-lg-3">
                 <p class="input-group">  
                     <select class="form-control" name="status" >
-                        <option value="All" <?php if($this->session->userdata('status')=='All'){echo 'selected="selected"';}?>>All</option>
-                        <option value="Open" <?php if($this->session->userdata('status')=='Open'){echo 'selected="selected"';}?>>Open</option>
-                        <option value="Applied" <?php if($this->session->userdata('status')=='Applied'){echo 'selected="selected"';}?>>Applied</option>
+                        <option value="All" <?php if(($filters['status'] ?? '')=='All'){echo 'selected="selected"';}?>>All</option>
+                        <option value="Open" <?php if(($filters['status'] ?? '')=='Open'){echo 'selected="selected"';}?>>Open</option>
+                        <option value="Applied" <?php if(($filters['status'] ?? '')=='Applied'){echo 'selected="selected"';}?>>Applied</option>
                         </select>                     
                 </p>
             </div>
             <div class="col-lg-3">
                   <p class="input-group">  
                       <select class="form-control" name="date" id="date" onchange="dateSearch()">
-                          <option value="All" <?php if($this->session->userdata('date')=='All'){echo 'selected="selected"';}?>>All</option>
-                          <option value="Today" <?php if($this->session->userdata('date')=='Today'){echo 'selected="selected"';}?>>Today</option>
-                          <option value="Yesterday" <?php if($this->session->userdata('date')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
-                          <option value="7 Days" <?php if($this->session->userdata('date')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
-                          <option value="30 Days" <?php if($this->session->userdata('date')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
-                          <option value="This Month" <?php if($this->session->userdata('date')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
-                          <option value="Last Month" <?php if($this->session->userdata('date')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
-                          <option value="Custom Range" <?php if($this->session->userdata('date')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
+                          <option value="All" <?php if(($filters['date'] ?? '')=='All'){echo 'selected="selected"';}?>>All</option>
+                          <option value="Today" <?php if(($filters['date'] ?? '')=='Today'){echo 'selected="selected"';}?>>Today</option>
+                          <option value="Yesterday" <?php if(($filters['date'] ?? '')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
+                          <option value="7 Days" <?php if(($filters['date'] ?? '')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
+                          <option value="30 Days" <?php if(($filters['date'] ?? '')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
+                          <option value="This Month" <?php if(($filters['date'] ?? '')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
+                          <option value="Last Month" <?php if(($filters['date'] ?? '')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
+                          <option value="Custom Range" <?php if(($filters['date'] ?? '')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
                       </select>                     
                   </p>
             </div> 
-            <div class="col-lg-3" id="show" style="display:<?php if($this->session->userdata('date1')){echo 'block';} else {echo 'none';}?>">
+            <div class="col-lg-3" id="show" style="display:<?php if(($filters['date1'] ?? '')){echo 'block';} else {echo 'none';}?>">
                      <p class="input-group">
-                      <input type="date" name="date1" class="form-control" value="<?= $this->session->userdata('date1');?>">        
+                      <input type="date" name="date1" class="form-control" value="<?= esc($filters['date1'] ?? ''); ?>">        
                      </p>
             </div>
-            <div class="col-lg-3" id="show1" style="display:<?php if($this->session->userdata('date2')){echo 'block';} else {echo 'none';}?>">
+            <div class="col-lg-3" id="show1" style="display:<?php if(($filters['date2'] ?? '')){echo 'block';} else {echo 'none';}?>">
                     <p class="input-group">
-                      <input type="date" name="date2" class="form-control" value="<?= $this->session->userdata('date2');?>">        
+                      <input type="date" name="date2" class="form-control" value="<?= esc($filters['date2'] ?? ''); ?>">        
                      </p>
             </div>              
             <div class="col-lg-3" id="apply">
                 <p class="input-group">
-                    <input type="submit" name="apply" value="Apply" class="btn btn-warning">        
+                    <input type="submit" name="apply" value="Apply" class="btn btn-warning"> <a class="btn btn-default" href="<?= site_url('admin/info/appointment/all') ?>">Reset</a>        
                </p>                  
             </div> 
           <?= form_close();?>  
               
               <div class="clearfix"></div>
-              <table class="table table-responsive" id="example">
+              <table class="table table-responsive" id="appointment_table">
                   <thead>
                       <tr>
                         <th>Request ID</th>
@@ -112,24 +112,24 @@
                     <tr class="">
                           <td><?= (int)$data->id;?></td>
                           <td><?= $user($data->login_id);?></td>
-                          <td><?= $data->lrnum;?></td> 
+                          <td><?= esc($data->lrnum); ?></td> 
                           <td><?= date('d M, Y', strtotime($data->date));?></td>
-                          <td><?= $data->start.'-'.$data->end;?></td>  
-                          <td><?= $data->po;?></td>
-                           <td><?php if(!empty($data->image)){ echo '<a href="'. base_url("uploads/support/{$data->image}").'" target="_blank"><i class="fa fa-paperclip"></i> Attachment</a>';}?></td>
-                          <td><?= $data->aid;?></td>
-                          <td><?= $data->asn;?></td>                        
-                          <td><?= $data->status;?></td>
-                          <td><?= $data->remark;?></td>
-                           <td><?= $data->add_by;?></td>
+                          <td><?= esc($data->start.'-'.$data->end); ?></td>  
+                          <td><?= esc($data->po); ?></td>
+                           <td><?php if(!empty($data->image)){ echo '<a href="'. esc(base_url("uploads/support/".rawurlencode(basename((string)$data->image))), "attr").'" target="_blank" rel="noopener"><i class="fa fa-paperclip"></i> Attachment</a>';}?></td>
+                          <td><?= esc($data->aid); ?></td>
+                          <td><?= esc($data->asn); ?></td>                        
+                          <td><?= esc($data->status); ?></td>
+                          <td><?= esc($data->remark); ?></td>
+                           <td><?= esc($data->add_by); ?></td>
                           <td><?php if($data->status!='Applied') {?> 
-                              <button class="btn btn-success pull-left ml-1" onclick="reply(<?= $data->id;?>)" data-toggle="modal" data-target="#reply"> <i class="fa fa-eye"></i> </button><?php }?>
+                              <button class="btn btn-success pull-left ml-1" onclick="reply(<?= (int)$data->id; ?>)" data-toggle="modal" data-target="#reply"> <i class="fa fa-eye"></i> </button><?php }?>
                           </td>                     
                       </tr>   
                <?php }?>
                   </tbody>
               </table>
-                <p class="pagination"><?php echo $links; ?></p>
+                <?= $links; ?>
                 </div>           
         </div>
         <div class="modal fade none-border" id="reply">
@@ -139,9 +139,18 @@
             </form>
          </div>
         </div> 
-    <script>    
+    </div></div><script>    
     (function(){
         var csvRows = [], csvBusy = false;
+        function refreshAppointmentCsrf(xhr) {
+            var token = xhr.getResponseHeader('X-CSRF-Token');
+            if (token) {
+                csrfHash = token;
+                $('input[type="hidden"]').filter(function(){ return this.name === csrfName; }).val(token);
+            }
+        }
+        $(document).ajaxComplete(function(event, xhr){ refreshAppointmentCsrf(xhr); });
+        $(function(){ if ($.fn.select2) $('select[name="login_id"]').select2({width:'100%'}); });
         function csvMessage(message){ $('#csv_message').text(message); }
         function showCsvRows(){
             var body = $('#csv_rows').empty();
@@ -156,7 +165,7 @@
             csvBusy = true; csvRows = [];
             $('#csv_preview').hide(); $('#csv_preview_button').prop('disabled',true);
             $.ajax({url:this.action,method:'POST',data:new FormData(this),contentType:false,processData:false,dataType:'json'})
-                .done(function(data){
+                .done(function(data, textStatus, xhr){ refreshAppointmentCsrf(xhr);
                     if(!data.success){csvMessage(data.message || 'CSV upload failed.');return;}
                     csvRows = data.rows.map(function(row){row.result='Not processed';return row;});
                     showCsvRows(); $('#csv_preview').show(); $('#csv_apply_button').prop('disabled',false); $('#csv_result_button').prop('disabled',true);
@@ -173,8 +182,8 @@
                 var row=csvRows[index], fields={};
                 ['lrn','date','start_time','end_time','appointment_id','po_number','asn','po_expiry_date','remark'].forEach(function(key){fields[key]=row[key];});
                 fields[csrfName]=csrfHash; row.result='Processing';showCsvRows();csvMessage('Applying '+(index+1)+' of '+csvRows.length+'...');
-                $.ajax({url:'<?= base_url('admin/info/appointment_csv_apply');?>',method:'POST',data:fields,dataType:'json',timeout:45000})
-                    .done(function(data){
+                $.ajax({url:'<?= site_url('admin/info/appointment_csv_apply');?>',method:'POST',data:fields,dataType:'json',timeout:45000})
+                    .done(function(data, textStatus, xhr){ refreshAppointmentCsrf(xhr);
                         row.result=(data.success?'Applied: ':'Failed: ')+(data.message || 'No confirmation');showCsvRows();
                         if(data.success){applyRow(index+1);}else{finish('Processing stopped. Review the failed row and Delhivery confirmation before uploading remaining requests.');}
                     }).fail(function(){row.result='Unconfirmed: check Delhivery and local status before retrying';showCsvRows();finish('No confirmation received. Remaining rows were not processed.');});
@@ -189,10 +198,16 @@
             var link=document.createElement('a');link.href=url;link.download='delhivery_appointment_results.csv';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
         });
     })();
+     function dateSearch(){
+         var custom = $('#date').val() === 'Custom Range';
+         $('#show,#show1').toggle(custom);
+         $('#show input,#show1 input').prop('required',custom);
+     }
+     $(dateSearch);
      function reply(id){
        $.ajax({
          type: "POST",
-         url: '<?php echo base_url() ?>index.php/admin/info/appointment_status',
+         url: '<?= site_url('admin/info/appointment_status') ?>',
          data: {[csrfName]: csrfHash,id:id},
          success:function(data) {$('#reply1').html(data);  },
          error:function(){  alert('fail'); }
@@ -204,7 +219,7 @@
         $('#upload_form1').on('submit', function(e){
             e.preventDefault();
            $.ajax({
-                url:"<?php echo base_url()?>index.php/admin/info/appointment_update",
+                url:"<?= site_url('admin/info/appointment_update') ?>",
                 method:"POST",
                 data:new FormData(this),
                 contentType: false,

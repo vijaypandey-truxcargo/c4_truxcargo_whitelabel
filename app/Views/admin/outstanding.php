@@ -1,7 +1,7 @@
 <style>
      #example_paginate,#example_filter{display:block;}
 </style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left"> Outstanding</h3>

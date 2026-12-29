@@ -1,10 +1,10 @@
-  <div id="page-wrapper">
+  <div class="master-page clearfix">
         <div class="col-md-12 graphs">
 	   <div class="xs">
   	    <h3 class="pull-left"><?= $page_title;?></h3>
  		 <div class="col-lg-12">
-          <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+          <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
                   <div class="alert alert-dismissible <?= $error_class;?>">
                       <strong><?= $error;?></strong>
@@ -13,7 +13,7 @@
               </div>
 	 <div class="clearfix"></div>
   	    <div class="well1 white">
-            <?= form_open_multipart('admin/remittance/save_remit',['class'=>'form-floating','autocomplete'=>'off'])?>              
+            <?= form_open_multipart('admin/remittance/save_remit',['class'=>'form-floating','autocomplete'=>'off']) ?><?= csrf_field() ?>              
             <fieldset>     
              <div class="col-lg-5">
                  <h4 class="text-success">For Remittance</h4>
@@ -51,7 +51,7 @@
           </fieldset>
          <?= form_close();?>
         <hr>
-        <?= form_open_multipart('admin/wallet/import_wallet',['class'=>'form-floating','autocomplete'=>'off'])?>              
+        <?= form_open_multipart('admin/wallet/import_wallet',['class'=>'form-floating','autocomplete'=>'off']) ?><?= csrf_field() ?>              
             <fieldset>     
              <div class="col-lg-5">
                  <h4 class="text-success">For Wallet</h4>
@@ -101,14 +101,14 @@
              <div class="col-lg-5">
                  <h4 class="text-primary">COD Remittance Notification</h4>                 
                 <div class="form-group">
-                    <a href="<?= base_url('admin/remittance/remittance_notification/remittance');?>" class="btn btn-warning">Send Notification</a>
+                    <?= form_open('admin/remittance/remittance_notification/remittance') ?><?= csrf_field() ?><button class="btn btn-warning">Send Notification</button><?= form_close() ?>
                 </div>
               </div> 
               <div class="col-lg-2"></div>
               <div class="col-lg-5">
                  <h4 class="text-primary">Franchise Remittance  Notification</h4>                 
                 <div class="form-group">
-                    <a href="<?= base_url('admin/remittance/remittance_notification/remittance_franchise');?>" class="btn btn-warning">Send Notification</a>
+                    <?= form_open('admin/remittance/remittance_notification/remittance_franchise') ?><?= csrf_field() ?><button class="btn btn-warning">Send Notification</button><?= form_close() ?>
                 </div>
               </div>  
           <div class="clearfix"></div>        
@@ -117,3 +117,4 @@
     </div>
      
      
+<script>$(function(){ if($.fn.select2) $('select[name="login_id"],select[name="userid"]').each(function(){ if(!$(this).hasClass("select2-hidden-accessible")) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

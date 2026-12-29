@@ -78,7 +78,7 @@
 
 </style>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
 
     <div class="col-md-12 graphs">
 
@@ -94,13 +94,13 @@
                 <div class="col-lg-12">
 
                     <?php
-                    $error = $this->session->flashdata('error');
-                    $error_class = $this->session->flashdata('error_class');
+                    $error = session()->getFlashdata('error');
+                    $error_class = session()->getFlashdata('error_class');
 
                     if ($error):
                     ?>
-                        <div class="alert alert-dismissible <?= $error_class; ?>">
-                            <strong><?= $error; ?></strong>
+                        <div class="alert alert-dismissible <?= esc($error_class,'attr'); ?>">
+                            <strong><?= esc($error); ?></strong>
                         </div>
                     <?php endif; ?>
 
@@ -112,7 +112,7 @@
                     <div class="form-group col-sm-3">
                         <label for="activity-user">User Name</label>
                         <input id="activity-user" class="form-control" type="search" name="user_name"
-                               placeholder="Search by user name" value="<?= html_escape($filters['user_name']); ?>">
+                               placeholder="Search by user name" value="<?= esc($filters['user_name']); ?>">
                     </div>
                     <?php foreach (['module_name' => ['Module', $modules], 'action_type' => ['Action', $actions]] as $field => [$label, $options]): ?>
                         <div class="form-group col-sm-3">
@@ -120,8 +120,8 @@
                             <select id="activity-<?= $field; ?>" class="form-control" name="<?= $field; ?>">
                                 <option value="">All</option>
                                 <?php foreach ($options as $option): $value = $option->$field; ?>
-                                    <option value="<?= html_escape($value); ?>" <?= $filters[$field] === $value ? 'selected' : ''; ?>>
-                                        <?= html_escape($value); ?>
+                                    <option value="<?= esc($value); ?>" <?= $filters[$field] === $value ? 'selected' : ''; ?>>
+                                        <?= esc($value); ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
@@ -133,7 +133,7 @@
                     </div>
                 </form>
 
-                <table class="table table-bordered table-hover log-table" id="example">
+                <table class="table table-bordered table-hover log-table" id="activityLogTable">
 
                     <thead>
                         <tr>
@@ -161,8 +161,8 @@
 
                             $action_type = strtoupper(trim($log->action_type));
 
-                            $new_data = json_decode($log->new_data, true);
-                            $old_data = json_decode($log->old_data, true);
+                            $new_data = json_decode((string)$log->new_data, true);
+                            $old_data = json_decode((string)$log->old_data, true);
 
                             if (!is_array($new_data)) {
                                 $new_data = [];
@@ -174,11 +174,11 @@
 
                             $badge_class = 'badge-other';
 
-                            if ($action_type == 'INSERT') {
+                            if (str_starts_with($action_type, 'INSERT')) {
                                 $badge_class = 'badge-insert';
-                            } elseif ($action_type == 'UPDATE') {
+                            } elseif (str_starts_with($action_type, 'UPDATE')) {
                                 $badge_class = 'badge-update';
-                            } elseif ($action_type == 'DELETE') {
+                            } elseif (str_starts_with($action_type, 'DELETE')) {
                                 $badge_class = 'badge-delete';
                             }
 
@@ -201,7 +201,7 @@
                                 <td><?= htmlspecialchars($log->ip_address ?? ''); ?></td>
 
                                 <td>
-                                    <?= !empty($log->created_at) ? date('d M Y h:i:s A', strtotime($log->created_at)) : ''; ?>
+                                    <?= esc($log->display_date ?? ''); ?>
                                 </td>
 
                                 <td class="text-center">
@@ -229,9 +229,7 @@
 
                 </table>
 
-                <p class="pagination">
-                    <?= $links; ?>
-                </p>
+                <?= $links; ?>
 
             </div>
 
@@ -376,7 +374,7 @@ function getRecordTitle(oldData, newData, moduleName)
     }
 
     if (
-        String(moduleName).toLowerCase() === 'customer service charge' &&
+        ['customer service charge','login user panel'].indexOf(String(moduleName).toLowerCase()) !== -1 &&
         data.customer_id !== undefined &&
         data.customer_id !== null &&
         String(data.customer_id).trim() !== ''
@@ -464,9 +462,10 @@ function getUpdatedByName(updatedById, callback)
         return;
     }
 
+    if (!/^\d+$/.test(String(updatedById))) { callback(updatedById); return; }
     $.ajax({
-        url: "<?= base_url('admin/activityLog/get_user_name'); ?>",
-        type: "POST",
+        url: "<?= site_url('admin/activityLog/get_user_name'); ?>",
+        type: "GET",
         dataType: "json",
         data: {
             user_id: updatedById
@@ -529,14 +528,15 @@ $(document).on('click', '.view-changes-btn', function() {
         'confirm_password',
         'login_token',
         'is_login',
-        'last_activity'
+        'last_activity',
+        'event_timezone'
     ];
 
-    /* INSERT */
-    if (actionType === 'INSERT') {
+    /* INSERT / LOGIN AS */
+    if (actionType.indexOf('INSERT') === 0 || actionType === 'LOGIN AS') {
 
         html += '<table class="table table-bordered modal-change-table">';
-        html += '<thead><tr><th>Field</th><th>New Value</th></tr></thead><tbody>';
+        html += '<thead><tr><th>Field</th><th>' + (actionType === 'LOGIN AS' ? 'Customer Details' : 'New Value') + '</th></tr></thead><tbody>';
 
         var insertFound = false;
 
@@ -549,7 +549,7 @@ $(document).on('click', '.view-changes-btn', function() {
             insertFound = true;
 
             html += '<tr>';
-            html += '<td>' + escapeHtml(formatFieldName(key)) + '</td>';
+            html += '<td>' + escapeHtml(actionType === 'LOGIN AS' && key === 'customer_id' ? 'Customer' : formatFieldName(key)) + '</td>';
             html += '<td class="new-val">' + escapeHtml(formatActivityFieldValue(key, value)) + '</td>';
             html += '</tr>';
         });
@@ -564,7 +564,7 @@ $(document).on('click', '.view-changes-btn', function() {
     }
 
     /* DELETE */
-    if (actionType === 'DELETE') {
+    if (actionType.indexOf('DELETE') === 0) {
 
         html += '<table class="table table-bordered modal-change-table">';
         html += '<thead><tr><th>Field</th><th>Old Value</th></tr></thead><tbody>';
@@ -598,7 +598,7 @@ $(document).on('click', '.view-changes-btn', function() {
             }
 
             html += '<tr>';
-            html += '<td>' + escapeHtml(formatFieldName(key)) + '</td>';
+            html += '<td>' + escapeHtml(actionType === 'LOGIN AS' && key === 'customer_id' ? 'Customer' : formatFieldName(key)) + '</td>';
             html += '<td class="old-val">' + displayValue + '</td>';
             html += '</tr>';
         });
@@ -625,9 +625,9 @@ $(document).on('click', '.view-changes-btn', function() {
 
     var allKeys = {};
 
-    $.each(oldData, function(key) {
-        allKeys[key] = true;
-    });
+    if (actionType.indexOf('UPDATE') !== 0) {
+        $.each(oldData, function(key) { allKeys[key] = true; });
+    }
 
     $.each(newData, function(key) {
         allKeys[key] = true;
@@ -694,7 +694,7 @@ $(document).on('click', '.view-changes-btn', function() {
         }
 
         html += '<tr>';
-        html += '<td>' + escapeHtml(formatFieldName(key)) + '</td>';
+        html += '<td>' + escapeHtml(actionType === 'LOGIN AS' && key === 'customer_id' ? 'Customer' : formatFieldName(key)) + '</td>';
         html += '<td class="old-val">' + oldDisplay + '</td>';
         html += '<td class="new-val">' + newDisplay + '</td>';
         html += '</tr>';

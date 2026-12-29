@@ -105,5 +105,6 @@
         });
     });
 </script>
+<?= view('admin/screen_time_tracker') ?>
 </body>
 </html>

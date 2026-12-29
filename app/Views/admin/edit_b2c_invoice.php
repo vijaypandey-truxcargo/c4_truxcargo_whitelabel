@@ -1,5 +1,5 @@
 <style>#partner{ display: none} .card h4{color: #0076cb} .sflow .row{ width: 110%}  .sflow .row p{ min-height: 22px; font-size: 13px;}.sflow .row .col-lg-2{ width:16%;}  .sflow .row .col-lg-1{ width:10.4%;} </style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
    <div class="col-md-12 graphs">
       <div class="xs">
         <h3 class="pull-left">Edit Invoice : <?= $invoice->title.$invoice->invoice_no;?></h3>  
@@ -9,8 +9,8 @@
         <div class="clearfix"></div>       
   	<div class="well1 white mt-3">
           <div class="col-lg-12">
-           <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+           <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
                   <div class="alert alert-dismissible <?= $error_class;?>">
                       <strong><?= $error;?></strong>
@@ -19,7 +19,7 @@
           </div>
           <div class="col-lg-12 text-left"> <p><b>Userid : </b><?= $login->username;?></p></div>
         
-          <form autocomplete="off"  action="<?= base_url('admin/billing/update_b2c_invoice');?>"  method="post">
+          <form autocomplete="off"  action="<?= site_url('admin/billing/update_b2c_invoice');?>"  method="post">
             <input type="hidden" name="<?= $this->security->get_csrf_token_name();?>" value="<?= $this->security->get_csrf_hash();?>" />
             <input type="hidden" name="invoice_id" value="<?= $invoice->id;?>" />
             <div class="content">

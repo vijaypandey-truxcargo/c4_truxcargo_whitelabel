@@ -1,4 +1,4 @@
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3>GENERATING INVOICE PDFs</h3>
@@ -28,7 +28,7 @@
                     .addClass('alert-success')
                     .text('All ' + invoiceIds.length + ' invoice PDFs were saved successfully.');
                 setTimeout(function(){
-                    window.location.href = <?= json_encode(base_url('admin/invoice/b2b')); ?>;
+                    window.location.href = <?= json_encode(site_url('admin/invoice/b2b')); ?>;
                 }, 1200);
                 return;
             }
@@ -38,13 +38,19 @@
             );
             $frame.attr(
                 'src',
-                <?= json_encode(base_url('admin/invoice_customer/invoice_pdf/')); ?>
+                <?= json_encode(site_url('admin/invoice_customer/invoice_pdf/')); ?>
                     + invoiceIds[currentIndex] + '?autosave=1'
             );
         }
 
         window.addEventListener('message', function(event){
-            if(!event.data || event.data.type !== 'invoicePdfSaved'){ return; }
+            if(event.origin !== window.location.origin || event.source !== $frame[0].contentWindow || !event.data){ return; }
+            if(event.data.type === 'invoicePdfFailed' && parseInt(event.data.invoiceId, 10) === parseInt(invoiceIds[currentIndex], 10)){
+                $('#pdfGenerationStatus').removeClass('alert-info').addClass('alert-danger')
+                    .text(event.data.message || 'Invoice PDF could not be generated.');
+                return;
+            }
+            if(event.data.type !== 'invoicePdfSaved'){ return; }
             if(parseInt(event.data.invoiceId, 10) !== parseInt(invoiceIds[currentIndex], 10)){ return; }
 
             currentIndex++;
@@ -56,3 +62,5 @@
         loadNextInvoice();
     })();
 </script>
+
+<script>$(function(){ if($.fn.select2) $('select[name="login_id"],select[name="userid"]').each(function(){ if(!$(this).hasClass("select2-hidden-accessible")) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

@@ -1,8 +1,8 @@
 <main class="main-content">
     <div class="position-relative ">
-       <?php if(empty($this->plan)){$pic=base_url('assets/images/avatars/01.png');}
-             else if($this->plan=='Startup'){$pic=base_url('assets/images/medal.png');}
-             else if($this->plan=='Enterprise'){$pic=base_url('assets/images/crown.png');}
+       <?php if(empty($plan)){$pic=base_url('assets/images/avatars/01.png');}
+             else if($plan=='Startup'){$pic=base_url('assets/images/medal.png');}
+             else if($plan=='Enterprise'){$pic=base_url('assets/images/crown.png');}
              else {$pic=base_url('assets/images/trophy.png');}?>
         <nav class="nav navbar navbar-expand-xl navbar-light iq-navbar">
                 <div class="container-fluid navbar-inner">
@@ -10,7 +10,7 @@
                         <!--Logo start-->
                         <div class="logo-main d-flex justify-content-between gap-5">
                             <div class="logo-normal ms-3">
-                                <a href="<?= base_url();?>"> <img src="<?= base_url("uploads/profile/{$this->wconfig->logo}")?>" class="w-25" alt="" srcset="">   </a>         
+                                <a href="<?= base_url();?>"> <img src="<?= base_url("uploads/profile/{$wconfig->logo}")?>" class="w-25" alt="" srcset="">   </a>         
                             </div>                            
                         </div>
                         <div>
@@ -32,7 +32,7 @@
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profile-setting">
                                     <li> <a class="dropdown-item" href="<?= base_url('dashboard/profile');?>"><i class="fa fa-user text-primary"></i>My Profile</a></li>
                                     <li>  <a class="dropdown-item" href="<?= base_url('plans/');?>"><i class="fa fa-bookmark  text-primary"></i>Shipping Plans</a>    </li>
-                                    <?php  if($this->user->oauth_provider=="google" && $this->user->gpass==0){?>
+                                    <?php  if($user->oauth_provider=="google" && $user->gpass==0){?>
                                         <li> <a class="dropdown-item" href="<?= base_url('dashboard/create_password');?>"><i class="fa fa-key  text-primary"></i>Create Password</a></li>
                                     <?php } else {?>
                                     <li> <a class="dropdown-item" href="<?= base_url('dashboard/change_password');?>"><i class="fa fa-key  text-primary"></i>Change Password</a></li>
@@ -40,7 +40,7 @@
                                     <li>
                                         <hr class="dropdown-divider">
                                     </li>
-                                     <li> <a class="dropdown-item" href="<?= base_url('dashboard/logout');?>"><i class="fa fa-power-off  text-primary"></i> Logout</a></li>
+                                     <li> <?= form_open('admin/control/end_login_as') ?><?= csrf_field() ?><button type="submit" class="dropdown-item"><i class="fa fa-power-off text-primary"></i> Return to Admin</button><?= form_close() ?></li>
                                 </ul>
                             </li>
                         </div>
@@ -105,7 +105,7 @@
                                     </span>
                                 </a>
                         </li>
-                        <?php $n=0; if($bank==0){$n++;} if(empty($this->user->gst) || $this->user->gst=='NA'){$n++;} 
+                        <?php $n=0; if($bank==0){$n++;} if(empty($user->gst) || $user->gst=='NA'){$n++;} 
                              $n=2;if($n>0){
                         ?>  
                                   <li class="nav-item dropdown border-end">
@@ -141,7 +141,7 @@
                                                     </div>
                                                 </div>
                                             </a><?php }?>
-                                            <?php if(empty($this->user->gst) || $this->user->gst=='NA'){  ?>
+                                            <?php if(empty($user->gst) || $user->gst=='NA'){  ?>
                                             <a href="<?= base_url('kyc');?>" class="iq-sub-card">
                                                 <div class="d-flex align-items-center">                                                     
                                                     <div class="ms-3 w-100">
@@ -160,8 +160,8 @@
                                     <img src="<?= $pic;?>" alt="User-Profile"  class="theme-color-default-img img-fluid avatar avatar-50 avatar-rounded"  loading="lazy">
                                     
                                     <div class="caption ms-3 d-none d-md-block ">
-                                        <h6 class="mb-0 caption-title nowrap"><?= $user->first; ?> </h6>
-                                        <p class="mb-0 caption-sub-title"><?= $user->username; ?></p>
+                                        <h6 class="mb-0 caption-title nowrap"><?= esc($user->first); ?> </h6>
+                                        <p class="mb-0 caption-sub-title"><?= esc($user->username); ?></p>
                                     </div>
                                    <i class="right-icon ms-2">
                                         <svg width="22" viewBox="0 0 24 24" fill="none"
@@ -178,7 +178,7 @@
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profile-setting">
                                     <li> <a class="dropdown-item" href="<?= base_url('dashboard/profile');?>"><i class="fa fa-user text-primary"></i>My Profile</a></li>
-                                    <?php if(empty($user->gst)  || $this->user->gst=='NA'){?>
+                                    <?php if(empty($user->gst)  || $user->gst=='NA'){?>
                                     <li> <a class="dropdown-item" href="<?= base_url('kyc');?>"><i class="fa fa-user text-primary"></i>KYC</a></li>
                                     <?php }?> 
                                     <!--<li> <a class="dropdown-item" href="<?= base_url('dashboard/bank');?>"><i class="fa fa-bank  text-primary"></i>Bank Info</a></li>-->
@@ -186,7 +186,7 @@
                                     <li> <a class="dropdown-item" href="<?= base_url('dashboard/agreement');?>"><i class="fa fa-briefcase  text-primary"></i>Agreement</a></li>
                                     <li> <a class="dropdown-item" href="<?= base_url('training');?>"><i class="fa fa-desktop  text-primary"></i>Training</a></li>
                                     <li> <a class="dropdown-item" href="<?= base_url('dashboard/setting');?>"><i class="fa fa-cogs  text-primary"></i>Settings</a></li>
-                                     <?php  if($this->user->oauth_provider=="google" && $this->user->gpass==0){?>
+                                     <?php  if($user->oauth_provider=="google" && $user->gpass==0){?>
                                         <li> <a class="dropdown-item" href="<?= base_url('dashboard/create_password');?>"><i class="fa fa-key  text-primary"></i>Create Password</a></li>
                                     <?php } else {?>
                                     <li> <a class="dropdown-item" href="<?= base_url('dashboard/change_password');?>"><i class="fa fa-key  text-primary"></i>Change Password</a></li>
@@ -194,7 +194,7 @@
                                     <li>
                                         <hr class="dropdown-divider">
                                     </li>
-                                    <li> <a class="dropdown-item" href="<?= base_url('dashboard/logout');?>"><i class="fa fa-power-off  text-primary"></i>Logout</a></li>
+                                    <li> <?= form_open('admin/control/end_login_as') ?><?= csrf_field() ?><button type="submit" class="dropdown-item"><i class="fa fa-power-off text-primary"></i> Return to Admin</button><?= form_close() ?></li>
                                 </ul>
                             </li>
                         </ul>

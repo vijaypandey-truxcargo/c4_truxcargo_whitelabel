@@ -1,4 +1,4 @@
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
 
@@ -20,12 +20,12 @@
             <div class="row">
                 <div class="col-lg-12">
                     <?php
-                    $error = $this->session->flashdata('error');
-                    $error_class = $this->session->flashdata('error_class');
+                    $error = session()->getFlashdata('error');
+                    $error_class = session()->getFlashdata('error_class');
 
                     if ($error): ?>
-                        <div class="alert alert-dismissible <?= $error_class; ?>">
-                            <strong><?= $error; ?></strong> 
+                        <div class="alert alert-dismissible <?= esc($error_class,'attr'); ?>">
+                            <strong><?= esc($error); ?></strong> 
                         </div>
                     <?php endif; ?>
                 </div>
@@ -33,19 +33,19 @@
 
             <div class="bs-example4" data-example-id="contextual-table">
 
-            <?= form_open('admin/activityLog/software_screen_time_report'); ?>
+            <?= form_open('admin/activityLog/software_screen_time_report',['method'=>'get']); ?>
 
             <div class="row" style="margin-bottom:15px;">
 
                 <div class="col-md-8">
-                    <input type="text" name="user_name" placeholder="Serach By Name" class="form-control"  value="<?= isset($selected_user_name) ? $selected_user_name : '' ?>">
+                    <input type="text" name="user_name" placeholder="Search By Name" class="form-control"  value="<?= esc($selected_user_name ?? '','attr') ?>">
                 </div>
 
                 <div class="col-md-2">
                     <input type="submit" name="apply" value="Apply" class="btn btn-primary" style="width:100%;">
                 </div>
                 <div class="col-md-2">
-                    <input type="submit" name="reset" value="Reset" class="btn btn-danger" style="width:100%;">
+                    <a class="btn btn-danger" style="width:100%;" href="<?= site_url('admin/activityLog/software_screen_time_report') ?>">Reset</a>
                 </div>
 
             </div>
@@ -54,7 +54,7 @@
 
             <div class="bs-example4" data-example-id="contextual-table">
 
-                <table class="table table-responsive" id="example">
+                <table class="table table-responsive" id="productivityTable">
                     <thead>
                         <tr>
                             <th>Sr.No.</th>
@@ -92,17 +92,17 @@
 
                                 <tr class="active">
                                     <td><?= $count; ?></td>
-                                    <td> <?= isset($user_map[$key->user_id]) ? $user_map[$key->user_id] : 'N/A'; ?></td>
+                                    <td> <?= esc($key->user_name ?? 'N/A'); ?></td>
 
                                     <td>
                                         <?= !empty($key->module_name)
-                                            ? html_escape($key->module_name)
+                                            ? esc($key->module_name)
                                             : '-'; ?>
                                     </td>
 
                                     <td>
                                         <?= !empty($key->page_title)
-                                            ? html_escape($key->page_title)
+                                            ? esc($key->page_title)
                                             : '-'; ?>
                                     </td>
 
@@ -153,7 +153,7 @@
                     </tbody>
                 </table>
 
-                <p class="pagination"><?= $links; ?></p>
+                <?= $links; ?>
 
             </div>
         </div>
@@ -162,6 +162,7 @@
 
 <script>
 document.getElementById('exportBtn').addEventListener('click', function () {
-    window.location.href = "<?= base_url('admin/export/export_software_screen_time_report'); ?>";
+    window.location.href = "<?= site_url('admin/export/export_software_screen_time_report'); ?>";
 });
 </script> 
+</div>

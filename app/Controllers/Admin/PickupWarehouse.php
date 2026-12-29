@@ -784,7 +784,12 @@ class PickupWarehouse extends MasterController
         return $this->masterRedirect('admin/activity/penalty');
     }
 
-private function createVendorPickup(object $response): array {
+public function createForBookedOrder(array $request): array
+    {
+        return $this->createVendorPickup((object)$request);
+    }
+
+    private function createVendorPickup(object $response): array {
             
                 if(!empty($response->userid) && !empty($response->pickup_point) && !empty($response->panel) && !empty($response->package_count) && !empty($response->pickup_date) && !empty($response->service) && !empty($response->pickup_time) && isset($response->weight) && is_numeric($response->weight) && (float)$response->weight > 0){
                     

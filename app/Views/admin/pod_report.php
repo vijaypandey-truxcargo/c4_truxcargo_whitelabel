@@ -10,8 +10,9 @@
     .pod-filter { flex: 1 0 140px; min-width: 140px; }
     .pod-filter-wide { flex-grow: 1.5; }
     .pod-filter-actions { display: flex; flex: 0 0 auto; gap: 8px; }
+    .pod-filters .select2-container { width:100%!important; }
 </style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
 
@@ -31,7 +32,7 @@
 
             <div class="bs-example4" data-example-id="contextual-table">
 
-                <?= form_open('admin/order/pod'); ?>
+                <?= form_open('admin/order/pod'); ?><?= csrf_field() ?>
 
                 <div class="pod-filters">
 
@@ -45,7 +46,7 @@
                                 <option value="<?= $customer->id; ?>"
                                     <?= ($selected_login_id == $customer->id) ? 'selected' : ''; ?>>
 
-                                    <?= $customer->company; ?>
+                                    <?= esc($customer->company ?: trim($customer->first.' '. $customer->last)); ?>
 
                                 </option>
 
@@ -59,7 +60,7 @@
                         <input type="text"
                                name="awb"
                                class="form-control"
-                               value="<?= $selected_awb; ?>"
+                               value="<?= esc($selected_awb,'attr'); ?>"
                                placeholder="Enter AWB">
                     </div>
 
@@ -75,7 +76,7 @@
                                 <option value="<?= $service->id; ?>"
                                     <?= ($selected_service_id == $service->id) ? 'selected' : ''; ?>>
 
-                                    <?= $service->name; ?>
+                                    <?= esc($service->name); ?>
 
                                 </option>
 
@@ -118,7 +119,7 @@
 
                         <input type="date"
                                name="from_date"
-                               value="<?= $selected_from_date; ?>"
+                               value="<?= esc($selected_from_date,'attr'); ?>"
                                class="form-control">
 
                     </div>
@@ -130,7 +131,7 @@
 
                         <input type="date"
                                name="to_date"
-                               value="<?= $selected_to_date; ?>"
+                               value="<?= esc($selected_to_date,'attr'); ?>"
                                class="form-control">
 
                     </div>
@@ -141,7 +142,7 @@
                                name="apply"
                                value="Apply"
                                class="btn btn-primary">
-                        <a href="<?= base_url('admin/order/pod/all'); ?>" class="btn btn-default">Reset</a>
+                        <a href="<?= site_url('admin/order/pod/all'); ?>" class="btn btn-default">Reset</a>
 
                     </div>
 
@@ -175,7 +176,7 @@
                         <?php if(empty($code)){ ?> 
 
                             <tr>
-                                <td colspan="8"
+                                <td colspan="9"
                                     style="text-align:center;color:red;font-weight:bold;">
                                     No Data Found
                                 </td>
@@ -187,7 +188,7 @@
                             if(empty($count)){
                                 $count = 0;
                             }
-                            $i = 1;
+                            $i = $count + 1;
                             foreach($code as $row){
                                 $count++;
                             ?>
@@ -214,14 +215,14 @@
                                         : 'N/A'; ?>
                                 </td>
 
-                                <td><?= $row->lrnum; ?></td>
+                                <td><?= esc($row->lrnum); ?></td>
 
                                 <td>
                                     <?= isset($service_map[$row->service_id])
                                         ? $service_map[$row->service_id]->name
                                         : 'N/A'; ?>
                                 </td>
-                                <td><?= $row->panel; ?></td>
+                                <td><?= esc($row->panel); ?></td>
 
                                 <td>
                                     <?= !empty($row->delivered)
@@ -229,7 +230,7 @@
                                         : ''; ?>
                                 </td>
                                 <td>
-                                    <button class="btn btn-success pull-right" style="margin-top:-6px;" onclick="pod(<?= $row->lrnum?>)">
+                                    <button class="btn btn-success" style="white-space:nowrap;" data-lrnum="<?= esc($row->lrnum,'attr') ?>" onclick="pod(this.dataset.lrnum)">
                                         <i class="fa fa-download"></i> Download
                                     </button>
                                 </td>
@@ -246,9 +247,7 @@
  
                 </div>
 
-                <p class="pagination"> 
-                    <?= $links; ?> 
-                </p>
+                <?= $links; ?>
 
             </div>
 
@@ -270,7 +269,7 @@
 <script>
 
 $('#exportBtn').click(function(){
-    window.location.href = "<?= base_url('admin/export/pod_export'); ?>";
+    window.location.href = "<?= site_url('admin/export/pod_export'); ?>";
 });
 
 $('#date_type').change(function(){
@@ -285,7 +284,7 @@ $('#date_type').change(function(){
  
 function pod(lrnum){
      $.ajax({  
-         url:"<?php echo base_url() ?>index.php/admin/dashboard/epod",   
+         url:"<?= site_url('admin/order/pod_epod') ?>",   
          method:"POST",  
          data:{[csrfName]: csrfHash,lrnum:lrnum},  
          beforeSend: function() {                         
@@ -296,7 +295,17 @@ function pod(lrnum){
              $('#epod').modal('toggle');
              $('#epod_order').html(data);                                                   
          }  
-    });        
+    });
 } 
 
+$(function(){
+    $('select[name="login_id"], select[name="service_id"]').select2({width:'100%'});
+    $(document).ajaxComplete(function(event,xhr){
+        var token=xhr.getResponseHeader('X-CSRF-Token');
+        if(token){
+            csrfHash=token;
+            $('input[type="hidden"]').filter(function(){return this.name===csrfName;}).val(token);
+        }
+    });
+});
 </script>

@@ -3,7 +3,7 @@ function validate(form) {
         return confirm('Do you really want to delete this record ?');   
 }
 </script>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left">Access Control</h3>
@@ -11,22 +11,22 @@ function validate(form) {
 	  <div class="clearfix"></div>
           <div class="row">
               <div class="col-lg-12">
-          <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+          <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
-                  <div class="alert alert-dismissible <?= $error_class;?>">
-                      <strong><?= $error;?></strong>
+                  <div class="alert alert-dismissible <?= esc($error_class,'attr');?>">
+                      <strong><?= esc($error);?></strong>
                   </div>
                 <?php endif;?>
               </div>
           </div>  
 		 
           <div class="bs-example4" data-example-id="contextual-table">
-              <form method="get" action="<?= base_url('admin/control'); ?>" id="controlFilters" class="row" style="margin: 0 0 20px;">
+              <form method="get" action="<?= site_url('admin/control'); ?>" id="controlFilters" class="row" style="margin: 0 0 20px;">
                   <div class="col-md-4">
                       <input type="text" name="username" class="form-control"
                              placeholder="Search by Admin Username"
-                             value="<?= html_escape($selected_username); ?>">
+                             value="<?= esc($selected_username); ?>">
                   </div>
                   <div class="col-md-3">
                       <select name="role" class="form-control">
@@ -34,18 +34,18 @@ function validate(form) {
                           <?php foreach ($roles as $role): ?>
                               <option value="<?= (int) $role->id; ?>"
                                   <?= ((string) $selected_role === (string) $role->id) ? 'selected' : ''; ?>>
-                                  <?= html_escape($role->name); ?>
+                                  <?= esc($role->name); ?>
                               </option>
                           <?php endforeach; ?>
                       </select>
                   </div>
                   <div class="col-md-3">
                       <button type="submit" class="btn btn-primary">Search</button>
-                      <a href="<?= base_url('admin/control'); ?>" id="resetControlFilters" class="btn btn-default">Reset</a>
+                      <a href="<?= site_url('admin/control'); ?>" id="resetControlFilters" class="btn btn-default">Reset</a>
                   </div>
               </form>
 
-              <table class="table table-responsive" id="example">
+              <table class="table table-responsive" id="controlTable">
                   <thead>
                       <tr>
                           <th>#</th>
@@ -56,10 +56,10 @@ function validate(form) {
                       </tr>
                   </thead>
                   <tbody>
-                      <?php $this->load->view('admin/control_rows', ['code' => $code, 'count' => $count]); ?>
+                      <?= view('admin/control_rows', ['code'=>$code, 'count'=>$count]) ?>
                   </tbody>
               </table> 
-               <p class="pagination"><?php echo $links; ?></p>
+               <div id="controlPagination"><?= $links; ?></div>
           </div>
         </div>
 
@@ -84,7 +84,7 @@ function validate(form) {
         window.history.replaceState(
             null,
             '',
-            <?= json_encode(base_url('admin/control')); ?> + (query ? '?' + query : '')
+            <?= json_encode(site_url('admin/control')); ?> + (query ? '?' + query : '')
         );
     }
 
@@ -97,7 +97,7 @@ function validate(form) {
         }
 
         request = $.ajax({
-            url: <?= json_encode(base_url('admin/control/ajax_search')); ?>,
+            url: <?= json_encode(site_url('admin/control/ajax_search')); ?>,
             type: 'GET',
             dataType: 'json',
             data: {
@@ -105,21 +105,8 @@ function validate(form) {
                 role: role
             }
         }).done(function (response) {
-            var table = $.fn.DataTable && $.fn.DataTable.isDataTable('#example')
-                ? $('#example').DataTable()
-                : null;
-
-            if (table) {
-                table.clear();
-                $(response.rows).filter('tr').each(function () {
-                    table.row.add(this);
-                });
-                table.draw();
-            } else {
-                $('#example tbody').html(response.rows);
-            }
-
-            $('.pagination').html(response.links || '');
+            $('#controlTable tbody').html(response.rows);
+            $('#controlPagination').html(response.links || '');
             updateUrl(username, role);
         });
     }
@@ -135,6 +122,7 @@ function validate(form) {
     });
 
     $role.on('change', searchControls);
+    if ($.fn.select2) $role.select2({width:'100%'});
 
     $('#resetControlFilters').on('click', function (event) {
         event.preventDefault();
@@ -145,3 +133,5 @@ function validate(form) {
 })(jQuery);
 </script>
 
+
+</div></div>

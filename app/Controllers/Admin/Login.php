@@ -60,6 +60,11 @@ class Login extends BaseController
         $loginTime = date('Y-m-d H:i:s', $now);
 
         $db->transStart();
+        // Close previous admin login activity when this login replaces an older session.
+        $db->table('user_login_activity')->where('user_id',$id)->where('login_as','Admin')->where('status','LOGIN')
+            ->update(['status'=>'AUTO_LOGOUT','logout_time'=>$loginTime]);
+        $db->table('user_screen_time')->where('user_id',$id)->where('status','ACTIVE')
+            ->set('end_time','last_active_time',false)->set('status','CLOSED')->update();
         $db->table('users')->where('id', $id)->update([
             'is_login'      => 1,
             'login_token'   => $token,
@@ -80,6 +85,10 @@ class Login extends BaseController
 
         if (! $db->transComplete()) {
             return $this->loginForm(['error' => 'Login could not be completed. Please try again.'], $username);
+        }
+
+        if ($session->get('login_as_admin')) {
+            $session->remove(['login_id','customer_id','customer_user','business','login_as_admin','login_as_admin_id']);
         }
 
         unset($user->password, $user->confirm_passowrd, $user->login_token);
@@ -110,6 +119,8 @@ class Login extends BaseController
                 ->update(['is_login' => 0, 'login_token' => '']);
 
             if ($activityId) {
+                $db->table('user_screen_time')->where('user_id',$id)->where('login_activity_id',$activityId)->where('status','ACTIVE')
+                    ->set('end_time','last_active_time',false)->set('status','CLOSED')->update();
                 $db->table('user_login_activity')
                     ->where(['id' => $activityId, 'user_id' => $id])
                     ->update(['logout_time' => date('Y-m-d H:i:s'), 'status' => 'LOGOUT']);
@@ -118,6 +129,9 @@ class Login extends BaseController
             $db->transComplete();
         }
 
+        if ($session->get('login_as_admin')) {
+            $session->remove(['login_id','customer_id','customer_user','business','login_as_admin','login_as_admin_id']);
+        }
         $session->remove([
             'admin_id', 'admin_login_id', 'admin_login_token',
             'admin_user', 'admin_permission', 'admin_login_activity_id',

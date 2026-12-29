@@ -62,8 +62,8 @@
     <div class="row">
         <div class="col-lg-12">
             <?php                     
-                $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+                $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
                      <div class="alert alert-dismissible <?= $error_class;?>"><strong><?= $error;?></strong> </div>
             <?php endif;?>    
@@ -72,7 +72,7 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap mb-5 gap-3">
                 <div class="d-flex flex-column">
                     <h3>Welcome!</h3>
-                    <p class="mb-0"><?= $this->user->first.' '.$this->user->last; ?></p>
+                    <p class="mb-0"><?= esc($user->first.' '.$user->last); ?></p>
                 </div>
                 <div>
                     <button type="button" class="btn btn-outline-primary rounded-pill mt-2">Today's Orders |
@@ -156,9 +156,9 @@
                         <div class="insiders row">
                              <?php foreach ($pickup as $pickup){?> 
                             <div class="insiders_details col-xl-6 col-md-6 col-sm-12">
-                                <h6><?= $pickup->pickup_id;?> </h6>
-                                <h5>#Box : <?= $pickup->package_count;?></h5>
-                                <small><b><?= $pickup->pickup_location;?>  </b> <?= $point($pickup->pickup_point,'B2B');?> </small>
+                                <h6><?= esc($pickup->pickup_id); ?> </h6>
+                                <h5>#Box : <?= esc($pickup->package_count); ?></h5>
+                                <small><b><?= esc($pickup->pickup_location); ?>  </b> <?= $point($pickup->pickup_point,'B2B');?> </small>
                             </div>
                              <?php }?>
                         </div>
@@ -213,20 +213,20 @@
                             <tbody>
                                  <?php foreach ($orders as $orders){?>
                                 <tr>
-                                    <td class="text-dark"><a href="<?= base_url("order/track/{$orders->id}");?>"><?= $orders->lrnum;?></a></td>
+                                    <td class="text-dark"><a href="<?= base_url("order/track/{$orders->id}");?>"><?= esc($orders->lrnum); ?></a></td>
                                     <td class="text-dark"><?= $customer($orders->customer_id);?></td>
                                     <td class="text-dark"><?= date('d M,Y', strtotime($orders->date));?></td>
                                     <td>
-                                        <span class="status <?= $orders->awb_status;?>"><?= $orders->awb_status;?></span>
+                                        <span class="status <?= esc($orders->awb_status); ?>"><?= esc($orders->awb_status); ?></span>
                                     </td>
                                 </tr>
                                  <?php }?>
                                  <?php foreach ($b2corders as $b2corders){?>
                                 <tr>
-                                    <td><a href="<?= base_url("orderb2c/track/{$b2corders->id}");?>"><?= $b2corders->waybill;?></a></td>
-                                    <td><?= $b2corders->name;?><br> <?= $b2corders->city;?>,<?= $b2corders->state;?></td>                     
+                                    <td><a href="<?= base_url("orderb2c/track/{$b2corders->id}");?>"><?= esc($b2corders->waybill); ?></a></td>
+                                    <td><?= esc($b2corders->name); ?><br> <?= esc($b2corders->city); ?>,<?= esc($b2corders->state); ?></td>                     
                                     <td><?= date('d M,Y', strtotime($b2corders->date));?></td>
-                                    <td><span class="status <?= $b2corders->status;?>"><?= $b2corders->status;?></span></td>
+                                    <td><span class="status <?= esc($b2corders->status); ?>"><?= esc($b2corders->status); ?></span></td>
                                 </tr>
                               <?php }?>
                             </tbody>
@@ -262,7 +262,7 @@
                                 <img src="<?= base_url('assets/images/trophy.png');?>" alt="" srcset="" class="plan-Comparison-image">
                                 <div>
                                     <h5>SME</h5>
-                                    <h4>₹<span><?= $pplan('Small Business');?></span></h4>
+                                    <h4>ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹<span><?= $pplan('Small Business');?></span></h4>
                                 </div>
                             </div>
                         </a>
@@ -275,7 +275,7 @@
                                 <img src="<?= base_url('assets/images/medal.png');?>" alt="" srcset="" class="plan-Comparison-image">
                                 <div>
                                     <h5>Startup</h5>
-                                    <h4>₹<span><?= $pplan('Startup');?></span> </h4>
+                                    <h4>ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹<span><?= $pplan('Startup');?></span> </h4>
                                 </div>
 
                             </div>
@@ -285,7 +285,7 @@
                                 <img src="<?= base_url('assets/images/crown.png');?>" alt="" srcset="" class="plan-Comparison-image">
                                 <div>
                                     <h5>Enterprise</h5>
-                                    <h4>₹<span><?= $pplan('Enterprise');?></span></h4>
+                                    <h4>ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹<span><?= $pplan('Enterprise');?></span></h4>
                                 </div>
                             </div>
                         </a>
@@ -342,7 +342,7 @@
                     <!--    <div class="inside_carousel text-white">-->
                     <!--        <h4>Early COD Remittance</h4>-->
                     <!--        <p>Take control of your cash flow & receive payments on time.-->
-                    <!--            Receive weekly COD payouts with <?= $this->wconfig->company;?>'s Early COD-->
+                    <!--            Receive weekly COD payouts with <?= $wconfig->company;?>'s Early COD-->
                     <!--            services</p>-->
                     <!--        <a href="<?= base_url('remittance/early_cod');?>" class="btn btn-light mt-3">Early COD Remittance</a>-->
                     <!--    </div>-->
@@ -411,7 +411,7 @@
                                     fill="#7939CC" />
                             </svg>
                             <div>
-                                <p>Total’s Order</p>
+                                <p>TotalÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s Order</p>
                                 <h4><?= $b2b("1=1")+$b2c("1=1");?></h4>
                             </div>
                         </div>
@@ -472,7 +472,7 @@
                                 <path d="M13.9766 25.0625H12.2891V29.5625H13.9766V25.0625Z" fill="#1325A5" />
                             </svg>
                             <div>
-                                <p>Today’s Revenue</p>
+                                <p>TodayÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s Revenue</p>
                                 <h4><small><i class="fa fa-inr"></i></small> <?php $tt= $revenue('order_waybills','lastpay',"date like '%".date('Y-m-d')."%' and awb_status!='Notpicked'")+$revenue('b2c_waybills','lastpay',"date like '%".date('Y-m-d')."%' and status!='Notpicked'");  echo round($tt/1000,2).'K';?></h4>
                             </div>
                         </div>
@@ -983,7 +983,7 @@
                             <img src="<?= base_url('assets/images/step.png');?>" class="w-50">
                          </div>
                         <div class="col-lg-7 text-center"> 
-                        <h4 class=" bold">Welcome To <?= $this->wconfig->company;?></h4>
+                        <h4 class=" bold">Welcome To <?= $wconfig->company;?></h4>
                         <p class="m-0">We will take you through our panel, this will not take more than a minute.</p>
                         <button class="btn btn-primary btn-login mb-2 mt-3" type="button" onclick="step1()">Let's Go &nbsp;<i class="fa fa-arrow-right"></i> </button>
                         </div>

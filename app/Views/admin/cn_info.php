@@ -47,14 +47,14 @@
     return ($Rupees ? $Rupees . 'Rupees ' : '') . $paise;
 }
  ?>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left"> <?= $memo->prefix.$memo->cno;?> </h3>            
              <?php  echo anchor('admin/cn/','Back',['class'=>'btn btn-success pull-right']);?>
             <div class="col-lg-12">
-            <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+            <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
                   <div class="alert alert-dismissible <?= $error_class;?>">
                       <strong><?= $error;?></strong>
@@ -71,7 +71,7 @@
                 <div class="invoice">
                   <div id="invoice" class="cn-body">
                       <div class="w-100">
-                        <div class="col-lg-3"><img src="<?= base_url("uploads/profile/{$this->wconfig->logo}");?>"> </div>
+                        <div class="col-lg-3"><img src="<?= base_url("uploads/profile/{$wconfig->logo}");?>"> </div>
                         <div class="col-lg-9">
                           <div class="invoice-header-info">
                               <h3>CREDIT NOTE</h3>
@@ -81,11 +81,11 @@
                       <table class="table table-bordered">
                           <tr>
                               <td colspan="2" width="50%" rowspan="2">
-                                  <p><b><?= $this->wconfig->company;?></b><br>
-                                      <?= $this->wconfig->address;?><br>
-                                     GSTIN : <?= $this->wconfig->gst;?><br>
-                                     State Name : <?= $this->wconfig->state;?>, Code : <?= substr($this->wconfig->gst,0,2);?><br>
-                                     Email : <?= $this->wconfig->email;?></p>
+                                  <p><b><?= $wconfig->company;?></b><br>
+                                      <?= $wconfig->address;?><br>
+                                     GSTIN : <?= $wconfig->gst;?><br>
+                                     State Name : <?= $wconfig->state;?>, Code : <?= substr($wconfig->gst,0,2);?><br>
+                                     Email : <?= $wconfig->email;?></p>
                               </td> 
                               <td colspan="2"> Credit Note No:<br><b> <?=$memo->prefix.$memo->cno;?></b></td>
                               <td colspan="2">Dated :<br> <b><?= date('d-M-Y',strtotime($memo->date));?></b></td>                              
@@ -145,7 +145,7 @@
                                <td></td>
                                <td> <div class="pull-right" style="text-align: right;">
                                    <p id="p2"><b><?= number_format($taxable,2); ?></b></p><br><b>
-                                    <?php if(trim($state)==$this->wconfig->state){ 
+                                    <?php if(trim($state)==$wconfig->state){ 
                                        echo number_format($gst/2,2).'<br>'.number_format($gst/2,2);}
                                        else { echo number_format($gst,2);}?>
                                    </b></div>
@@ -198,7 +198,7 @@
                                        <b style="text-transform: capitalize; font-size: 14px">INR <?= getIndianCurrency($gst);?> only</b></p>
                                        <br> <br> <br><br>
                                        <p style="text-align: right">
-                                           For <?= $this->wconfig->company;?><br><br>
+                                           For <?= $wconfig->company;?><br><br>
                                            Authorised Signatory
                                        </p>
                                    </div>
@@ -237,3 +237,4 @@ $(document).ready(function() {
     });
  } 
     </script>
+<script>$(function(){ if($.fn.select2) $('select[name="login_id"],select[name="userid"]').each(function(){ if(!$(this).hasClass("select2-hidden-accessible")) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

@@ -1,12 +1,12 @@
 <aside class="sidebar sidebar-base sidebar-white sidebar-default navs-rounded-all " id="first-tour" data-toggle="main-sidebar" data-sidebar="responsive">
     <div class="sidebar-header d-flex align-items-center justify-content-start" >
-        <a href="<?= base_url('dashboard');?>" class="navbar-brand">
+        <a href="<?= site_url('dashboard');?>" class="navbar-brand">
             <div class="logo-main">
                 <div class="logo-mini">
                     <img src="<?= base_url('assets/images/favicon.png')?>" alt="" class="icon-30">
                 </div>
             </div>
-            <img src="<?= base_url("uploads/profile/{$this->wconfig->logo}")?>" class="logo-title w-75" alt="" srcset="">
+            <img src="<?= base_url("uploads/profile/{$wconfig->logo}")?>" class="logo-title w-75" alt="" srcset="">
         </a>
         <div class="sidebar-toggle" data-toggle="sidebar" data-active="true">
                 <i class="icon">
@@ -25,7 +25,7 @@
                 <!-- Sidebar Menu Start -->
                 <ul class="navbar-nav iq-main-menu" id="sidebar-menu">
                     <li class="nav-item">
-                        <a class="nav-link <?php if($this->current_url==base_url('dashboard')){echo 'active';}?>" aria-current="page" href="<?= base_url('dashboard');?>">
+                        <a class="nav-link <?php if($current_url==base_url('dashboard')){echo 'active';}?>" aria-current="page" href="<?= site_url('dashboard');?>">
                             <i class="icon" data-bs-toggle="tooltip" title="Dashboard" data-bs-placement="right">
                                 <svg width="20" class="icon-20" viewBox="0 0 24 24" fill="none"
                                     xmlns="http://www.w3.org/2000/svg">
@@ -42,7 +42,7 @@
                     </li>
                      <?php if(!empty($user->phone && $user->status==1)){?>
                     <li class="nav-item">
-                        <a class="nav-link  <?php if($this->current_url==base_url('all') || $this->current_url==base_url('all/franchise_topay') || $this->current_url==base_url('shipment') || $this->current_url==base_url('order/bulk_order')){echo 'active';}?>" data-bs-toggle="collapse" href="#horizontal-menu" role="button"
+                        <a class="nav-link  <?php if($current_url==base_url('all') || $current_url==base_url('all/franchise_topay') || $current_url==base_url('shipment') || $current_url==base_url('order/bulk_order')){echo 'active';}?>" data-bs-toggle="collapse" href="#horizontal-menu" role="button"
                             aria-expanded="false" aria-controls="horizontal-menu">
                             <i class="icon" data-bs-toggle="tooltip" title="My orders" data-bs-placement="right">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="20" viewBox="0 0 24 24"
@@ -206,7 +206,7 @@
                         </ul>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?php if($this->current_url==base_url('warehouse')){echo 'active';}?>" aria-current="page" href="<?= base_url('warehouse')?>">
+                        <a class="nav-link <?php if($current_url==base_url('warehouse')){echo 'active';}?>" aria-current="page" href="<?= base_url('warehouse')?>">
                             <i class="icon" data-bs-toggle="tooltip" title="Pickup Points" data-bs-placement="right">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="20" viewBox="0 0 24 25"
                                     fill="none">
@@ -224,7 +224,7 @@
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link <?php if($this->current_url==base_url('order/pickup_request')){echo 'active';}?>" aria-current="page" href="<?= base_url('order/pickup_request');?>">
+                        <a class="nav-link <?php if($current_url==base_url('order/pickup_request')){echo 'active';}?>" aria-current="page" href="<?= base_url('order/pickup_request');?>">
                             <i class="icon" data-bs-toggle="tooltip" title="Pickup Request" data-bs-placement="right">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
                                     fill="none">
@@ -246,7 +246,7 @@
 
 
                     <li class="nav-item">
-                        <a class="nav-link <?php if($this->current_url==base_url('reconciliation/index/all')){echo 'active';}?>" href="<?= base_url('reconciliation/index/all');?>">
+                        <a class="nav-link <?php if($current_url==base_url('reconciliation/index/all')){echo 'active';}?>" href="<?= base_url('reconciliation/index/all');?>">
                             <i class="icon" data-bs-toggle="tooltip" title=" Weight Reconciliation"
                                 data-bs-placement="right">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="23" viewBox="0 0 34 23"
@@ -290,7 +290,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?php if($this->current_url==base_url('appointment/index/all') || $this->current_url==base_url('appointment')){echo 'active';}?>" href="<?= base_url('appointment/index/all');?>">
+                        <a class="nav-link <?php if($current_url==base_url('appointment/index/all') || $current_url==base_url('appointment')){echo 'active';}?>" href="<?= base_url('appointment/index/all');?>">
                             <i class="icon" data-bs-toggle="tooltip" title="  Delivery Appointment"
                                 data-bs-placement="right">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="19" viewBox="0 0 24 25"
@@ -331,8 +331,8 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <!--<a class="nav-link <?php if($this->current_url==base_url('ndr/index/all')){echo 'active';}?>" href="<?= base_url('ndr/index/all');?>">-->
-                         <a class="nav-link <?php if($this->current_url==base_url('exceptionNdr/index')){echo 'active';}?>" href="<?= base_url('exceptionNdr/index');?>">
+                        <!--<a class="nav-link <?php if($current_url==base_url('ndr/index/all')){echo 'active';}?>" href="<?= base_url('ndr/index/all');?>">-->
+                         <a class="nav-link <?php if($current_url==base_url('exceptionNdr/index')){echo 'active';}?>" href="<?= base_url('exceptionNdr/index');?>">
                             <i class="icon" data-bs-toggle="tooltip" title=" NDR & Exceptions"
                                 data-bs-placement="right">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
@@ -347,7 +347,7 @@
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link <?php if($this->current_url==base_url('ratecalculator')){echo 'active';}?>" href="<?= base_url('ratecalculator');?>">
+                        <a class="nav-link <?php if($current_url==base_url('ratecalculator')){echo 'active';}?>" href="<?= base_url('ratecalculator');?>">
                             <i class="icon" data-bs-toggle="tooltip" title=" Rate Calculator" data-bs-placement="right">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="20" viewBox="0 0 36 36"
                                     fill="none">
@@ -375,7 +375,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?php if($this->current_url==base_url('remittance/index/all') || $this->current_url==base_url('remittance/franchise/all')){echo 'active';}?>" data-bs-toggle="collapse" href="#sidebar-special" role="button"
+                        <a class="nav-link <?php if($current_url==base_url('remittance/index/all') || $current_url==base_url('remittance/franchise/all')){echo 'active';}?>" data-bs-toggle="collapse" href="#sidebar-special" role="button"
                             aria-expanded="false" aria-controls="sidebar-special">
                             <i class="icon" data-bs-toggle="tooltip" title="Finance & COD" data-bs-placement="right">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
@@ -452,7 +452,7 @@
                         </ul>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?php if($this->current_url==base_url('billing/b2b/all') || $this->current_url==base_url('billing/b2b/all') || $this->current_url==base_url('billing/gst_invoice')){echo 'active';}?>" data-bs-toggle="collapse" href="#sidebar-auth" role="button"
+                        <a class="nav-link <?php if($current_url==base_url('billing/b2b/all') || $current_url==base_url('billing/b2b/all') || $current_url==base_url('billing/gst_invoice')){echo 'active';}?>" data-bs-toggle="collapse" href="#sidebar-auth" role="button"
                             aria-expanded="false" aria-controls="sidebar-auth">
                             <i class="icon" data-bs-toggle="tooltip" title="Billing" data-bs-placement="right">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24"
@@ -570,7 +570,7 @@
                     </li>
                        <?php }?>
                     <li class="nav-item">
-                        <a class="nav-link <?php if($this->current_url==base_url('ratecalculator/price_list')){echo 'active';}?>" href="<?= base_url('ratecalculator/price_list');?>">
+                        <a class="nav-link <?php if($current_url==base_url('ratecalculator/price_list')){echo 'active';}?>" href="<?= base_url('ratecalculator/price_list');?>">
                             <i class="icon" data-bs-toggle="tooltip" title=" Price List" data-bs-placement="right">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="20" viewBox="0 0 24 24"
                                     fill="none">
@@ -582,7 +582,7 @@
                         </a>
                     </li>
                     <!-- <li class="nav-item">
-                        <a class="nav-link <?php if($this->current_url==base_url('apidocs/plugins') || $this->current_url==base_url('apidocs/api') || $this->current_url==base_url('apidocs/b2c') || $this->current_url==base_url('apidocs/b2b_api')){echo 'show';}?>" data-bs-toggle="collapse" href="#sidebar-user" role="button"
+                        <a class="nav-link <?php if($current_url==base_url('apidocs/plugins') || $current_url==base_url('apidocs/api') || $current_url==base_url('apidocs/b2c') || $current_url==base_url('apidocs/b2b_api')){echo 'show';}?>" data-bs-toggle="collapse" href="#sidebar-user" role="button"
                             aria-expanded="false" aria-controls="sidebar-user">
                             <i class="icon" data-bs-toggle="tooltip" title="Integrations" data-bs-placement="right">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24"
@@ -659,7 +659,7 @@
                         </ul> -->
                     <!-- </li> -->
                     <li class="nav-item">
-                        <a class="nav-link <?php if($this->current_url==base_url('serviceability') || $this->current_url==base_url('resource/package_guide') || $this->current_url==base_url('resource/prohibited_items')){echo 'active';}?>" data-bs-toggle="collapse" href="#sidebar-plugins" role="button"
+                        <a class="nav-link <?php if($current_url==base_url('serviceability') || $current_url==base_url('resource/package_guide') || $current_url==base_url('resource/prohibited_items')){echo 'active';}?>" data-bs-toggle="collapse" href="#sidebar-plugins" role="button"
                             aria-expanded="false" aria-controls="sidebar-user">
                             <i class="icon" data-bs-toggle="tooltip" title="Resource Center" data-bs-placement="right">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="20" viewBox="0 0 24 25"
@@ -766,7 +766,7 @@
                         </ul>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link <?php if($this->current_url==base_url('support/customer_support')){echo 'active';}?>" href="<?= base_url('support/customer_support')?>">
+                        <a class="nav-link <?php if($current_url==base_url('support/customer_support')){echo 'active';}?>" href="<?= base_url('support/customer_support')?>">
                             <i class="icon" data-bs-toggle="tooltip" title="Customer Support" data-bs-placement="right">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24"
                                     fill="none">

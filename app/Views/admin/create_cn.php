@@ -1,12 +1,12 @@
  <style>#partner{ display: none} .card h4{color: #0076cb}</style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
    <div class="col-md-12 graphs">
       <div class="xs">
         <h3 class="pull-left">New CN</h3>    
          <?= anchor('admin/cn/','Back',['class'=>'btn btn-success pull-right']);?>
         <div class="clearfix"></div>
     	    <div class="well1 white mt-3">
- <?= form_open("admin/cn/save_cn",['name'=>'billform','id'=>'bill_form']);?> 
+ <?= form_open("admin/cn/save_cn",['name'=>'billform','id'=>'bill_form']) ?><?= csrf_field() ?> 
    <div class="content">
     <div class="animated fadeIn">
        <div class="row">
@@ -14,7 +14,7 @@
                <div id="invoice" class="invoice-body" style="min-height: 670px">
                    <div class="col-lg-3">
                        <div class="invoice-logo">
-                           <img src="<?= base_url("uploads/profile/{$this->wconfig->logo}");?>">
+                           <img src="<?= base_url("uploads/profile/{$wconfig->logo}");?>">
                       </div>
                    </div>
                    <div class="col-lg-9">
@@ -24,11 +24,11 @@
                    </div>
                    <div class="clearfix"></div>
                    <div class="col-lg-6">
-                       <p><b><?= $this->wconfig->company;?></b><br>
-                                      <?= $this->wconfig->address;?><br>
-                                     GSTIN : <?= $this->wconfig->gst;?><br>
-                                     State Name : <?= $this->wconfig->state;?>, Code : <?= substr($this->wconfig->gst,0,2);?><br>
-                                     Email : <?= $this->wconfig->email;?></p>
+                       <p><b><?= $wconfig->company;?></b><br>
+                                      <?= $wconfig->address;?><br>
+                                     GSTIN : <?= $wconfig->gst;?><br>
+                                     State Name : <?= $wconfig->state;?>, Code : <?= substr($wconfig->gst,0,2);?><br>
+                                     Email : <?= $wconfig->email;?></p>
                    </div> 
                    <div class="col-lg-6">
                          <?php if(date('m')>3){$title = "CN/".date('Y')."-".substr((date('Y')+1),2,3)."/";} 
@@ -142,11 +142,12 @@
      <script type="text/javascript">
         $('#tservice').on('change', function () { 
             $.ajax({  
-                url:"<?php echo base_url() ?>index.php/admin/cn/loadinv",   
+                url:"<?= site_url('admin/cn/loadinv') ?>",   
                 method:"POST",  
                 data:{[csrfName]: csrfHash,service:this.value}, 
                 beforeSend: function() { $('#loader').css('display', 'block'); }, 
-                success:function(data){ 
+                success:function(data,status,xhr){
+                    csrfHash=xhr.getResponseHeader('X-CSRF-Token')||csrfHash; $('input[name='+csrfName+']').val(csrfHash); 
                     $('#loader').css('display', 'none');
                     document.getElementById("invoice_no").innerHTML= data;                         
                 }  
@@ -154,11 +155,12 @@
         });
         $('#invoice_no').on('change', function () { 
             $.ajax({  
-                url:"<?php echo base_url() ?>index.php/admin/cn/loadgst",   
+                url:"<?= site_url('admin/cn/loadgst') ?>",   
                 method:"POST",  
                 data:{[csrfName]: csrfHash,bill:this.value,service:$('#tservice').val()}, 
                 beforeSend: function() { $('#loader').css('display', 'block'); }, 
-                success:function(data){ 
+                success:function(data,status,xhr){
+                    csrfHash=xhr.getResponseHeader('X-CSRF-Token')||csrfHash; $('input[name='+csrfName+']').val(csrfHash); 
                     $('#loader').css('display', 'none');
                     document.getElementById("gstp").innerHTML= data;                         
                 }  
@@ -194,7 +196,7 @@
        
                if(s===1 && s1===1 && s2===1) {
                 $.ajax({  
-                     url:"<?php echo base_url() ?>index.php/admin/cn/save_cn",   
+                     url:"<?= site_url('admin/cn/save_cn') ?>",   
                      method:"POST",  
                      data:new FormData(this),  
                      contentType: false,  
@@ -203,7 +205,8 @@
                       beforeSend: function() {
                         $('#loader').css('display', 'block');
                       }, 
-                     success:function(data){ 
+                     success:function(data,status,xhr){
+                    csrfHash=xhr.getResponseHeader('X-CSRF-Token')||csrfHash; $('input[name='+csrfName+']').val(csrfHash); 
                          $('#loader').css('display', 'none');
                          $('#success').modal('toggle');
                          document.getElementById("success-body").innerHTML= data;
@@ -213,3 +216,4 @@
               }); 
            });  
       </script>    
+<script>$(function(){ if($.fn.select2) $('select[name="login_id"],select[name="userid"]').each(function(){ if(!$(this).hasClass("select2-hidden-accessible")) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

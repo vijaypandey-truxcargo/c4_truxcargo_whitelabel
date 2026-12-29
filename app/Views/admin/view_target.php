@@ -3,7 +3,7 @@ function validate(form) {
         return confirm('Do you really want to delete this record ?');   
 }
 </script>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left"> <?= $page_title; ?> </h3>
@@ -11,13 +11,13 @@ function validate(form) {
              <div class="clearfix"></div>
    
         <div class="bs-example4" data-example-id="contextual-table" >
-            <?= form_open('admin/sales/target');?>
+            <?= form_open('admin/sales/target') ?><?= csrf_field() ?>
              <div class="col-lg-4">
                     <p class="input-group">
                       <select class="form-control" name="userid">
-                          <option value="All" <?php if($this->session->userdata('userid')=='All'){echo 'selected="selected"';}?>>All Members</option>
+                          <option value="All" <?php if(($filters['userid']??'')=='All'){echo 'selected="selected"';}?>>All Members</option>
                          <?php foreach ($key as $key){ ?>
-                          <option value="<?php echo $key->userid;?>" <?php if($this->session->userdata('userid')==$key->userid){echo 'selected="selected"';}?>><?php echo $user($key->userid);?> </option>
+                          <option value="<?php echo $key->userid;?>" <?php if(($filters['userid']??'')==$key->userid){echo 'selected="selected"';}?>><?php echo $user($key->userid);?> </option>
                          <?php }?>
                       </select>   
                    </p>
@@ -25,7 +25,7 @@ function validate(form) {
                            
                   <div class="col-lg-3" id="apply">
                   <p class="input-group">
-                      <input type="submit" name="apply" value="Apply" class="btn btn-warning">        
+                      <input type="submit" name="apply" value="Apply" class="btn btn-warning"> <a class="btn btn-default" href="<?= site_url('admin/sales/target/all') ?>">Reset</a>        
                   </p>                  
                   </div> 
                 <?= form_close();?> 
@@ -51,7 +51,7 @@ function validate(form) {
                           <td width="15%"><?php
                             if($key->month==date('Y-m')){
                               echo anchor("admin/sales/edit_target/{$key->id}",'<i class="fa fa-pencil"></i>',['class'=>'btn btn-primary pull-left']); 
-                             echo form_open('admin/sales/delete_target',['onsubmit'=>'return validate(this);']),
+                             echo form_open('admin/sales/delete_target',['onsubmit'=>'return validate(this);']), csrf_field(),
                                  form_hidden('id',$key->id),
                                  form_submit(['name'=>'submit','value'=>'X','class'=>'btn btn-danger pull-left ml-1']),
                             form_close(); } ?> </td>
@@ -59,7 +59,8 @@ function validate(form) {
                           <?php endforeach;?>
                   </tbody>
               </table>
-              <p class="pagination"><?php echo $links; ?></p>
+              <div><?php echo $links; ?></div>
           </div>
         </div>
   
+<script>$(function(){ $('select[name="userid"], select[name="login_id"]').each(function(){ if (!$(this).hasClass('select2-hidden-accessible')) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

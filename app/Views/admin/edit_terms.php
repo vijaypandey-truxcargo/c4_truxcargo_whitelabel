@@ -1,20 +1,21 @@
-  <div id="page-wrapper">
+<script src="<?= esc(base_url('backend/ckeditor/ckeditor.js'),'attr') ?>"></script>
+  <div class="master-page clearfix">
         <div class="col-md-12 graphs">
 	   <div class="xs">
-  	    <h3 class="pull-left">Add Terms & Policy</h3>
+  	    <h3 class="pull-left">Edit Terms & Policy</h3>
             <?= anchor('admin/support/terms','View Terms & Policy',['class'=>'btn btn-success pull-right']);?>
 		<div class="col-lg-12">
-          <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+          <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
-                  <div class="alert alert-dismissible <?= $error_class;?>">
-                      <strong><?= $error;?></strong>
+                  <div class="alert alert-dismissible <?= esc($error_class,'attr');?>">
+                      <strong><?= esc($error);?></strong>
                   </div>
                 <?php endif;?>
               </div>
 	 <div class="clearfix"></div>
   	    <div class="well1 white">
-            <?= form_open_multipart("admin/support/update_terms/{$data->id}",['class'=>'form-floating'])?>              
+            <?= form_open_multipart("admin/support/update_terms/{$data->id}",['class'=>'form-floating'])?><?= csrf_field() ?>              
           <fieldset>                
             <div class="form-group">
                <label class="control-label">Section</label>
@@ -31,7 +32,7 @@
                
               <div class="form-group">
               <label class="control-label">Description</label>
-              <textarea name="detail" class="ckeditor"><?= set_value('detail',$data->detail);?></textarea>
+              <textarea name="detail" class="ckeditor form-control" rows="10"><?= set_value('detail',$data->detail);?></textarea>
              </div>
 
 
@@ -43,3 +44,4 @@
       </div>
     </div>
      
+</div></div>

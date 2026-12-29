@@ -50,6 +50,9 @@ class AdminAuth implements FilterInterface
 
     private function clearAdminSession(): void
     {
+        if (session()->get('login_as_admin')) {
+            session()->remove(['login_id','customer_id','customer_user','business','login_as_admin','login_as_admin_id']);
+        }
         session()->remove([
             'admin_id', 'admin_login_id', 'admin_login_token',
             'admin_user', 'admin_permission', 'admin_login_activity_id',

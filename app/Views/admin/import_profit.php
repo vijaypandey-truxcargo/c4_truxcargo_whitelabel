@@ -1,11 +1,11 @@
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
 	<div class="xs">
   	    <h3 class="pull-left"><?= $page_title;?> </h3>
             <?php echo anchor('admin/profit/','Profit & Loss',['class'=>'btn btn-primary pull-right']);?>
  	        <div class="col-lg-12">
-                <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+                <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
                   <div class="alert alert-dismissible <?= $error_class;?>">
                       <strong><?= $error;?></strong>
@@ -14,7 +14,7 @@
                 </div>
             <div class="clearfix"></div>
   	    <div class="well1 white">
-            <?= form_open_multipart('admin/profit/import_list',['class'=>'form-floating','autocomplete'=>'off'])?>              
+            <?= form_open_multipart('admin/profit/import_list',['class'=>'form-floating','autocomplete'=>'off']) ?><?= csrf_field() ?>              
              <fieldset>  
                  <h4>B2B P&L</h4>
               <div class="col-lg-5">
@@ -58,7 +58,7 @@
                     </div> 
                 <div class="clearfix"></div>
                 <hr>   
-         <?= form_open_multipart('admin/profit/import_b2c',['class'=>'form-floating','autocomplete'=>'off'])?>              
+         <?= form_open_multipart('admin/profit/import_b2c',['class'=>'form-floating','autocomplete'=>'off']) ?><?= csrf_field() ?>              
              <fieldset>  
                  <h4>B2C P&L</h4>
               <div class="col-lg-5">
@@ -119,3 +119,4 @@
       </div>
     </div>
          
+<script>$(function(){ if($.fn.select2) $('select[name="login_id"],select[name="userid"]').each(function(){ if(!$(this).hasClass("select2-hidden-accessible")) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

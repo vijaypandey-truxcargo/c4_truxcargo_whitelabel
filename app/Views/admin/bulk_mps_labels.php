@@ -1,4 +1,4 @@
-<?php $this->load->helper('mps'); ?>
+<?php helper('mps'); ?>
 <!doctype html>
 <html lang="en">
 <head>
@@ -32,7 +32,7 @@
 </head>
 <body>
     <div class="toolbar">
-        <a href="<?= base_url('admin/order/bulk_mps'); ?>">Back to Bulk MPS Generate</a>
+        <a href="<?= site_url('admin/order/bulk_mps'); ?>">Back to Bulk MPS Generate</a>
         <button type="button" id="download-mps" onclick="downloadMpsLabels()">Download</button>
         <button type="button" onclick="window.print()">Print</button>
         <p id="download-status" role="status" aria-live="polite"></p>
@@ -46,13 +46,13 @@
         elseif ($mode === 'Bluedart DP') { $mode = 'Documents Express'; }
         foreach ($shipment['pieces'] as $index=>$piece): ?>
             <section class="mps-label">
-                <div class="vendor"><?= html_escape($mode); ?></div>
-                <div class="barcode"><img src="<?= mps_barcode_data_uri($piece); ?>" alt="<?= html_escape($piece); ?>"></div>
+                <div class="vendor"><?= esc($mode); ?></div>
+                <div class="barcode"><img src="<?= mps_barcode_data_uri($piece); ?>" alt="<?= esc($piece); ?>"></div>
                 <table>
-                    <tr><th>MPS :</th><td><?= html_escape($piece); ?></td></tr>
-                    <tr><th>Ref no :</th><td><?= html_escape($order->order_id); ?></td></tr>
+                    <tr><th>MPS :</th><td><?= esc($piece); ?></td></tr>
+                    <tr><th>Ref no :</th><td><?= esc($order->order_id); ?></td></tr>
                     <tr><th>PCS :</th><td><?= ($index + 1).' OF '.count($shipment['pieces']); ?></td></tr>
-                    <tr><th>Rout :</th><td><?= html_escape(($shipment['pickup']->city ?? '').' TO '.($shipment['address']->city ?? '')); ?></td></tr>
+                    <tr><th>Rout :</th><td><?= esc(($shipment['pickup']->city ?? '').' TO '.($shipment['address']->city ?? '')); ?></td></tr>
                 </table>
             </section>
         <?php endforeach;

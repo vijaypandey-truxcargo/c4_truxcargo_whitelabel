@@ -58,14 +58,14 @@
     }
 </style>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs invoice-customer-page">
-            <?php $this->load->view('admin/invoice/customer_tabs', array('active_tab'=>$active_tab)); ?>
+            <?php echo view('admin/invoice/customer_tabs',['active_tab'=>$active_tab]); ?>
 
             <?php
-                $error = $this->session->flashdata('error');
-                $error_class = $this->session->flashdata('error_class');
+                $error = session()->getFlashdata('error');
+                $error_class = session()->getFlashdata('error_class');
                 if($error):
             ?>
                 <div class="alert alert-dismissible <?= $error_class;?>">
@@ -73,7 +73,7 @@
                 </div>
             <?php endif;?>
 
-            <?= form_open('admin/invoice_customer/customer_multiple', array('id'=>'multipleInvoiceForm', 'autocomplete'=>'off'));?>
+            <?= form_open('admin/invoice_customer/customer_multiple', array('id'=>'multipleInvoiceForm', 'autocomplete'=>'off')) ?><?= csrf_field() ?>
                 <h3 class="invoice-title">ADD INVOICE</h3>
                 <div class="invoice-panel">
                     <div class="invoice-sidebar">
@@ -84,7 +84,7 @@
                                 <?php foreach($companies as $company):?>
                                     <option value="<?= $company->id;?>"
                                         <?= $selected_company_id == $company->id ? 'selected' : '';?>>
-                                        <?= html_escape($company->name);?>
+                                        <?= esc($company->name);?>
                                     </option>
                                 <?php endforeach;?>
                             </select>
@@ -93,7 +93,7 @@
                         <div class="invoice-row">
                             <label>BANK<br>DETAILS</label>
                             <select name="bank_detail" class="invoice-control">
-                                <option value="<?= html_escape($bank_label);?>"><?= html_escape($bank_label);?></option>
+                                <option value="<?= esc($bank_label);?>"><?= esc($bank_label);?></option>
                             </select>
                         </div>
 
@@ -109,12 +109,12 @@
 
                         <div class="invoice-row">
                             <label>FROM DATE <span class="required">*</span></label>
-                            <input type="date" name="from_date" class="invoice-control" value="<?= html_escape($from_date);?>" required>
+                            <input type="date" name="from_date" class="invoice-control" value="<?= esc($from_date);?>" required>
                         </div>
 
                         <div class="invoice-row">
                             <label>TILL DATE <span class="required">*</span></label>
-                            <input type="date" name="till_date" class="invoice-control" value="<?= html_escape($till_date);?>" required>
+                            <input type="date" name="till_date" class="invoice-control" value="<?= esc($till_date);?>" required>
                         </div>
 
                         <div class="invoice-row">
@@ -124,7 +124,7 @@
                                     <option value=""></option>
                                     <?php foreach($services as $service):?>
                                         <option value="<?= $service->id;?>" <?= $selected_service == $service->id ? 'selected' : '';?>>
-                                            <?= html_escape($service->name);?>
+                                            <?= esc($service->name);?>
                                         </option>
                                     <?php endforeach;?>
                                 </select>
@@ -139,7 +139,7 @@
                                     <option value=""></option>
                                     <?php foreach($vendors as $vendor):?>
                                         <option value="<?= $vendor->id;?>" <?= $selected_vendor == $vendor->id ? 'selected' : '';?>>
-                                            <?= html_escape($vendor->name);?>
+                                            <?= esc($vendor->name);?>
                                         </option>
                                     <?php endforeach;?>
                                 </select>
@@ -150,7 +150,7 @@
                         <div class="invoice-row">
                             <label>PRODUCT</label>
                             <div class="split">
-                                <input type="text" name="product" class="invoice-control" value="<?= html_escape($selected_product);?>">
+                                <input type="text" name="product" class="invoice-control" value="<?= esc($selected_product);?>">
                                 <input type="text" class="invoice-control" readonly>
                             </div>
                         </div>
@@ -162,19 +162,19 @@
                     <div class="invoice-main">
                         <div class="invoice-meta">
                             <label>INVOICE DATE</label>
-                            <input type="date" name="invoice_date" class="invoice-control" value="<?= html_escape($invoice_date);?>">
+                            <input type="date" name="invoice_date" class="invoice-control" value="<?= esc($invoice_date);?>">
 
                             <label>DUE DATE</label>
-                            <input type="date" name="due_date" class="invoice-control" value="<?= html_escape($due_date);?>">
+                            <input type="date" name="due_date" class="invoice-control" value="<?= esc($due_date);?>">
 
                             <label>NOTE FOR CUSTOMER</label>
-                            <textarea name="note" class="invoice-control"><?= html_escape($note);?></textarea>
+                            <textarea name="note" class="invoice-control"><?= esc($note);?></textarea>
 
                             <span></span>
                             <span></span>
                         </div>
 
-                        <button type="submit" class="invoice-create-btn" formaction="<?= base_url('admin/invoice_customer/create_multiple');?>">CREATE INVOICE</button>
+                        <button type="submit" class="invoice-create-btn" formaction="<?= site_url('admin/invoice_customer/create_multiple');?>">CREATE INVOICE</button>
                         <div class="clearfix"></div>
 
                         <div class="invoice-count">
@@ -213,10 +213,10 @@
                                                         $customer_name = trim(
                                                             $summary['customer']->first.' '.$summary['customer']->last
                                                         );
-                                                        echo $customer_name !== '' ? html_escape($customer_name) : 'NA';
+                                                        echo $customer_name !== '' ? esc($customer_name) : 'NA';
                                                     ?>
                                                 </td>
-                                                <td><?= !empty($summary['customer']->code) ? html_escape($summary['customer']->code) : 'NA';?></td>
+                                                <td><?= !empty($summary['customer']->code) ? esc($summary['customer']->code) : 'NA';?></td>
                                                 <td><?= $summary['awb_count'];?></td>
                                                 <td><?= number_format($summary['weight'], 2);?></td>
                                                 <td><?= number_format($summary['freight'], 2);?></td>
@@ -251,3 +251,5 @@
     });
 
 </script>
+
+<script>$(function(){ if($.fn.select2) $('select[name="login_id"],select[name="userid"]').each(function(){ if(!$(this).hasClass("select2-hidden-accessible")) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

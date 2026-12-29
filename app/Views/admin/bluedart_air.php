@@ -5,7 +5,7 @@ function validate(form) {
 </script>
 
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <div style="margin-bottom:15px; width:100%; display:flex; justify-content:space-between; align-items:center;">
@@ -28,8 +28,8 @@ function validate(form) {
         <div class="row">
             <div class="col-lg-12">
                 <?php
-                $error = $this->session->flashdata('error');
-                $error_class = $this->session->flashdata('error_class');
+                $error = session()->getFlashdata('error');
+                $error_class = session()->getFlashdata('error_class');
                 if ($error): ?>
                     <div class="alert alert-dismissible <?= $error_class; ?>">
                         <strong><?= $error; ?></strong>
@@ -43,7 +43,7 @@ function validate(form) {
                 <label>Import Bluedart AIR</label>
 
                 <div class="col-md-12">
-                    <?= form_open_multipart('admin/pincode/import_bluedart_air'); ?>
+                    <?= form_open_multipart('admin/pincode/import_bluedart_air'); ?><?= csrf_field() ?>
                         <div class="col-lg-4">
                             <input type="file" name="file" />
                         </div>
@@ -92,19 +92,19 @@ function validate(form) {
            <div class="bs-example4" data-example-id="contextual-table">
                 <div class="clearfix"></div>
 
-                <?= form_open('admin/pincode/bluedart_air'); ?>
+                <?= form_open('admin/pincode/bluedart_air',['method'=>'get']); ?>
                     <div class="col-lg-4">
                         <input type='text' name='pincode' placeholder='Search By Pincode'
                                class='form-control' required="required">
                     </div>
                     <div class="col-lg-4">
                         <input type='submit' name='submit' value='Search' class="btn btn-danger">
-                        <a href="<?= base_url('admin/pincode/bluedart_air'); ?>" class="btn btn-default">Reset</a> 
+                        <a href="<?= site_url('admin/pincode/bluedart_air'); ?>" class="btn btn-default">Reset</a> 
                     </div>
                 <?= form_close(); ?>
 
                 <!-- Table -->
-                <table class="table" id="example">
+                <table class="table" id="pincode_table">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -135,7 +135,7 @@ function validate(form) {
                                 <td><?= $row->purchase_zone; ?></td>
                                 <td style="width:80px; text-align:center;">
                                     <?php
-                                        echo form_open('admin/pincode/delete_bluedart_air',['onsubmit'=>'return validate(this);']);
+                                        echo form_open('admin/pincode/delete_bluedart_air',['onsubmit'=>'return validate(this);']); echo csrf_field();
                                         echo form_hidden('id',$row->id);
                                         echo form_submit(['name'=>'submit','value'=>'X','class'=>'btn btn-danger']);
                                         echo form_close();
@@ -146,7 +146,7 @@ function validate(form) {
                     </tbody>
                 </table>
 
-                <p class="pagination"><?= $links; ?></p>
+                <?= $links; ?>
             </div>
         </div>
     </div>
@@ -154,7 +154,7 @@ function validate(form) {
 
 <script>
     document.getElementById('exportBtn').addEventListener('click', function() {
-        window.location.href = "<?= base_url('admin/export/export_bluedart_air'); ?>";
+        window.location.href = "<?= site_url('admin/export/export_bluedart_air'); ?>";
     });
 
 </script>

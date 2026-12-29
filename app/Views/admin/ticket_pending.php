@@ -1,16 +1,16 @@
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left">Customer Support</h3>	  
 	  <div class="clearfix"></div>
           <div class="row">
               <div class="col-lg-12">
-          <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+          <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
-                  <div class="alert alert-dismissible <?= $error_class;?>">
-                      <strong><?= $error;?></strong>
+                  <div class="alert alert-dismissible <?= esc($error_class,'attr');?>">
+                      <strong><?= esc($error);?></strong>
                   </div>
                 <?php endif;?>
               </div>
@@ -19,17 +19,17 @@
                
               <div  class="custom-tab">	
                   <ul class="nav nav-tabs">
-                      <li><a  href="<?= base_url('admin/support/ticket');?>" >Open</a></li>
-                      <li class="active"><a href="<?= base_url('admin/support/pending');?>">Pending</a></li>
-                      <li><a href="<?= base_url('admin/support/cancel');?>">Cancel</a></li>
-                      <li><a href="<?= base_url('admin/support/closed');?>">Closed</a></li>                      
+                      <li><a  href="<?= site_url('admin/support/ticket');?>" >Open</a></li>
+                      <li class="active"><a href="<?= site_url('admin/support/pending');?>">Pending</a></li>
+                      <li><a href="<?= site_url('admin/support/cancel');?>">Cancel</a></li>
+                      <li><a href="<?= site_url('admin/support/closed');?>">Closed</a></li>                      
                   </ul>
                   <div class="tab-content ">
                       <div class="tab-pane active" id="1">
                           <div class="col-lg-4"> 
-                    <?= form_open(''); ?>
+                    <?= form_open('admin/support/pending',['method'=>'get']); ?>
                   <p class="input-group">
-                      <input type="text" class="form-control" name="search" value="<?= $this->session->userdata('search');?>" placeholder='Search By Ticket No' required="required">
+                      <input type="text" class="form-control" name="search" value="<?= esc($search ?? ''); ?>" placeholder='Search By Ticket No' required="required">
                      <span class="input-group-btn">
                          <button type="submit" class="addon" name="submit">
                            <em class="fa fa-search"></em>
@@ -38,7 +38,7 @@
                   </p>
                   <?= form_close();?>
                </div>
-                         <table class="table table-responsive" id="example">
+                         <table class="table table-responsive" id="support_table">
                                  <thead>
                                      <tr><th><input type="checkbox" name="select-all" id="select-all" /> </th>
                                          <th>Date</th>
@@ -56,12 +56,12 @@
                                           <td><input type="checkbox" name="ticket" class="mani" id="ticket" value="<?= $data->id;?>"></td>
                                          <td><?= date('d M Y H:i',strtotime($data->date));?></td> 
                                          <td><?= $getName($data->login_id);?></td>
-                                        <td><?= $data->tno;?></td>
-                                        <td><?= $data->category;?></td>
-                                        <td><?= $data->sub;?></td>
-                                        <td><?= $data->subject;?></td>
+                                        <td><?= esc($data->tno); ?></td>
+                                        <td><?= esc($data->category); ?></td>
+                                        <td><?= esc($data->sub); ?></td>
+                                        <td><?= esc($data->subject); ?></td>
                                         <td>
-                                            <a class="btn btn-primary"  href="<?= base_url("admin/support/reply_ticket/{$data->id}")?>"> <i class="fa fa-pencil-square-o"></i> Reply</a>
+                                            <a class="btn btn-primary"  href="<?= site_url("admin/support/reply_ticket/{$data->id}")?>"> <i class="fa fa-pencil-square-o"></i> Reply</a>
                                            <?php if(in_array("Add Support", $GLOBALS['permission'])){ ?><button class="btn btn-success" onclick="reply(<?= $data->id;?>)" data-toggle="modal" data-target="#reply"> Status</button> 
                                             <?php }?>
                                         </td>                                        
@@ -69,7 +69,7 @@
                                       <?php endforeach;?>
                                  </tbody>
                              </table>
-                          <p class="pagination"><?php echo $links; ?></p>
+                          <?= $links; ?>
                       </div>
                        
                        
@@ -117,7 +117,7 @@
   function reply(id){
     $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/admin/support/reply',
+                url: '<?= site_url('admin/support/reply') ?>',
                 data: {[csrfName]: csrfHash,id:id},
                 success:function(data) {
                     $('#reply1').html(data);	 
@@ -133,7 +133,7 @@
      var status = $('#status').val();
     $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/admin/support/submit',
+                url: '<?= site_url('admin/support/submit') ?>',
                 data: {[csrfName]: csrfHash,id:id,status:status},
                  beforeSend: function() {
                         $('#loader').css('display', 'block');
@@ -180,7 +180,7 @@
            var fav = [];
            $.each($("input[name='ticket']:checked"), function(){  fav.push($(this).val());});
            $.ajax({  
-                     url:"<?php echo base_url() ?>index.php/admin/support/markall",   
+                     url:"<?= site_url('admin/support/markall') ?>",   
                      method:"POST",  
                      data:{[csrfName]: csrfHash,id:fav,status:status}, 
                      beforeSend: function() {
@@ -195,3 +195,14 @@
       }
   </script>
      
+<script>
+$(document).ajaxComplete(function(event, xhr){
+    var token = xhr.getResponseHeader('X-CSRF-Token');
+    if (token) {
+        csrfHash = token;
+        $('input[type="hidden"]').filter(function(){return this.name === csrfName;}).val(token);
+    }
+    $('#loader').hide();
+});
+</script>
+</div></div>

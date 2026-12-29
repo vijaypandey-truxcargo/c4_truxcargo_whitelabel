@@ -35,7 +35,7 @@ final class MasterQuery
         }
         $connectionMethods = [
             'escape' => 'escape', 'escape_like_str' => 'escapeLikeString',
-            'query' => 'query', 'insert_id' => 'insertID', 'trans_start' => 'transStart',
+            'query' => 'query', 'insert_id' => 'insertID', 'affected_rows' => 'affectedRows', 'trans_start' => 'transStart',
             'trans_complete' => 'transComplete', 'trans_begin' => 'transBegin',
             'trans_rollback' => 'transRollback',
         ];

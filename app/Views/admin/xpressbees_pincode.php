@@ -4,7 +4,7 @@ function validate(form) {
 }
 </script>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <div style="margin-bottom:15px; width:100%; display:flex; justify-content:space-between; align-items:center;">
@@ -24,8 +24,8 @@ function validate(form) {
         <div class="row">
             <div class="col-lg-12">
                 <?php
-                $error = $this->session->flashdata('error');
-                $error_class = $this->session->flashdata('error_class');
+                $error = session()->getFlashdata('error');
+                $error_class = session()->getFlashdata('error_class');
                 if ($error): ?>
                     <div class="alert alert-dismissible <?= $error_class; ?>">
                         <strong><?= $error; ?></strong>
@@ -38,7 +38,7 @@ function validate(form) {
                 <label>Import Xpressbees Pincode</label>
 
                 <div class="col-md-12">
-                    <?= form_open_multipart('admin/pincode/import_xpressbees_pincode'); ?>
+                    <?= form_open_multipart('admin/pincode/import_xpressbees_pincode'); ?><?= csrf_field() ?>
                         <div class="col-lg-4">
                             <input type="file" name="file" />
                         </div>
@@ -74,18 +74,18 @@ function validate(form) {
             <div class="bs-example4" data-example-id="contextual-table">
                 <div class="clearfix"></div>
 
-                <?= form_open('admin/pincode/xpressbees_pincode'); ?>
+                <?= form_open('admin/pincode/xpressbees_pincode',['method'=>'get']); ?>
                     <div class="col-lg-4">
-                        <input type="text" name="pincode" placeholder="Search Xpressbees Pincode" class="form-control" required="required">
+                        <input type="text" name="pincode" value="<?= esc($search ?? ''); ?>" placeholder="Search Xpressbees Pincode" class="form-control" required="required">
                     </div>
                     <div class="col-lg-4">
                         <input type="submit" name="submit" value="Search" class="btn btn-danger">
-                        <a href="<?= base_url('admin/pincode/xpressbees_pincode'); ?>" class="btn btn-default">Reset</a> 
+                        <a href="<?= site_url('admin/pincode/xpressbees_pincode'); ?>" class="btn btn-default">Reset</a> 
                     </div>
                 <?= form_close(); ?>
 
                 <!-- List -->
-                <table class="table" id="example">
+                <table class="table" id="pincode_table">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -106,13 +106,13 @@ function validate(form) {
                     
                         <tr class="active">
                             <td><?= $count; ?></td>
-                            <td><?= $key->pincode; ?></td>
-                            <td><?= $key->state; ?></td>
-                            <td><?= ($key->oda == 'Y') ? 'Yes' : 'No' ?></td>
-                            <td><?= $key->sale_zone; ?></td>
+                            <td><?= esc($key->pincode); ?></td>
+                            <td><?= esc($key->state); ?></td>
+                            <td><?= in_array(strtoupper((string)$key->oda), ['1','Y','YES','ODA'], true) ? 'Yes' : 'No' ?></td>
+                            <td><?= esc($key->sale_zone); ?></td>
                             <td style="width:80px; text-align:center;">
                                 <?php if(in_array("Add Pincode", $GLOBALS['permission'])): ?>
-                                    <?= form_open('admin/pincode/delete_xpressbees_pincode',['onsubmit'=>'return validate(this);']) ?>
+                                    <?= form_open('admin/pincode/delete_xpressbees_pincode',['onsubmit'=>'return validate(this);']) ?><?= csrf_field() ?>
                                         <?= form_hidden('id',$key->id) ?>
                                         <?= form_submit(['name'=>'submit','value'=>'X','class'=>'btn btn-danger']) ?>
                                     <?= form_close() ?>
@@ -123,7 +123,7 @@ function validate(form) {
                     </tbody>
                 </table>
 
-                <p class="pagination"><?= $links; ?></p>
+                <?= $links; ?>
             </div>
         </div>
     </div>
@@ -131,6 +131,6 @@ function validate(form) {
 
 <script>
     document.getElementById('exportBtn').addEventListener('click', function() {
-        window.location.href = "<?= base_url('admin/export/export_xpressbees_pincode'); ?>";
+        window.location.href = "<?= site_url('admin/export/export_xpressbees_pincode'); ?>";
     });
 </script>

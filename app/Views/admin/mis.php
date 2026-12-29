@@ -65,7 +65,7 @@ background: #3f51b5;
 .button:hover{
 	background: black;    
 }
-    .mis-report-actions { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin:0 15px 12px; }
+    .mis-report-actions { clear:both; display:flex; justify-content:flex-end; align-items:center; gap:8px; flex-wrap:wrap; padding:0 15px; margin:0 0 12px; } .mis-report-actions .btn { white-space:nowrap; }
 </style>
 <div class="master-page clearfix">
     <div class="col-md-12 graphs">
@@ -166,6 +166,7 @@ background: #3f51b5;
                   </p>                  
                   </div> 
                  <?= form_close();?>
+                  <div class="clearfix"></div>
                   <div class="mis-report-actions">
     <a class="btn btn-default" href="<?= site_url('admin/order/customer_report_all') ?>"><i class="fa fa-download"></i> Customer Mis Report</a>
     <a class="btn btn-default" href="<?= site_url('admin/order/report_all') ?>"><i class="fa fa-download"></i> All Data</a>

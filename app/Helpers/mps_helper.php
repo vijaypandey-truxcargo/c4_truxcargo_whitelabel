@@ -1,5 +1,4 @@
 <?php
-defined('BASEPATH') OR exit('No direct script access allowed');
 
 function mps_pieces($order)
 {
@@ -16,7 +15,7 @@ function mps_pieces($order)
 }
 
 /** Code 128-B image embedded in the label; no GD or image endpoint required. */
-function mps_barcode_data_uri($text)
+function mps_barcode_data_uri($text, bool $showText = true)
 {
     $text = (string)$text;
     if ($text === '' || preg_match('/[^\x20-\x7E]/', $text)) {
@@ -42,9 +41,10 @@ function mps_barcode_data_uri($text)
     }
     $width = $x + 10;
     $escaped = htmlspecialchars($text, ENT_QUOTES | ENT_XML1, 'UTF-8');
-    $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="'.$width.'" height="42" viewBox="0 0 '.$width.' 42">'
+    $height = $showText ? 42 : 28;
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="'.$width.'" height="'.$height.'" viewBox="0 0 '.$width.' '.$height.'">'
         .'<rect width="100%" height="100%" fill="white"/>'
         .'<g fill="black">'.$bars.'</g>'
-        .'<text x="'.($width / 2).'" y="40" text-anchor="middle" font-family="monospace" font-size="12" fill="black">'.$escaped.'</text></svg>';
+        .($showText ? '<text x="'.($width / 2).'" y="40" text-anchor="middle" font-family="monospace" font-size="12" fill="black">'.$escaped.'</text>' : '').'</svg>';
     return 'data:image/svg+xml;base64,'.base64_encode($svg);
 }

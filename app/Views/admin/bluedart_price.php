@@ -3,28 +3,28 @@ function validate(form) {
         return confirm('Do you really want to delete this record ?');   
 }
 </script>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left">Bluedart  Price List</h3>
           <?php if(in_array("Add Matrix", $GLOBALS['permission'])){ echo anchor('admin/price/bluedart_import','Import Matrix',['class'=>'btn btn-warning pull-right ml-1']);
           }?>
 	  <div class="clearfix"></div>
-          <?php if ($message = $this->session->flashdata('error')): ?>
-              <div class="alert <?= html_escape($this->session->flashdata('error_class')); ?>" role="alert">
-                  <?= html_escape($message); ?>
+          <?php if ($message = session()->getFlashdata('error')): ?>
+              <div class="alert <?= esc(session()->getFlashdata('error_class')); ?>" role="alert">
+                  <?= esc($message); ?>
               </div>
           <?php endif; ?>
            
    
         <div class="bs-example4" data-example-id="contextual-table" >
-            <?= form_open('admin/price/bluedart');?> 
+            <?= form_open('admin/price/bluedart');?><?= csrf_field() ?> 
             <div class="col-lg-4">
                     <p class="input-group">
                       <select class="form-control" name="login_id">
-                          <option value="All" <?php if($this->session->userdata('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
+                          <option value="All" <?php if(session()->get('purchase_price_customer')=='All'){echo 'selected="selected"';}?>>All Members</option>
                          <?php foreach ($key as $key){ ?>
-                          <option value="<?php echo $key->id;?>" <?php if($this->session->userdata('login_id')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
+                          <option value="<?php echo $key->id;?>" <?php if(session()->get('purchase_price_customer')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
                          <?php }?>
                       </select>   
                    </p>
@@ -37,7 +37,7 @@ function validate(form) {
                   </div> 
                <?= form_close();?>
           
-                <table class="table table-bordered table-striped" id="example">
+                <table class="table table-bordered table-striped" id="matrix_table">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -68,8 +68,8 @@ function validate(form) {
                             ?>
                         <tr class="active">
                             <td><?= $count; ?></td>
-                            <td><?= $row->vendor_id === null ? 'NULL' : html_escape($vendors[$row->vendor_id]->name ?? (string)$row->vendor_id) ?></td>
-                            <td><?= html_escape($row->mode ?? $row->panel) ?></td>
+                            <td><?= $row->vendor_id === null ? 'NULL' : esc($vendors[$row->vendor_id]->name ?? (string)$row->vendor_id) ?></td>
+                            <td><?= esc($row->mode ?? $row->panel) ?></td>
                             <td>
                             <?php 
                                 if(!empty($row->login_id)){ 
@@ -95,11 +95,11 @@ function validate(form) {
 
                             <td width="12%">
                             <?php if (in_array('Add Matrix', $GLOBALS['permission'])): ?>
-                                <a class="btn btn-primary btn-sm" href="<?= site_url('admin/price/bluedart_edit/'.(int)$row->id) ?>" title="Edit zone rates" aria-label="Edit zone rates for <?= html_escape($row->zone) ?>"><i class="fa fa-pencil" aria-hidden="true"></i></a>
+                                <a class="btn btn-primary btn-sm" href="<?= site_url('admin/price/bluedart_edit/'.(int)$row->id) ?>" title="Edit zone rates" aria-label="Edit zone rates for <?= esc($row->zone) ?>"><i class="fa fa-pencil" aria-hidden="true"></i></a>
                             <?php endif; ?>
                             <?php 
                                 echo form_open('admin/price/bluedart_delete',['onsubmit'=>'return validate(this);','style'=>'display:inline-block']),
-                                form_hidden('id',$row->id),
+                                csrf_field(), form_hidden('id',$row->id),
                                 form_submit(['name'=>'submit','value'=>'X','class'=>'btn btn-danger btn-sm']),
                                 form_close(); 
                                 ?>
@@ -109,6 +109,11 @@ function validate(form) {
                     </tbody>
                 </table>
 
-              <p class="pagination"><?php echo $links; ?></p>
+              <?= $links; ?>
           </div>
         </div>  
+
+<script>
+$(function(){ if ($.fn.select2) $('select[name="login_id"],select[name="panel"],select[name="vendor_id"]').each(function(){ if(!$(this).hasClass('select2-hidden-accessible')) $(this).select2({width:'100%'}); }); });
+</script>
+</div></div>

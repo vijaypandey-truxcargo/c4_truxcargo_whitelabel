@@ -1,12 +1,12 @@
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left">COD Remittance</h3>
 	  <div class="clearfix"></div>
           <div class="bs-example4" data-example-id="contextual-table">
               <div class="col-lg-2" style="margin:20px 0 40px">
-                    <?= form_open('admin/remittance/switch');?><p class="input-group">
+                    <?= form_open('admin/remittance/switch') ?><?= csrf_field() ?><p class="input-group">
                         <label>COD Ways</label>
                       <select class="form-control" name="status" onchange="this.form.submit()">
                           <option value="Processed">Processed</option>
@@ -19,22 +19,22 @@
               <?php if(in_array("Add Remittance", $GLOBALS['permission'])){ ?>
              <div class="col-md-5" id="importFrm1" style="margin:20px 0 40px">
                <label>B2C Waybills Import CSV File</label>
-               <?= form_open_multipart('admin/remittance/import_csv');?>
+               <?= form_open_multipart('admin/remittance/import_csv') ?><?= csrf_field() ?>
                <div class="col-lg-7">  <input type="file" name="file" /></div>
                <div class="col-lg-5">  <input type="submit" class="btn btn-primary" name="importSubmit" value="IMPORT"></div>
                <?= form_close();?>
              </div>
               <div class="col-md-5" id="importFrm1" style="margin:20px 0 40px">
                <label>B2B Waybills Import CSV File</label>
-               <?= form_open_multipart('admin/remittance/import_b2b');?>
+               <?= form_open_multipart('admin/remittance/import_b2b') ?><?= csrf_field() ?>
                <div class="col-lg-7">  <input type="file" name="file" /></div>
                <div class="col-lg-5">  <input type="submit" class="btn btn-primary" name="importSubmit" value="IMPORT"></div>
                <?= form_close();?>
              </div>
              <?php }?>
               <div class="col-lg-12">
-              <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+              <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
                   <div class="alert alert-dismissible <?= $error_class;?>">
                       <strong><?= $error;?></strong>
@@ -43,66 +43,65 @@
               </div>
               <div class="clearfix"></div>
               
-              <?= form_open('admin/remittance/');?>
+              <?= form_open('admin/remittance/') ?><?= csrf_field() ?>
                 <div class="col-lg-4">
                     <p class="input-group">
                       <select class="form-control" name="login_id">
-                          <option value="All" <?php if($this->session->userdata('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
+                          <option value="All" <?php if(($filters['login_id']??'')=='All'){echo 'selected="selected"';}?>>All Members</option>
                          <?php foreach ($key as $key){ ?>
-                          <option value="<?php echo $key->id;?>" <?php if($this->session->userdata('login_id')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
+                          <option value="<?php echo $key->id;?>" <?php if(($filters['login_id']??'')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
                          <?php }?>
                       </select>   
                   </p>
                   </div>
               <div class="col-lg-4"> 
                   <p class="input-group">
-                      <input type="text" class="form-control" name="waybill" value="<?= $this->session->userdata('waybill');?>" placeholder="Search by LR/AWB No.">
+                      <input type="text" class="form-control" name="waybill" value="<?= ($filters['waybill']??'');?>" placeholder="Search by LR/AWB No.">
                    </p>
                 </div>
                  <div class="col-lg-4">
                     <p class="input-group">
                       <select class="form-control" name="early">
-                          <option value="All" <?php if($this->session->userdata('early')=='All'){echo 'selected="selected"';}?>>All COD</option>
-                          <option value="Weekly" <?php if($this->session->userdata('early')=='Weekly'){echo 'selected="selected"';}?>>Weekly </option>
-                          <option value="Early COD" <?php if($this->session->userdata('early')=='Early COD'){echo 'selected="selected"';}?>>Early COD </option>
+                          <option value="All" <?php if(($filters['early']??'')=='All'){echo 'selected="selected"';}?>>All COD</option>
+                          <option value="Weekly" <?php if(($filters['early']??'')=='Weekly'){echo 'selected="selected"';}?>>Weekly </option>
+                          <option value="Early COD" <?php if(($filters['early']??'')=='Early COD'){echo 'selected="selected"';}?>>Early COD </option>
                       </select>   
                   </p>
                   </div>
              <div class="col-lg-3">
                   <p class="input-group">  
                       <select class="form-control" name="date" id="date" onchange="dateSearch()">
-                          <option value="All" <?php if($this->session->userdata('date')=='All'){echo 'selected="selected"';}?>>All</option>
-                          <option value="Today" <?php if($this->session->userdata('date')=='Today'){echo 'selected="selected"';}?>>Today</option>
-                          <option value="Yesterday" <?php if($this->session->userdata('date')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
-                          <option value="7 Days" <?php if($this->session->userdata('date')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
-                          <option value="30 Days" <?php if($this->session->userdata('date')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
-                          <option value="This Month" <?php if($this->session->userdata('date')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
-                          <option value="Last Month" <?php if($this->session->userdata('date')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
-                          <option value="Custom Range" <?php if($this->session->userdata('date')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
+                          <option value="All" <?php if(($filters['date']??'')=='All'){echo 'selected="selected"';}?>>All</option>
+                          <option value="Today" <?php if(($filters['date']??'')=='Today'){echo 'selected="selected"';}?>>Today</option>
+                          <option value="Yesterday" <?php if(($filters['date']??'')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
+                          <option value="7 Days" <?php if(($filters['date']??'')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
+                          <option value="30 Days" <?php if(($filters['date']??'')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
+                          <option value="This Month" <?php if(($filters['date']??'')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
+                          <option value="Last Month" <?php if(($filters['date']??'')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
+                          <option value="Custom Range" <?php if(($filters['date']??'')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
                       </select>                     
                   </p>
                   </div> 
                       
-                   <div class="col-lg-3" id="show" style="display:<?php if($this->session->userdata('date1')){echo 'block';} else {echo 'none';}?>">
+                   <div class="col-lg-3" id="show" style="display:<?php if(($filters['date1']??'')){echo 'block';} else {echo 'none';}?>">
                   <p class="input-group">
-                      <input type="date" name="date1" class="form-control" value="<?= $this->session->userdata('date1');?>">        
+                      <input type="date" name="date1" class="form-control" value="<?= ($filters['date1']??'');?>">        
                   </p>
                   </div>
-                  <div class="col-lg-3" id="show1" style="display:<?php if($this->session->userdata('date2')){echo 'block';} else {echo 'none';}?>">
+                  <div class="col-lg-3" id="show1" style="display:<?php if(($filters['date2']??'')){echo 'block';} else {echo 'none';}?>">
                   <p class="input-group">
-                      <input type="date" name="date2" class="form-control" value="<?= $this->session->userdata('date2');?>">        
+                      <input type="date" name="date2" class="form-control" value="<?= ($filters['date2']??'');?>">        
                   </p>
                   </div>
                           
                   <div class="col-lg-3" id="apply">
                   <p class="input-group">
-                      <input type="submit" name="apply" value="Apply" class="btn btn-primary">        
+                      <input type="submit" name="apply" value="Apply" class="btn btn-primary"> <a class="btn btn-default" href="<?= site_url('admin/remittance/index/all') ?>">Reset</a>        
                   </p>                  
                   </div> 
                    <?= form_close();?>
-                <?= form_open('admin/remittance/remit_report',['target'=>'_blank'])?>
-                     <input type="hidden" name="condition" value="<?= $condition;?>">
-                     <input type="hidden" name="table" value="remittance">
+                <?= form_open('admin/remittance/remit_report',['target'=>'_blank']) ?><?= csrf_field() ?>
+                                          <input type="hidden" name="table" value="remittance">
                      <button class="btn btn-default pull-right" style="margin-bottom: 12px; margin-left: 10px" type="submit"><i class="fa fa-download"></i> All Data</button>
                   <?= form_close();?>
                   
@@ -163,7 +162,7 @@
                       <tr class="">
                           <td><?= $count;?></td>
                           <td><?= $user($key->login_id);?></td>
-                          <td><a style="color: #007bff;" href="<?= base_url("admin/remittance/info/{$key->id}")?>" ><?= $key->prefix.$key->rnumber;?> </a></td>
+                          <td><a style="color: #007bff;" href="<?= site_url("admin/remittance/info/{$key->id}")?>" ><?= $key->prefix.$key->rnumber;?> </a></td>
                           <td><?= date('d M, Y', strtotime("1 days $key->due_date"));?></td>
                           <td><i class="fa fa-inr"></i> <?= number_format($key->amount,2);?></td>
                           <td><i class="fa fa-inr"></i> <?= number_format($key->charges,2);?></td>
@@ -171,16 +170,16 @@
                           <td><?= $key->status;?></td>
                           <td><?= $key->transaction;?></td>
                           <td><?= $key->user;?><br><?php if(!empty($key->udate)){ echo $key->udate; }?></td>
-                          <td><button class="btn btn-default" onclick="remittance(<?= $key->id;?>)"><i class="fa fa-download"></i></button></td> 
+                          <td><?= form_open('admin/remittance/report',['target'=>'_blank']) ?><?= csrf_field() ?><?= form_hidden('id',$key->id) ?><button class="btn btn-default" type="submit"><i class="fa fa-download"></i></button><?= form_close() ?></td> 
                           <td>  <?php if(in_array("Add Remittance", $GLOBALS['permission'])) {?>  <button class="btn btn-primary pull-left" onclick="update(<?= $key->id;?>)" data-toggle="modal" data-target="#reply"> <i class="fa fa-pencil-square"></i> </button> <?php }?></td>                     
                       </tr>   
                <?php }?>
                   </tbody>
               </table>
                </div>     
-                <p class="pagination"><?php echo $links; ?></p>
+                <div><?php echo $links; ?></div>
                 <button class="btn btn-warning mt-3 pull-right" onclick="goto()">Go To</button>
-                <input type="hidden" id="url" value="<?= base_url('admin/remittance/index/');?>" > 
+                <input type="hidden" id="url" value="<?= site_url('admin/remittance/index/');?>" > 
                 <input type="text" name="count" class="form-control mt-3 pull-right" id="count" placeholder="Enter Page No" style="width:130px">
              </div>           
         </div>
@@ -201,13 +200,14 @@
  }
     function remittance(id){
       $.ajax({  
-        url:"<?php echo base_url() ?>index.php/admin/remittance/report",   
+        url:"<?= site_url('admin/remittance/report') ?>",   
         method:"POST",  
         data:{[csrfName]: csrfHash,id:id}, 
         beforeSend: function() {
            $('#loader').css('display', 'block');
         },
-        success:function(data){  
+        success:function(data,status,xhr){
+                    csrfHash=xhr.getResponseHeader('X-CSRF-Token')||csrfHash; $('input[name='+csrfName+']').val(csrfHash);  
            $('#loader').css('display', 'none');
            $('#report_order').html(data);                          
         }  
@@ -217,9 +217,10 @@
   function update(id){
     $.ajax({
         type: "POST",
-        url: '<?php echo base_url() ?>index.php/admin/remittance/update',
+        url: '<?= site_url('admin/remittance/update') ?>',
         data: {[csrfName]: csrfHash,id:id},
-        success:function(data) {$('#reply1').html(data);  },
+        success:function(data,status,xhr){
+                    csrfHash=xhr.getResponseHeader('X-CSRF-Token')||csrfHash; $('input[name='+csrfName+']').val(csrfHash);$('#reply1').html(data);  },
         error:function(){  alert('fail'); }
     });  
    }      
@@ -231,14 +232,15 @@
             if(document.myForm1.transaction.value == "" ){ document.getElementById("rror2").innerHTML= "Please Enter transaction id!"; } 
             else{
                 $.ajax({  
-                    url:"<?php echo base_url()?>index.php/admin/remittance/save",   
+                    url:"<?= site_url('admin/remittance/save') ?>",   
                     method:"POST",  
                     data:new FormData(this),  
                     contentType: false,  
                     cache: false,  
                     processData:false,  
                     beforeSend: function() { $('#loader').css('display', 'block');}, 
-                    success:function(data){ 
+                    success:function(data,status,xhr){
+                    csrfHash=xhr.getResponseHeader('X-CSRF-Token')||csrfHash; $('input[name='+csrfName+']').val(csrfHash); 
                         $('#loader').css('display', 'none');                            
                         if(data>0){
                             document.getElementById("reply1").innerHTML= "<p>Successfully Updated</option>";
@@ -252,3 +254,4 @@
     }); 
     </script>   
  
+<script>$(function(){ if($.fn.select2) $('select[name="login_id"],select[name="userid"]').each(function(){ if(!$(this).hasClass("select2-hidden-accessible")) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

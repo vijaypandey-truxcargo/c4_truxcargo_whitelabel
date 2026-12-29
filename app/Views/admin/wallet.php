@@ -3,7 +3,7 @@ function validate(form) {
         return confirm('Do you really want to delete this record ?');   
 }
 </script>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left">Wallet Recharge</h3>
@@ -18,27 +18,27 @@ function validate(form) {
               </div>
              
            <div class="clearfix"></div>        
-              <?= form_open('admin/wallet/');?>
+              <?= form_open('admin/wallet/') ?><?= csrf_field() ?>
               <div class="col-lg-3">                 
                    <p class="input-group">
                       <select class="form-control" name="type">
-                          <option value="All" <?php if($this->session->userdata('type')=='All'){echo 'selected="selected"';}?>>All</option>
-                          <option value="Deduction" <?php if($this->session->userdata('type')=='Deduction'){echo 'selected="selected"';}?>>Deduction</option>
-                          <option value="Recharge" <?php if($this->session->userdata('type')=='Recharge'){echo 'selected="selected"';}?>>Recharge</option>
-                          <option value="Refund" <?php if($this->session->userdata('type')=='Refund'){echo 'selected="selected"';}?>>Refund</option>
-                          <option value="COD" <?php if($this->session->userdata('type')=='COD'){echo 'selected="selected"';}?>>COD Remittance</option>
-                          <option value="Paytm" <?php if($this->session->userdata('type')=='Paytm'){echo 'selected="selected"';}?>>Paytm</option>
-                          <option value="Razorpay" <?php if($this->session->userdata('type')=='Razorpay'){echo 'selected="selected"';}?>>Razorpay</option>
-                          <option value="ICICI" <?php if($this->session->userdata('type')=='ICICI'){echo 'selected="selected"';}?>>ICICI</option>
+                          <option value="All" <?php if(($filters['type']??'')=='All'){echo 'selected="selected"';}?>>All</option>
+                          <option value="Deduction" <?php if(($filters['type']??'')=='Deduction'){echo 'selected="selected"';}?>>Deduction</option>
+                          <option value="Recharge" <?php if(($filters['type']??'')=='Recharge'){echo 'selected="selected"';}?>>Recharge</option>
+                          <option value="Refund" <?php if(($filters['type']??'')=='Refund'){echo 'selected="selected"';}?>>Refund</option>
+                          <option value="COD" <?php if(($filters['type']??'')=='COD'){echo 'selected="selected"';}?>>COD Remittance</option>
+                          <option value="Paytm" <?php if(($filters['type']??'')=='Paytm'){echo 'selected="selected"';}?>>Paytm</option>
+                          <option value="Razorpay" <?php if(($filters['type']??'')=='Razorpay'){echo 'selected="selected"';}?>>Razorpay</option>
+                          <option value="ICICI" <?php if(($filters['type']??'')=='ICICI'){echo 'selected="selected"';}?>>ICICI</option>
                       </select>                     
                   </p>
                 </div> 
                 <div class="col-lg-3">
                    <p class="input-group">
-                      <select class="form-control" name="login_id">
-                          <option value="All" <?php if($this->session->userdata('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
+                      <select class="form-control" name="login_id" id="walletMember">
+                          <option value="All" <?php if(($filters['login_id']??'')=='All'){echo 'selected="selected"';}?>>All Members</option>
                          <?php foreach ($key as $key){ ?>
-                          <option value="<?php echo $key->id;?>" <?php if($this->session->userdata('login_id')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
+                          <option value="<?php echo $key->id;?>" <?php if(($filters['login_id']??'')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
                          <?php }?>
                       </select>                     
                   </p>
@@ -57,44 +57,44 @@ function validate(form) {
                   <p class="input-group">  
                       <select class="form-control" name="date" id="date" onchange="dateSearch()">
                           <option value=" ">Select Date</option>
-                          <option value="All" <?php if($this->session->userdata('date')=='All'){echo 'selected="selected"';}?>>All</option>
-                          <option value="Today" <?php if($this->session->userdata('date')=='Today'){echo 'selected="selected"';}?>>Today</option>
-                          <option value="Yesterday" <?php if($this->session->userdata('date')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
-                          <option value="7 Days" <?php if($this->session->userdata('date')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
-                          <option value="30 Days" <?php if($this->session->userdata('date')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
-                          <option value="This Month" <?php if($this->session->userdata('date')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
-                          <option value="Last Month" <?php if($this->session->userdata('date')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
-                          <option value="Custom Range" <?php if($this->session->userdata('date')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
+                          <option value="All" <?php if(($filters['date']??'')=='All'){echo 'selected="selected"';}?>>All</option>
+                          <option value="Today" <?php if(($filters['date']??'')=='Today'){echo 'selected="selected"';}?>>Today</option>
+                          <option value="Yesterday" <?php if(($filters['date']??'')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
+                          <option value="7 Days" <?php if(($filters['date']??'')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
+                          <option value="30 Days" <?php if(($filters['date']??'')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
+                          <option value="This Month" <?php if(($filters['date']??'')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
+                          <option value="Last Month" <?php if(($filters['date']??'')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
+                          <option value="Custom Range" <?php if(($filters['date']??'')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
                       </select>                     
                   </p>
                   </div> 
                       
-                  <div class="col-lg-3" id="show" style="display:<?php if($this->session->userdata('date1')){echo 'block';} else {echo 'none';}?>">
+                  <div class="col-lg-3" id="walletDateStart" style="display:<?php if(($filters['date1']??'')){echo 'block';} else {echo 'none';}?>">
                   <p class="input-group">
-                      <input type="date" name="date1" class="form-control" value="<?= $this->session->userdata('date1');?>">        
+                      <input type="date" name="date1" class="form-control" value="<?= ($filters['date1']??'');?>">        
                   </p>
                   </div>
-                  <div class="col-lg-3" id="show1" style="display:<?php if($this->session->userdata('date2')){echo 'block';} else {echo 'none';}?>">
+                  <div class="col-lg-3" id="walletDateEnd" style="display:<?php if(($filters['date2']??'')){echo 'block';} else {echo 'none';}?>">
                   <p class="input-group">
-                      <input type="date" name="date2" class="form-control" value="<?= $this->session->userdata('date2');?>">        
+                      <input type="date" name="date2" class="form-control" value="<?= ($filters['date2']??'');?>">        
                   </p>
                   </div>
                           
                   <div class="col-lg-3">
                   <p class="input-group">
-                      <input type="submit" name="apply" value="Apply" class="btn btn-primary ">        
+                      <input type="submit" name="apply" value="Apply" class="btn btn-primary ">
+                      <a href="<?= site_url('admin/wallet/index/all') ?>" class="btn btn-default">Reset</a>        
                   </p>
                   </div>        
               <?= form_close();?>  
-                 <?=form_open('admin/wallet/report',['target'=>'_blank']); ?>
-                <input type="hidden" name="con" value="<?= $condition?>">
-                <button type="submit" class="btn btn-default pull-right" style="margin-bottom: 12px" ><i class="fa fa-download"></i> All Data</button>
+                 <?= form_open('admin/wallet/report',['target'=>'_blank']) ?><?= csrf_field() ?>
+                                <button type="submit" class="btn btn-default pull-right" style="margin-bottom: 12px" ><i class="fa fa-download"></i> All Data</button>
                 <?= form_close();?>  
                 
                 <div class="clearfix"></div>
               <div class="col-lg-12">
-          <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+          <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
                   <div class="alert alert-dismissible <?= $error_class;?>">
                       <strong><?= $error;?></strong>
@@ -135,7 +135,7 @@ function validate(form) {
                                  echo '<button class="btn btn-primary pull-left" onclick="reply('.$key->id.')" data-toggle="modal" data-target="#reply">Edit</button>';
                                 if(in_array("Tech", $GLOBALS['permission']) || (strpos($key->reason, 'recharge') !== false)){
                                  echo  form_open('admin/wallet/delete',['onsubmit'=>'return validate(this);']),
-                                 form_hidden('id',$key->id),
+                                 csrf_field(), form_hidden('id',$key->id),
                                  form_submit(['name'=>'submit','value'=>'X','class'=>'btn btn-danger pull-right']),
                                  form_close(); }}?> </td>
                     </tr>
@@ -197,15 +197,15 @@ function validate(form) {
       function dateSearch(){ 
           $('#apply').css('display', 'block');
           var opt = $("#date option:selected").val();
-          if(opt==='Custom Range'){$('#show').css('display', 'block'); $('#show1').css('display', 'block');}
-         else {$('#show').css('display', 'none'); $('#show1').css('display', 'none');}
+          if(opt==='Custom Range'){$('#walletDateStart').css('display', 'block'); $('#walletDateEnd').css('display', 'block');}
+         else {$('#walletDateStart').css('display', 'none'); $('#walletDateEnd').css('display', 'none');}
       } 
       function reply(id){
            $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/admin/wallet/status',
+                url: '<?= site_url('admin/wallet/status') ?>',
                 data: {[csrfName]: csrfHash,id:id},
-                success:function(data){ $('#reply1').html(data);  },
+                success:function(data,status,xhr){ csrfHash=xhr.getResponseHeader('X-CSRF-Token')||csrfHash; $('input[name='+csrfName+']').val(csrfHash); $('#reply1').html(data); },
                 error:function(){ alert('fail'); }
             });  
       }  
@@ -234,7 +234,7 @@ function validate(form) {
            var fav = [];
            $.each($("input[name='lr_no']:checked"), function(){  fav.push($(this).val());});
            $.ajax({  
-                     url:"<?php echo base_url() ?>index.php/admin/wallet/all_delete",   
+                     url:"<?= site_url('admin/wallet/all_delete') ?>",   
                      method:"POST",  
                      data:{[csrfName]: csrfHash,id:fav}, 
                      beforeSend: function() {
@@ -248,3 +248,8 @@ function validate(form) {
                 });   
        }       
   </script>
+<script>
+$(function () {
+    $('#walletMember').select2({width: '100%', minimumResultsForSearch: 0});
+});
+</script>

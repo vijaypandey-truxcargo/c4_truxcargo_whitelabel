@@ -4,35 +4,35 @@
     .well1 span{ font-size: 13px;}
     .well1 .col-lg-4,.well1 .col-lg-8,.well1 .col-lg-6,.well1 .col-lg-3{padding-bottom: 8px;}
 </style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
         <div class="col-md-12 graphs">
 	   <div class="xs">
   	    <h3 class="pull-left">Edit Access Control</h3>
             <?= anchor('admin/control/','View All Users',['class'=>'btn btn-success pull-right']);?>
 		<div class="col-lg-12">
-          <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+          <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
-                  <div class="alert alert-dismissible <?= $error_class;?>">
-                      <strong><?= $error;?></strong>
+                  <div class="alert alert-dismissible <?= esc($error_class,'attr');?>">
+                      <strong><?= esc($error);?></strong>
                   </div>
                 <?php endif;?>
               </div>
 	    <div class="clearfix"></div>
   	    <div class="well1 white">
-             <?= form_open("admin/control/update/{$data->id}",['class'=>'form-floating'])?>              
+             <?= form_open("admin/control/update/{$data->id}",['class'=>'form-floating'])?><?= csrf_field() ?>              
             <fieldset>     
             <div class="form-group col-lg-4">
               <label class="control-label">User Type</label>
               <select name="type" class="form-control" required="required" disabled>
                   <?php foreach($user as $user){?>
-                  <option value="<?= $user->userName;?>" <?php if(set_value('type',$data->type)==$user->userName){ echo 'selected="selected"';}?>><?= $user->userName;?></option>
+                  <option value="<?= esc($user->userName); ?>" <?php if(set_value('type',$data->type)==$user->userName){ echo 'selected="selected"';}?>><?= esc($user->userName); ?></option>
                   <?php }?>
               </select>
             </div>
 
-            <input type="hidden" name="type" value="<?= $data->type; ?>">
-               <?php $permission = explode(',',$data->permission);?>
+            <input type="hidden" name="type" value="<?= esc($data->type); ?>">
+               <?php $permission = array_map('trim',explode(',',(string)$data->permission));?>
               <div class="clearfix"></div>
               <hr>
                
@@ -317,7 +317,16 @@
                <hr>
                 
              <div class="form-group">
-               <?= form_submit(['name'=>'submit','value'=>'Update','class'=>'btn btn-primary'])?>
+                           <?php if (!empty($legacy_permissions)): ?>
+                <div class="clearfix"></div>
+                <hr>
+                <h4 class="green">Existing Permissions</h4>
+                <?php foreach ($legacy_permissions as $legacy): ?>
+                    <div class="col-lg-3"><label><input type="checkbox" class="permission_checkbox" name="permission[]" value="<?= esc($legacy,'attr') ?>" checked> <?= esc($legacy) ?></label></div>
+                <?php endforeach; ?>
+                <div class="clearfix"></div>
+            <?php endif; ?>
+<?= form_submit(['name'=>'submit','value'=>'Update','class'=>'btn btn-primary'])?>
              </div>
           </fieldset>
          <?= form_close();?>
@@ -350,7 +359,7 @@
     });
 
       // FORM SUBMIT VALIDATION
-    $('form').on('submit', function (e) {
+    $('form.form-floating').on('submit', function (e) {
 
         if ($('.permission_checkbox:checked').length === 0) {
             e.preventDefault();
@@ -364,3 +373,10 @@
 
 </script>
      
+<script>
+$(function(){
+    if ($.fn.select2) $('select[name="type"]').select2({width:'100%'});
+    $('#select_all').prop('checked', $('.permission_checkbox').length === $('.permission_checkbox:checked').length);
+});
+</script>
+</div></div>

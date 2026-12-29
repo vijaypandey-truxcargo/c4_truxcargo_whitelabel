@@ -1,18 +1,18 @@
-    <div id="page-wrapper">
+    <div class="master-page clearfix">
         <div class="col-md-12 graphs">
 	   <div class="xs">
   	    <h3 class="pull-left">Add Target </h3>
             <?= anchor('admin/sales/target','Target List',['class'=>'btn btn-success pull-right']);?>
             <div class="col-lg-12">
-            <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+            <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
                 <div class="alert alert-dismissible <?= $error_class;?>"> <strong><?= $error;?></strong> </div>
                 <?php endif;?>
             </div>
 	    <div class="clearfix"></div>
   	    <div class="well1 white">
-            <?= form_open('admin/sales/insert_target',['class'=>'form-floating','autocomplete'=>'off'])?>              
+            <?= form_open('admin/sales/insert_target',['class'=>'form-floating','autocomplete'=>'off']) ?><?= csrf_field() ?>              
             <fieldset>     
             <div class="col-lg-4">
               <div class="form-group">
@@ -57,3 +57,4 @@
     
       
      
+<script>$(function(){ $('select[name="userid"], select[name="login_id"]').each(function(){ if (!$(this).hasClass('select2-hidden-accessible')) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

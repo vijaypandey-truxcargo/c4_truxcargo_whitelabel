@@ -11,29 +11,29 @@
         border-radius:4px;
     }
 </style>  
-<div id="page-wrapper">
+<div class="master-page clearfix">
         <div class="col-md-12 graphs">
 	   <div class="xs">
   	    <h3 class="pull-left">Add Access Control</h3>
             <?= anchor('admin/control/','View Access Control',['class'=>'btn btn-success pull-right']);?>
 		<div class="col-lg-12">
-          <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+          <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
-                  <div class="alert alert-dismissible <?= $error_class;?>">
-                      <strong><?= $error;?></strong>
+                  <div class="alert alert-dismissible <?= esc($error_class,'attr');?>">
+                      <strong><?= esc($error);?></strong>
                   </div>
                 <?php endif;?>
               </div>
 	      <div class="clearfix"></div>
   	    <div class="well1 white ">
-            <?= form_open('admin/control/insert',['class'=>'form-floating'])?>              
+            <?= form_open('admin/control/insert',['class'=>'form-floating'])?><?= csrf_field() ?>              
                 <fieldset>     
             <div class="form-group col-lg-4">
               <label class="control-label">User Type</label>
               <select name="type" class="form-control" required="required">
                   <?php foreach($user as $user){?>
-                  <option value="<?= $user->userName;?>"><?= $user->userName;?></option>
+                  <option value="<?= esc($user->userName); ?>"><?= esc($user->userName); ?></option>
                   <?php }?>
               </select>
             </div>
@@ -147,6 +147,8 @@
                 
                <h4 class="green">Sales</h4>  
                <div class="col-lg-3"><input type="checkbox" class="permission_checkbox" name="permission[]" value="Sales Mapping"> <span>Sales Mapping </span></div>
+               <div class="col-lg-3"><input type="checkbox" class="permission_checkbox" name="permission[]" value="View Hierarchy"> <span>View Team Hierarchy</span></div>
+               <div class="col-lg-3"><input type="checkbox" class="permission_checkbox" name="permission[]" value="Add Hierarchy"> <span>Add Team Hierarchy</span></div>
                <div class="col-lg-3"><input type="checkbox" class="permission_checkbox" name="permission[]" value="Sales Head"> <span>Sales Head </span></div>
                <div class="col-lg-3"><input type="checkbox" class="permission_checkbox" name="permission[]" value="Sales Report"> <span>Sales Report </span></div>
                <div class="clearfix"></div>
@@ -197,7 +199,7 @@
                <div class="col-lg-3"><input type="checkbox" name="permission[]" class="permission_checkbox" value="Edit Company"> <span>Edit Company</span></div>
                <div class="col-lg-3"><input type="checkbox" name="permission[]" class="permission_checkbox" value="Import Company"> <span>Import Company</span></div>
                <div class="col-lg-3"><input type="checkbox" name="permission[]" class="permission_checkbox" value="Export Company"> <span>Export Company</span></div>
-               <div class="col-lg-3"><input type="checkbox" name="permission[]" class="permission_checkbox" value="Delete Comapny"> <span> Delete Company</span></div>
+               <div class="col-lg-3"><input type="checkbox" name="permission[]" class="permission_checkbox" value="Delete Company"> <span> Delete Company</span></div>
                <div class="clearfix"></div>
 
                <div class="col-lg-3"><label>All Hub</label></div>
@@ -344,7 +346,7 @@
     });
 
       // FORM SUBMIT VALIDATION
-    $('form').on('submit', function (e) {
+    $('form.form-floating').on('submit', function (e) {
 
         if ($('.permission_checkbox:checked').length === 0) {
             e.preventDefault();
@@ -358,3 +360,10 @@
 
 </script>
      
+<script>
+$(function(){
+    if ($.fn.select2) $('select[name="type"]').select2({width:'100%'});
+    $('#select_all').prop('checked', $('.permission_checkbox').length === $('.permission_checkbox:checked').length);
+});
+</script>
+</div></div>

@@ -1,134 +1,87 @@
 <?php
-defined('BASEPATH') OR exit('No direct script access allowed');
 
-class ScreenTime extends CI_Controller
+namespace App\Controllers\Admin;
+
+use App\Controllers\BaseController;
+use Config\Database;
+use Throwable;
+
+class ScreenTime extends BaseController
 {
-    public function __construct()
+    public static function requestToken(string $adminToken): string
     {
-        parent::__construct();
+        return hash_hmac('sha256','admin-screen-time',$adminToken);
+    }
 
-        if (!$this->session->userdata('user_id')) {
-            exit('Session expired');
-        }
+    private function authorized(): bool
+    {
+        $adminToken=session()->get('admin_login_token');
+        $received=$this->request->getPost('screen_token');
+        return is_string($adminToken) && $adminToken !== '' && is_string($received)
+            && hash_equals(self::requestToken($adminToken),$received)
+            && (int)session()->get('admin_login_id')>0 && (int)session()->get('admin_login_activity_id')>0;
     }
 
     public function heartbeat()
     {
-        $user_id           = $this->session->userdata('user_id');
-        $login_activity_id = $this->session->userdata('login_activity_id');
-
-        $module_name = trim($this->input->post('module_name', true));
-        $page_title  = trim($this->input->post('page_title', true));
-        $page_url    = trim($this->input->post('page_url', true));
-        $screen_id   = (int) $this->input->post('screen_id');
-
-        if (empty($module_name)) {
-            $module_name = 'Other';
-        }
-
-        $now = date('Y-m-d H:i:s');
-
-        if (empty($screen_id)) {
-
-            $insert_data = array(
-                'user_id'           => $user_id,
-                'login_activity_id' => $login_activity_id,
-                'module_name'       => $module_name,
-                'page_title'        => $page_title,
-                'page_url'          => $page_url,
-                'start_time'        => $now,
-                'last_active_time'  => $now,
-                'duration_seconds'  => 0,
-                'status'            => 'ACTIVE'
-            );
-
-            $this->db->insert('user_screen_time', $insert_data);
-
-            echo json_encode(array(
-                'status'    => true,
-                'screen_id' => $this->db->insert_id()
-            ));
-            return;
-        }
-
-      
-        $screen = $this->db
-            ->where('id', $screen_id)
-            ->where('user_id', $user_id)
-            ->where('status', 'ACTIVE')
-            ->get('user_screen_time')
-            ->row();
-
-        if (empty($screen)) {
-            echo json_encode(array(
-                'status'  => false,
-                'message' => 'Screen session not found'
-            ));
-            return;
-        }
-
-        $last_active_timestamp = strtotime($screen->last_active_time);
-        $current_timestamp     = time();
-
-        $difference = $current_timestamp - $last_active_timestamp;
-
-     
-        // if ($difference > 180) {
-        //     $add_seconds = 60;
-        // } else {
-        //     $add_seconds = min($difference, 60);
-        // }
-        if ($difference > 30) {
-            $add_seconds = 10;
-        } else {
-            $add_seconds = min($difference, 10);
-        }
-
-        $this->db->where('id', $screen_id);
-        $this->db->update('user_screen_time', array(
-            'last_active_time' => $now,
-            'duration_seconds' => $screen->duration_seconds + $add_seconds,
-            'status'           => 'ACTIVE'
-        ));
-
-        echo json_encode(array(
-            'status'    => true,
-            'screen_id' => $screen_id
-        ));
+        return $this->record(false);
     }
 
     public function close_screen()
     {
-        $user_id   = $this->session->userdata('user_id');
-        $screen_id = (int) $this->input->post('screen_id');
+        return $this->record(true);
+    }
 
-        if (empty($screen_id)) {
-            exit;
+    private function record(bool $close)
+    {
+        if (!$this->authorized()) {
+            return $this->response->setStatusCode(403)->setJSON(['status'=>false]);
         }
-
-        $screen = $this->db
-            ->where('id', $screen_id) 
-            ->where('user_id', $user_id)
-            ->where('status', 'ACTIVE')
-            ->get('user_screen_time')
-            ->row();
-
-        if (!empty($screen)) {
-
-            $now        = date('Y-m-d H:i:s');
-            $difference = time() - strtotime($screen->last_active_time);
-
-            $add_seconds = min(max($difference, 0), 60);
-
-            $this->db->where('id', $screen_id);
-            $this->db->update('user_screen_time', array(
-                'end_time'         => $now,
-                'last_active_time' => $now,
-                'duration_seconds' => $screen->duration_seconds + $add_seconds,
-                'status'           => 'CLOSED'
-            ));
+        $db=Database::connect();
+        $userId=(int)session()->get('admin_login_id');
+        $activityId=(int)session()->get('admin_login_activity_id');
+        $screenId=(int)$this->request->getPost('screen_id');
+        $now=date('Y-m-d H:i:s');
+        if ($screenId<1) {
+            if ($close) return $this->response->setJSON(['status'=>true]);
+            $data=[];
+            foreach (['module_name'=>100,'page_title'=>255,'page_url'=>1000] as $field=>$limit) {
+                $value=$this->request->getPost($field);
+                if (!is_string($value)) return $this->response->setStatusCode(400)->setJSON(['status'=>false]);
+                $data[$field]=mb_substr(trim($value),0,$limit);
+            }
+            if ($data['module_name']==='') $data['module_name']='Other';
+            $data['page_url']=explode('?',$data['page_url'],2)[0];
+            $saved=$db->table('user_screen_time')->insert($data+[
+                'user_id'=>$userId,'login_activity_id'=>$activityId,
+                'start_time'=>$now,'last_active_time'=>$now,'duration_seconds'=>0,'status'=>'ACTIVE',
+            ]);
+            return $this->response->setJSON(['status'=>(bool)$saved,'screen_id'=>$saved?$db->insertID():0]);
         }
-
-        echo json_encode(array('status' => true));
+        $db->transBegin();
+        try {
+            $screen=$db->query("SELECT id,last_active_time,duration_seconds FROM user_screen_time WHERE id=? AND user_id=? AND login_activity_id=? AND status='ACTIVE' FOR UPDATE",[$screenId,$userId,$activityId])->getRow();
+            if (!$screen) {
+                $db->transRollback();
+                return $this->response->setJSON(['status'=>$close,'screen_id'=>0]);
+            }
+            $previous=strtotime((string)$screen->last_active_time);
+            $elapsed=$previous===false?0:max(0,time()-$previous);
+            $data=['last_active_time'=>$now,'duration_seconds'=>(int)$screen->duration_seconds+min($elapsed,10)];
+            if ($close) {
+                $data['end_time']=$now;
+                $data['status']='CLOSED';
+            }
+            $saved=$db->table('user_screen_time')->where('id',$screenId)->update($data);
+            if (!$saved || !$db->transStatus() || !$db->transCommit()) {
+                throw new \RuntimeException('Screen time update failed.');
+            }
+            return $this->response->setJSON(['status'=>true,'screen_id'=>$screenId]);
+        } catch (Throwable $e) {
+            $db->transRollback();
+            $db->resetTransStatus();
+            log_message('error','Screen time update failed.');
+            return $this->response->setStatusCode(500)->setJSON(['status'=>false]);
+        }
     }
 }

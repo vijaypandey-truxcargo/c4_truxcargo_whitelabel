@@ -167,4 +167,49 @@ class B2BOrder extends MasterController
         }
         return $this->masterCsvResponse($stream,'b2b-orders-'.date('Y-m-d').'.csv')->setHeader('X-CSRF-Token',csrf_hash());
     }
-}
+
+    public function bulk_mps()
+    {
+        $data=['lrnums'=>'','error'=>''];
+        if ($this->request->getMethod()==='POST') {
+            $input=$this->masterPost('lrnums');
+            $data['lrnums']=is_string($input)?trim($input):'';
+            $numbers=array_values(array_unique(array_filter(array_map('trim',explode(',',$data['lrnums'])),'strlen')));
+            if (!$numbers) {
+                $data['error']='Enter at least one LR number.';
+            } else {
+                helper('mps');
+                $shipments=[];
+                $missing=[];
+                $invalid=[];
+                foreach ($numbers as $number) {
+                    $order=$this->supportmodel->search_col('order_waybills','customer_id,pickup,order_id,waybills,lrnum,panel,count',['lrnum'=>$number]);
+                    if (!$order) {
+                        $missing[]=$number;
+                        continue;
+                    }
+                    $pieces=mps_pieces($order);
+                    if (!$pieces || array_filter($pieces,static fn($piece)=>preg_match('/[^\x20-\x7E]/',(string)$piece))) {
+                        $invalid[]=$number;
+                        continue;
+                    }
+                    $shipments[]=[
+                        'order'=>$order,'pieces'=>$pieces,
+                        'address'=>$this->supportmodel->find_col('address','city',$order->customer_id),
+                        'pickup'=>$this->supportmodel->find_col('pickup','city',$order->pickup),
+                    ];
+                }
+                if ($missing||$invalid) {
+                    $errors=[];
+                    if ($missing) $errors[]='LR numbers not found: '.implode(', ',$missing).'.';
+                    if ($invalid) $errors[]='Invalid MPS numbers for LR: '.implode(', ',$invalid).'.';
+                    $data['error']=implode(' ',$errors).' Please correct these and generate again.';
+                } else {
+                    return $this->response->setHeader('Cache-Control','no-store')->setBody(view('admin/bulk_mps_labels',['shipments'=>$shipments]));
+                }
+            }
+        }
+        $this->masterView('admin/header',['page_title'=>'Bulk MPS Generate']);
+        $this->masterView('admin/bulk_mps',$data);
+        return $this->masterView('admin/footer');
+    }}

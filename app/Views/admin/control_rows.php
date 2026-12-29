@@ -8,13 +8,13 @@ foreach ($code as $key):
 ?>
     <tr class="active">
         <td><?= $count; ?></td>
-        <td><?= $key->type; ?></td>
-        <td><?= $key->role_name; ?></td>
-        <td><?= $key->permission; ?></td>
+        <td><?= esc($key->type ?? ''); ?></td>
+        <td><?= esc($key->role_name ?? ''); ?></td>
+        <td><?= esc($key->permission ?? ''); ?></td>
         <td width="18%">
             <?php if(in_array("Add Access Control", $GLOBALS['permission'])): ?>
                 <?= anchor("admin/control/edit/{$key->id}", 'Edit', ['class' => 'btn btn-primary col-md-4']); ?>
-                <?= form_open('admin/control/delete', ['onsubmit' => 'return validate(this);']); ?>
+                <?= form_open('admin/control/delete', ['onsubmit' => 'return validate(this);']); ?><?= csrf_field() ?>
                     <?= form_hidden('id', $key->id); ?>
                     <?= form_submit([
                         'name' => 'submit',

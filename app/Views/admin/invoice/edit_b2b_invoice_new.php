@@ -34,13 +34,13 @@
     }
 </style>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs edit-invoice-page">
             <div class="edit-invoice-head">
-                <h3>EDIT INVOICE - <?= html_escape($invoice->title.$invoice->invoice_no);?></h3>
+                <h3>EDIT INVOICE - <?= esc($invoice->title.$invoice->invoice_no);?></h3>
                 <div>
-                    <a href="<?= base_url('admin/invoice_customer/invoice_pdf/'.$invoice->id);?>"
+                    <a href="<?= site_url('admin/invoice_customer/invoice_pdf/'.$invoice->id);?>"
                        target="_blank" class="btn btn-success">View Invoice</a>
                     <button type="submit" form="editB2bInvoiceForm" class="btn btn-primary">
                         Update Invoice
@@ -48,52 +48,52 @@
                     <?= form_open('admin/invoice/delete_b2b_invoice_new', array(
                         'onsubmit'=>"return confirm('Are you sure you want to delete this invoice? This action cannot be undone.');",
                         'style'=>'display:inline-block;margin:0'
-                    ));?>
+                    )) ?><?= csrf_field() ?>
                         <input type="hidden" name="id" value="<?= (int)$invoice->id;?>">
                         <button type="submit" class="btn btn-danger">
                             <i class="fa fa-trash"></i> Delete Invoice
                         </button>
                     <?= form_close();?>
-                    <a href="<?= base_url('admin/invoice/b2b');?>" class="btn btn-default">Back</a>
+                    <a href="<?= site_url('admin/invoice/b2b');?>" class="btn btn-default">Back</a>
                 </div>
             </div>
 
             <?php
-                $error = $this->session->flashdata('error');
-                $error_class = $this->session->flashdata('error_class');
+                $error = session()->getFlashdata('error');
+                $error_class = session()->getFlashdata('error_class');
                 if($error):
             ?>
-                <div class="alert <?= $error_class;?>"><strong><?= html_escape($error);?></strong></div>
+                <div class="alert <?= $error_class;?>"><strong><?= esc($error);?></strong></div>
             <?php endif;?>
 
             <div class="edit-invoice-box">
-                <?= form_open('admin/invoice/update_b2b_invoice_new', array('id'=>'editB2bInvoiceForm'));?>
+                <?= form_open('admin/invoice/update_b2b_invoice_new', array('id'=>'editB2bInvoiceForm')) ?><?= csrf_field() ?>
                     <input type="hidden" name="id" value="<?= (int)$invoice->id;?>">
 
                     <div class="edit-invoice-layout">
                         <div class="edit-invoice-summary">
                             <div class="edit-invoice-summary-row">
                                 <label>Invoice Number</label>
-                                <span><?= html_escape($invoice->title.$invoice->invoice_no);?></span>
+                                <span><?= esc($invoice->title.$invoice->invoice_no);?></span>
                             </div>
                             <div class="edit-invoice-summary-row">
                                 <label>Customer</label>
                                 <span>
-                                    <?= $customer_name!==''?html_escape($customer_name):'NA';?><br>
-                                    Customer Code: <?= !empty($customer->code)?html_escape($customer->code):'NA';?>
+                                    <?= $customer_name!==''?esc($customer_name):'NA';?><br>
+                                    Customer Code: <?= !empty($customer->code)?esc($customer->code):'NA';?>
                                 </span>
                             </div>
                             <div class="edit-invoice-summary-row">
                                 <label>Billing Company</label>
-                                <span><?= html_escape($invoice->company);?></span>
+                                <span><?= esc($invoice->company);?></span>
                             </div>
                             <div class="edit-invoice-summary-row">
                                 <label>From Date</label>
-                                <span><?= html_escape($invoice->start_date);?></span>
+                                <span><?= esc($invoice->start_date);?></span>
                             </div>
                             <div class="edit-invoice-summary-row">
                                 <label>Till Date</label>
-                                <span><?= html_escape($invoice->end_date);?></span>
+                                <span><?= esc($invoice->end_date);?></span>
                             </div>
                         </div>
 
@@ -101,17 +101,17 @@
                             <div class="edit-invoice-form">
                                 <label>Due Date</label>
                                 <input type="date" name="due_date" class="form-control"
-                                       value="<?= html_escape($invoice->due_date);?>">
+                                       value="<?= esc($invoice->due_date);?>">
 
                                 <label>Note For Customer</label>
-                                <textarea name="note" class="form-control"><?= html_escape($invoice->note);?></textarea>
+                                <textarea name="note" class="form-control"><?= esc($invoice->note);?></textarea>
                             </div>
 
                             <div class="edit-invoice-totals">
                                 <span>Invoice Amount<strong>₹<?= number_format((float)$invoice->amount,2);?></strong></span>
                                 <span>Paid Amount<strong>₹<?= number_format((float)$invoice->paid,2);?></strong></span>
                                 <span>Due Amount<strong>₹<?= number_format((float)$invoice->unpaid,2);?></strong></span>
-                                <span>Status<strong><?= html_escape($invoice->status);?></strong></span>
+                                <span>Status<strong><?= esc($invoice->status);?></strong></span>
                             </div>
                         </div>
                     </div>
@@ -140,13 +140,13 @@
                                         <tr class="awb-row">
                                             <td class="awb-sr"><?= $index+1;?></td>
                                             <td>
-                                                <?= html_escape($order->lrnum);?>
+                                                <?= esc($order->lrnum);?>
                                             </td>
                                             <td><?= !empty($order->date)?date('d/m/Y',strtotime($order->date)):'NA';?></td>
-                                            <td><?= !empty($order->destination)?html_escape($order->destination):html_escape($order->customer_id);?></td>
-                                            <td><?= html_escape($order->description);?></td>
-                                            <td><?= html_escape($order->d_mode);?></td>
-                                            <td><?= html_escape($order->qty);?></td>
+                                            <td><?= !empty($order->destination)?esc($order->destination):esc($order->customer_id);?></td>
+                                            <td><?= esc($order->description);?></td>
+                                            <td><?= esc($order->d_mode);?></td>
+                                            <td><?= esc($order->qty);?></td>
                                             <td><?= number_format((float)$order->fsc,2);?></td>
                                             <td><?= number_format((float)$order->cweight,2);?></td>
                                             <td><?= number_format((float)$order->freight,2);?></td>
@@ -166,3 +166,5 @@
         </div>
     </div>
 </div>
+
+<script>$(function(){ if($.fn.select2) $('select[name="login_id"],select[name="userid"]').each(function(){ if(!$(this).hasClass("select2-hidden-accessible")) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

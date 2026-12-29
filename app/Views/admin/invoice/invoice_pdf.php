@@ -1,4 +1,6 @@
 <?php
+	helper('mps');
+	$invoice_barcode = mps_barcode_data_uri($invoice_number, false);
 	$customer_name = trim((string)$customer->company);
 	if($customer_name === ''){
 		$customer_name = trim((string)$customer->first.' '.(string)$customer->last);
@@ -31,7 +33,7 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title><?= html_escape($invoice_number); ?> Invoice</title>
+		<title><?= esc($invoice_number); ?> Invoice</title>
 		<style>
 			@page { 
 				size: A4;
@@ -135,6 +137,8 @@
 				right: 18px;
 				z-index: 9999;
 			}
+            #invoicePdfStatus { display: block; max-width: 260px; margin-top: 6px; color: #333; font-size: 12px; text-align: right; }
+
 
 			.pdf-actions button {
 				padding: 9px 16px;
@@ -809,7 +813,8 @@
 	</head>
 	<body>
 		<div class="pdf-actions">
-			<button type="button" onclick="GenerateInvoicePdf(true)">Download PDF</button>
+			<button type="button" id="invoiceDownloadButton" onclick="GenerateInvoicePdf(true)">Download PDF</button>
+            <span id="invoicePdfStatus" role="status" aria-live="polite"></span>
 		</div>
 		<div id="invoice-document">
 		<main class="page">
@@ -857,10 +862,10 @@
 						</td>
 						<td class="company-cell center">
 							<h1 class="company-name">
-								<?= html_escape($company_name); ?>
+								<?= esc($company_name); ?>
 							</h1>
 							<div class="company-address">
-								<?= html_escape($company_address); ?>
+								<?= esc($company_address); ?>
 							</div>
 						</td>
 					</tr>
@@ -869,10 +874,10 @@
 				<table class="bt">
 					<tr>
 						<td class="statutory br">
-							GSTIN : <?= html_escape($company_gst); ?><br />
-							Permanent Account Number : <?= html_escape($company_pan); ?><br />
-							CIN : <?= html_escape($company_cin); ?><br />
-							TAN : <?= html_escape($company_tan); ?><br />
+							GSTIN : <?= esc($company_gst); ?><br />
+							Permanent Account Number : <?= esc($company_pan); ?><br />
+							CIN : <?= esc($company_cin); ?><br />
+							TAN : <?= esc($company_tan); ?><br />
 							STATE CODE : 07 , SAC CODE : 996812
 						</td>
 						<td class="bank-wrap">
@@ -888,7 +893,7 @@
 								</tr>
 								<tr>
 									<td class="br bb">Account No</td>
-									<td class="bb"><?= html_escape($bank_account); ?></td>
+									<td class="bb"><?= esc($bank_account); ?></td>
 								</tr>
 								<tr>
 									<td class="br bb">Account Type</td>
@@ -896,7 +901,7 @@
 								</tr>
 								<tr>
 									<td class="br">IFSC Code</td>
-									<td><?= html_escape($bank_ifsc); ?></td>
+									<td><?= esc($bank_ifsc); ?></td>
 								</tr>
 							</table>
 						</td>
@@ -906,73 +911,19 @@
 				<table class="bt">
 					<tr>
 						<td class="buyer-cell br">
-							<div><?= html_escape($customer_name); ?></div>
+							<div><?= esc($customer_name); ?></div>
 							<div class="buyer-address">
-								<?= html_escape($customer_address); ?>
+								<?= esc($customer_address); ?>
 							</div>
 
 							<div class="barcode-area">
-								<img class="pdf-barcode" alt="<?= html_escape($invoice_number); ?> barcode"
-									src="<?= base_url('barcode1.php').'?text='.rawurlencode($invoice_number); ?>">
-								<svg
-									class="barcode"
-									viewBox="0 0 330 39"
-									aria-label="PAF-D/26-27/630 barcode"
-								>
-									<rect width="330" height="39" fill="#fff"></rect>
-									<g fill="#000">
-										<rect x="0" y="0" width="3" height="39"></rect>
-										<rect x="7" y="0" width="2" height="39"></rect>
-										<rect x="12" y="0" width="5" height="39"></rect>
-										<rect x="21" y="0" width="2" height="39"></rect>
-										<rect x="26" y="0" width="2" height="39"></rect>
-										<rect x="32" y="0" width="6" height="39"></rect>
-										<rect x="42" y="0" width="2" height="39"></rect>
-										<rect x="47" y="0" width="4" height="39"></rect>
-										<rect x="56" y="0" width="2" height="39"></rect>
-										<rect x="62" y="0" width="5" height="39"></rect>
-										<rect x="72" y="0" width="2" height="39"></rect>
-										<rect x="77" y="0" width="2" height="39"></rect>
-										<rect x="83" y="0" width="6" height="39"></rect>
-										<rect x="93" y="0" width="2" height="39"></rect>
-										<rect x="99" y="0" width="4" height="39"></rect>
-										<rect x="108" y="0" width="2" height="39"></rect>
-										<rect x="113" y="0" width="5" height="39"></rect>
-										<rect x="122" y="0" width="2" height="39"></rect>
-										<rect x="127" y="0" width="3" height="39"></rect>
-										<rect x="135" y="0" width="6" height="39"></rect>
-										<rect x="145" y="0" width="2" height="39"></rect>
-										<rect x="151" y="0" width="2" height="39"></rect>
-										<rect x="157" y="0" width="5" height="39"></rect>
-										<rect x="167" y="0" width="2" height="39"></rect>
-										<rect x="172" y="0" width="5" height="39"></rect>
-										<rect x="181" y="0" width="2" height="39"></rect>
-										<rect x="186" y="0" width="3" height="39"></rect>
-										<rect x="194" y="0" width="7" height="39"></rect>
-										<rect x="205" y="0" width="2" height="39"></rect>
-										<rect x="210" y="0" width="4" height="39"></rect>
-										<rect x="219" y="0" width="2" height="39"></rect>
-										<rect x="224" y="0" width="5" height="39"></rect>
-										<rect x="234" y="0" width="2" height="39"></rect>
-										<rect x="240" y="0" width="6" height="39"></rect>
-										<rect x="250" y="0" width="2" height="39"></rect>
-										<rect x="256" y="0" width="3" height="39"></rect>
-										<rect x="264" y="0" width="5" height="39"></rect>
-										<rect x="274" y="0" width="2" height="39"></rect>
-										<rect x="279" y="0" width="6" height="39"></rect>
-										<rect x="289" y="0" width="2" height="39"></rect>
-										<rect x="294" y="0" width="4" height="39"></rect>
-										<rect x="303" y="0" width="2" height="39"></rect>
-										<rect x="309" y="0" width="5" height="39"></rect>
-										<rect x="319" y="0" width="2" height="39"></rect>
-										<rect x="325" y="0" width="4" height="39"></rect>
-									</g>
-								</svg>
-								<div class="barcode-number"><?= html_escape($invoice_number); ?></div>
+								<img class="pdf-barcode" alt="<?= esc($invoice_number); ?> barcode"
+									src="<?= esc($invoice_barcode, 'attr'); ?>">
+								<div class="barcode-number"><?= esc($invoice_number); ?></div>
 							</div>
 
 							<div class="buyer-tax">
-								GSTIN. <?= html_escape($customer->gst); ?><br />
+								GSTIN. <?= esc($customer->gst); ?><br />
 								ACK NO :<br />
 								ACK DATE :<br /><br />
 								IRN :
@@ -986,7 +937,7 @@
 								</tr>
 								<tr>
 									<td class="label br bb">Invoice No:</td>
-									<td class="bb"><?= html_escape($invoice_number); ?></td>
+									<td class="bb"><?= esc($invoice_number); ?></td>
 								</tr>
 								<tr>
 									<td class="label br bb">PO NUMBER</td>
@@ -1046,7 +997,7 @@
 					All Invoice to be paid 7 days of the date of receiving of the
 					bills.<br />
 					Payments to be made by an Account Payee Demand Draft/Cheque in favor
-					of <span class="bold"><?= html_escape($company_name); ?></span
+					of <span class="bold"><?= esc($company_name); ?></span
 					><br />
 					Interest @ 24 % per month will be charges on delayed payments
 				</div>
@@ -1054,12 +1005,12 @@
 				<?php if(trim((string)$invoice->note) !== ''): ?>
 					<div class="customer-note bt">
 						<span class="bold">Note:</span>
-						<?= nl2br(html_escape($invoice->note)); ?>
+						<?= nl2br(esc($invoice->note)); ?>
 					</div>
 				<?php endif; ?>
 
 				<div class="company-strip bt">
-					<?= html_escape($company_name); ?>
+					<?= esc($company_name); ?>
 				</div>
 				<div class="payment-title bt">
 					Payment Advice (Please detach and return with your payment)
@@ -1068,11 +1019,11 @@
 				<table class="payment-meta bordered">
 					<tr>
 						<td style="width: 17%">Invoice No:</td>
-						<td style="width: 17%"><?= html_escape($invoice_number); ?></td>
+						<td style="width: 17%"><?= esc($invoice_number); ?></td>
 						<td style="width: 17%">Date:</td>
 						<td style="width: 17%"><?= $invoice_date; ?></td>
 						<td style="width: 16%">Client Code:</td>
-						<td style="width: 16%"><?= html_escape($customer_code); ?></td>
+						<td style="width: 16%"><?= esc($customer_code); ?></td>
 					</tr>
 					<tr>
 						<td colspan="6">No:</td>
@@ -1099,7 +1050,7 @@
 					<tr>
 						<td>Amount in Word</td>
 						<td colspan="5">
-							<?= html_escape($amount_words); ?>
+							<?= esc($amount_words); ?>
 						</td>
 					</tr>
 					<tr>
@@ -1110,16 +1061,16 @@
 				</table>
 
 				<div class="ack-company bt">
-					<?= html_escape($company_name); ?>
+					<?= esc($company_name); ?>
 				</div>
 				<div class="ack-title bt">BILL ACKNOWLEDGMENT</div>
 
 				<table class="ack-meta bordered">
 					<tr>
 						<td class="bold" style="width: 13%">Client Code:</td>
-						<td style="width: 14%"><?= html_escape($customer_code); ?></td>
+						<td style="width: 14%"><?= esc($customer_code); ?></td>
 						<td class="bold" style="width: 13%">Invoice No:</td>
-						<td style="width: 15%"><?= html_escape($invoice_number); ?></td>
+						<td style="width: 15%"><?= esc($invoice_number); ?></td>
 						<td class="bold" style="width: 8%">Date:</td>
 						<td style="width: 14%"><?= $invoice_date; ?></td>
 						<td class="bold right" style="width: 13%">Net Amount(INR) :</td>
@@ -1127,7 +1078,7 @@
 					</tr>
 					<tr>
 						<td class="bold">Client Name</td>
-						<td colspan="7" style="font-size: 16px"><?= html_escape($customer_name); ?></td>
+						<td colspan="7" style="font-size: 16px"><?= esc($customer_name); ?></td>
 					</tr>
 				</table>
 
@@ -1137,63 +1088,9 @@
 							<span class="small-label bold">Name of the Receiver</span>
 							<span class="small-label bold">Received Date</span>
 							<div class="ack-barcode-wrap">
-								<img class="pdf-barcode" alt="<?= html_escape($invoice_number); ?> acknowledgement barcode"
-									src="<?= base_url('barcode1.php').'?text='.rawurlencode($invoice_number); ?>">
-								<svg
-									class="barcode"
-									viewBox="0 0 330 39"
-									aria-label="PAF-D/26-27/630 acknowledgement barcode"
-								>
-									<rect width="330" height="39" fill="#fff"></rect>
-									<g fill="#000">
-										<rect x="0" y="0" width="3" height="39"></rect>
-										<rect x="7" y="0" width="2" height="39"></rect>
-										<rect x="12" y="0" width="5" height="39"></rect>
-										<rect x="21" y="0" width="2" height="39"></rect>
-										<rect x="26" y="0" width="2" height="39"></rect>
-										<rect x="32" y="0" width="6" height="39"></rect>
-										<rect x="42" y="0" width="2" height="39"></rect>
-										<rect x="47" y="0" width="4" height="39"></rect>
-										<rect x="56" y="0" width="2" height="39"></rect>
-										<rect x="62" y="0" width="5" height="39"></rect>
-										<rect x="72" y="0" width="2" height="39"></rect>
-										<rect x="77" y="0" width="2" height="39"></rect>
-										<rect x="83" y="0" width="6" height="39"></rect>
-										<rect x="93" y="0" width="2" height="39"></rect>
-										<rect x="99" y="0" width="4" height="39"></rect>
-										<rect x="108" y="0" width="2" height="39"></rect>
-										<rect x="113" y="0" width="5" height="39"></rect>
-										<rect x="122" y="0" width="2" height="39"></rect>
-										<rect x="127" y="0" width="3" height="39"></rect>
-										<rect x="135" y="0" width="6" height="39"></rect>
-										<rect x="145" y="0" width="2" height="39"></rect>
-										<rect x="151" y="0" width="2" height="39"></rect>
-										<rect x="157" y="0" width="5" height="39"></rect>
-										<rect x="167" y="0" width="2" height="39"></rect>
-										<rect x="172" y="0" width="5" height="39"></rect>
-										<rect x="181" y="0" width="2" height="39"></rect>
-										<rect x="186" y="0" width="3" height="39"></rect>
-										<rect x="194" y="0" width="7" height="39"></rect>
-										<rect x="205" y="0" width="2" height="39"></rect>
-										<rect x="210" y="0" width="4" height="39"></rect>
-										<rect x="219" y="0" width="2" height="39"></rect>
-										<rect x="224" y="0" width="5" height="39"></rect>
-										<rect x="234" y="0" width="2" height="39"></rect>
-										<rect x="240" y="0" width="6" height="39"></rect>
-										<rect x="250" y="0" width="2" height="39"></rect>
-										<rect x="256" y="0" width="3" height="39"></rect>
-										<rect x="264" y="0" width="5" height="39"></rect>
-										<rect x="274" y="0" width="2" height="39"></rect>
-										<rect x="279" y="0" width="6" height="39"></rect>
-										<rect x="289" y="0" width="2" height="39"></rect>
-										<rect x="294" y="0" width="4" height="39"></rect>
-										<rect x="303" y="0" width="2" height="39"></rect>
-										<rect x="309" y="0" width="5" height="39"></rect>
-										<rect x="319" y="0" width="2" height="39"></rect>
-										<rect x="325" y="0" width="4" height="39"></rect>
-									</g>
-								</svg>
-								<div class="barcode-number"><?= html_escape($invoice_number); ?></div>
+								<img class="pdf-barcode" alt="<?= esc($invoice_number); ?> acknowledgement barcode"
+									src="<?= esc($invoice_barcode, 'attr'); ?>">
+								<div class="barcode-number"><?= esc($invoice_number); ?></div>
 							</div>
 						</td>
 						<td class="ack-right" style="width: 50%">
@@ -1304,8 +1201,8 @@
 		<?php foreach($order_pages as $order_page_index => $page_orders): ?>
 		<main class="page report-page">
 			<header class="report-company">
-				<h2><?= html_escape($company_name); ?></h2>
-				<div><?= html_escape($company_address); ?></div>
+				<h2><?= esc($company_name); ?></h2>
+				<div><?= esc($company_address); ?></div>
 			</header>
 
 			<div class="report-line"></div>
@@ -1338,7 +1235,7 @@
 						<th>Invoice Period</th>
 					</tr>
 					<tr>
-						<td><?= html_escape($invoice_number); ?></td>
+						<td><?= esc($invoice_number); ?></td>
 						<td><?= $period_from; ?> To <?= $period_short_to; ?></td>
 					</tr>
 				</table>
@@ -1349,7 +1246,7 @@
 						<th>Date</th>
 					</tr>
 					<tr>
-						<td><?= html_escape($bank_account); ?></td>
+						<td><?= esc($bank_account); ?></td>
 						<td><?= $invoice_date; ?></td>
 					</tr>
 				</table>
@@ -1370,17 +1267,17 @@
 				</colgroup>
 				<tr>
 					<td class="party" colspan="5">
-						<strong><?= html_escape($customer_name); ?></strong>
-						<?= html_escape($customer_address); ?>
+						<strong><?= esc($customer_name); ?></strong>
+						<?= esc($customer_address); ?>
 					</td>
 					<td class="party" colspan="5">
-						<strong><?= html_escape($company_name); ?></strong>
-						<?= html_escape($company_address); ?>
+						<strong><?= esc($company_name); ?></strong>
+						<?= esc($company_address); ?>
 					</td>
 				</tr>
 				<tr>
-					<td class="gst-line" colspan="5">GSTIN: <?= html_escape($customer->gst); ?></td>
-					<td class="gst-line" colspan="5">GSTIN: <?= html_escape($company_gst); ?></td>
+					<td class="gst-line" colspan="5">GSTIN: <?= esc($customer->gst); ?></td>
+					<td class="gst-line" colspan="5">GSTIN: <?= esc($company_gst); ?></td>
 				</tr>
 				<tr>
 					<th>SNo</th>
@@ -1398,12 +1295,12 @@
 				<tr>
 					<td><?= ($order_page_index * $orders_per_page) + $index + 1; ?></td>
 					<td><?= date('d-m-Y', strtotime($order->date)); ?></td>
-					<td><?= html_escape($order->lrnum); ?></td>
-					<td><?= html_escape($order->origin); ?></td>
-					<td><?= html_escape($order->destination); ?></td>
-					<td><?= html_escape($order->order_id); ?></td>
-					<td><?= html_escape($order->d_mode); ?></td>
-					<td><?= html_escape($order->qty); ?></td>
+					<td><?= esc($order->lrnum); ?></td>
+					<td><?= esc($order->origin); ?></td>
+					<td><?= esc($order->destination); ?></td>
+					<td><?= esc($order->order_id); ?></td>
+					<td><?= esc($order->d_mode); ?></td>
+					<td><?= esc($order->qty); ?></td>
 					<td><?= number_format((float)$order->cweight, 2); ?></td>
 					<td><?= number_format((float)$order->invoice_amount, 2); ?></td>
 				</tr>
@@ -1564,7 +1461,7 @@
 						<th>Invoice Period</th>
 					</tr>
 					<tr>
-						<td><?= html_escape($invoice_number); ?></td>
+						<td><?= esc($invoice_number); ?></td>
 						<td><?= $period_from; ?> To <?= $period_short_to; ?></td>
 					</tr>
 				</table>
@@ -1575,7 +1472,7 @@
 						<th>Date</th>
 					</tr>
 					<tr>
-						<td><?= html_escape($bank_account); ?></td>
+						<td><?= esc($bank_account); ?></td>
 						<td><?= $invoice_date; ?></td>
 					</tr>
 				</table>
@@ -1596,17 +1493,17 @@
 				</colgroup>
 				<tr>
 					<td class="party" colspan="5">
-						<strong><?= html_escape($customer_name); ?></strong>
-						<?= html_escape($customer_address); ?>
+						<strong><?= esc($customer_name); ?></strong>
+						<?= esc($customer_address); ?>
 					</td>
 					<td class="party" colspan="5">
-						<strong><?= html_escape($company_name); ?></strong>
-						<?= html_escape($company_address); ?>
+						<strong><?= esc($company_name); ?></strong>
+						<?= esc($company_address); ?>
 					</td>
 				</tr>
 				<tr>
-					<td class="gst-line" colspan="5">GSTIN: <?= html_escape($customer->gst); ?></td>
-					<td class="gst-line" colspan="5">GSTIN: <?= html_escape($company_gst); ?></td>
+					<td class="gst-line" colspan="5">GSTIN: <?= esc($customer->gst); ?></td>
+					<td class="gst-line" colspan="5">GSTIN: <?= esc($company_gst); ?></td>
 				</tr>
 				<tr>
 					<th>SNo</th>
@@ -1670,7 +1567,7 @@
 				</div>
 
 				<div class="amount-row">
-					Amount in words : <?= html_escape($amount_words); ?>
+					Amount in words : <?= esc($amount_words); ?>
 				</div>
 
 				<div class="bank-sign">
@@ -1678,13 +1575,13 @@
 						Bank Details<br />
 						Bank Name :ICICI BANK LTD<br />
 						Bank Branch :&nbsp; MAIN ROAD KALKAJI NEW DELHI-110019<br />
-						A/C No :<?= html_escape($bank_account); ?><br />
-						IFSC Code : <?= html_escape($bank_ifsc); ?><br />
+						A/C No :<?= esc($bank_account); ?><br />
+						IFSC Code : <?= esc($bank_ifsc); ?><br />
 						SORT CODE :<br />
 						UPI ID :
 					</div>
 					<div class="signature">
-						For <?= html_escape($company_name); ?>
+						For <?= esc($company_name); ?>
 						<svg class="stamp" viewBox="0 0 100 100" aria-label="Company stamp">
 							<circle
 								cx="50"
@@ -1749,10 +1646,10 @@
 					</div>
 					<div>5.All disputes Subject to Delhi Jurisdiction.</div>
 					<div>
-						6.SAC Code - 996812, GSTIN - <?= html_escape($company_gst); ?>,
-						PAN No - <?= html_escape($company_pan); ?>, CIN No - <?= html_escape($company_cin); ?>.
+						6.SAC Code - 996812, GSTIN - <?= esc($company_gst); ?>,
+						PAN No - <?= esc($company_pan); ?>, CIN No - <?= esc($company_cin); ?>.
 					</div>
-					<div>7.TAN - <?= html_escape($company_tan); ?></div>
+					<div>7.TAN - <?= esc($company_tan); ?></div>
 					<div>8.* Other charges applicable</div>
 					<p class="terms-note">
 						This is a computer generated invoice and does not require any
@@ -1769,53 +1666,128 @@
 		<script src="<?= base_url('backend/js/jquery.min.js'); ?>"></script>
 		<script src="<?= base_url('backend/js/pdf.js'); ?>"></script>
 		<script>
-			var invoicePdfBusy = false;
+            var invoicePdfBusy = false;
+            var invoicePdfData = null;
+            var invoicePdfSaved = false;
+            var invoiceDownloadRequested = false;
+            var invoiceCsrfName = <?= json_encode(csrf_token()); ?>;
+            var invoiceCsrfHash = <?= json_encode(csrf_hash()); ?>;
+            var invoiceFilename = <?= json_encode(preg_replace('/[^A-Za-z0-9_-]/', '_', $invoice_number).'.pdf'); ?>;
 
-			function GenerateInvoicePdf(downloadFile) {
-				if(invoicePdfBusy){ return; }
-				invoicePdfBusy = true;
-				var invoiceDocument = $("#invoice-document");
-				invoiceDocument.addClass("pdf-exporting");
+            function setInvoicePdfStatus(message) {
+                $('#invoicePdfStatus').text(message);
+            }
 
-				kendo.drawing.drawDOM("#invoice-document", {
-					forcePageBreak: ".page + .page",
-					paperSize: "auto",
-					margin: { top: "0cm", bottom: "0cm", left: "0cm", right: "0cm" },
-					scale: 1
-				}).then(function(group) {
-					invoiceDocument.removeClass("pdf-exporting");
-					return kendo.drawing.exportPDF(group);
-				}).then(function(pdfData) {
-					return $.ajax({
-						url: <?= json_encode(base_url('admin/invoice_customer/save_invoice_pdf')); ?>,
-						type: "POST",
-						dataType: "json",
-						data: {
-							invoice_id: <?= (int)$invoice->id; ?>,
-							pdf_data: pdfData,
-							<?= json_encode($this->security->get_csrf_token_name()); ?>:
-								<?= json_encode($this->security->get_csrf_hash()); ?>
-						}
-					}).then(function(response) {
-						if(!response.success){ throw new Error(response.message || "PDF save failed."); }
-						if(downloadFile){
-							kendo.saveAs({
-								dataURI: pdfData,
-								fileName: <?= json_encode(preg_replace('/[^A-Za-z0-9_-]/', '_', $invoice_number).'.pdf'); ?>
-							});
-						}
-						window.parent.postMessage({
-							type: "invoicePdfSaved",
-							invoiceId: <?= (int)$invoice->id; ?>
-						}, "*");
-					});
-				}, function(error) {
-					invoiceDocument.removeClass("pdf-exporting");
-					alert(error.message || "Unable to generate invoice PDF.");
-				}).always(function() {
-					invoicePdfBusy = false;
-				});
-			}
+            function downloadInvoicePdf(pdfData) {
+                var base64 = pdfData.slice(pdfData.indexOf(',') + 1);
+                var binary = atob(base64);
+                var bytes = new Uint8Array(binary.length);
+                for (var index = 0; index < binary.length; index++) {
+                    bytes[index] = binary.charCodeAt(index);
+                }
+                var url = URL.createObjectURL(new Blob([bytes], {type: 'application/pdf'}));
+                var link = document.createElement('a');
+                link.href = url;
+                link.download = invoiceFilename;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(function() { URL.revokeObjectURL(url); }, 60000);
+            }
+
+            function downloadRequestedInvoicePdf() {
+                if (!invoiceDownloadRequested || !invoicePdfData) return;
+                invoiceDownloadRequested = false;
+                downloadInvoicePdf(invoicePdfData);
+            }
+
+            function notifyInvoicePdf(type, message) {
+                window.parent.postMessage({
+                    type: type,
+                    invoiceId: <?= (int)$invoice->id; ?>,
+                    message: message || ''
+                }, window.location.origin);
+            }
+
+            function GenerateInvoicePdf(downloadFile) {
+                if (downloadFile) invoiceDownloadRequested = true;
+
+                // Autosave and manual download share the same generated PDF.
+                if (invoicePdfBusy) {
+                    setInvoicePdfStatus('Preparing PDF...');
+                    return;
+                }
+                if (invoicePdfSaved && invoicePdfData) {
+                    downloadRequestedInvoicePdf();
+                    setInvoicePdfStatus('');
+                    return;
+                }
+
+                invoicePdfBusy = true;
+                var invoiceDocument = $('#invoice-document');
+                setInvoicePdfStatus('Preparing PDF...');
+                invoiceDocument.addClass('pdf-exporting');
+
+                Promise.resolve().then(function() {
+                    if (invoicePdfData) return invoicePdfData;
+                    if (typeof kendo === 'undefined' || !kendo.drawing) {
+                        throw new Error('PDF generator could not load. Please refresh this invoice.');
+                    }
+                    return kendo.drawing.drawDOM('#invoice-document', {
+                        forcePageBreak: '.page + .page',
+                        paperSize: 'auto',
+                        margin: {top: '0cm', bottom: '0cm', left: '0cm', right: '0cm'},
+                        scale: 1
+                    }).then(function(group) {
+                        return kendo.drawing.exportPDF(group);
+                    });
+                }).then(function(pdfData) {
+                    invoiceDocument.removeClass('pdf-exporting');
+                    invoicePdfData = pdfData;
+                    downloadRequestedInvoicePdf();
+                    setInvoicePdfStatus('Saving PDF...');
+                    var payload = {
+                        invoice_id: <?= (int)$invoice->id; ?>,
+                        pdf_data: pdfData
+                    };
+                    payload[invoiceCsrfName] = invoiceCsrfHash;
+                    return new Promise(function(resolve, reject) {
+                        $.ajax({
+                            url: <?= json_encode(site_url('admin/invoice_customer/save_invoice_pdf')); ?>,
+                            type: 'POST',
+                            dataType: 'json',
+                            data: payload,
+                            timeout: 120000,
+                            complete: function(xhr) {
+                                var freshHash = xhr.getResponseHeader('X-CSRF-Token');
+                                if (freshHash) invoiceCsrfHash = freshHash;
+                            },
+                            success: function(response) {
+                                if (response.success) resolve(response);
+                                else reject(new Error(response.message || 'PDF save failed.'));
+                            },
+                            error: function(xhr) {
+                                var message = xhr.responseJSON && xhr.responseJSON.message;
+                                if (!message && xhr.status === 403) message = 'Session expired. Refresh the invoice to save the PDF.';
+                                reject(new Error(message || 'PDF could not be saved on the server.'));
+                            }
+                        });
+                    });
+                }).then(function() {
+                    invoicePdfSaved = true;
+                    downloadRequestedInvoicePdf();
+                    setInvoicePdfStatus('');
+                    notifyInvoicePdf('invoicePdfSaved');
+                }).catch(function(error) {
+                    invoiceDocument.removeClass('pdf-exporting');
+                    downloadRequestedInvoicePdf();
+                    var message = error.message || 'Unable to generate invoice PDF.';
+                    setInvoicePdfStatus(message);
+                    notifyInvoicePdf('invoicePdfFailed', message);
+                }).finally(function() {
+                    invoicePdfBusy = false;
+                });
+            }
 
 			<?php if(!empty($auto_save)): ?>
 			$(window).on("load", function() {

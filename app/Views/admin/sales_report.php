@@ -1,11 +1,8 @@
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left"> <?= $page_title; ?> </h3>
-             <?= form_open('admin/sales/report_download',['target'=>'_blank'])?>
-                  <input type="hidden" name="condition" value="<?= $condition;?>">
-                  <input type="hidden" name="table" value="<?= $table;?>">
-                  <input type="hidden" name="month" value="<?= $this->session->userdata('month');?>">
+             <?= form_open('admin/sales/report_download',['target'=>'_blank']) ?><?= csrf_field() ?>
                   <button class="btn btn-default pull-right" style="margin-bottom: 12px" type="submit"><i class="fa fa-download"></i> All Data</button>
              <?= form_close();?>
              <div class="clearfix"></div>
@@ -87,15 +84,15 @@
                             </div></div>
                           
                     </div>
-            <?= form_open('admin/sales/report');?>
+            <?= form_open('admin/sales/report') ?><?= csrf_field() ?>
              <?php if(in_array("Sales Head", $GLOBALS['permission'])) { $ui='id';?> 
                <div class="col-lg-3">
                     <p class="input-group">
                       <select class="form-control" name="userid">
-                          <option value="All" <?php if($this->session->userdata('userid')=='All'){echo 'selected="selected"';}?>>All Emp</option>
+                          <option value="All" <?php if(($filters['userid']??'')=='All'){echo 'selected="selected"';}?>>All Emp</option>
                          <?php foreach ($emp as $emp){ $na= $useremp($emp->userid);
                          if($na!='NA'){?>
-                          <option value="<?= $emp->userid;?>" <?php if($this->session->userdata('userid')==$emp->userid){echo 'selected="selected"';}?>><?= $na ;?> </option>
+                          <option value="<?= $emp->userid;?>" <?php if(($filters['userid']??'')==$emp->userid){echo 'selected="selected"';}?>><?= $na ;?> </option>
                          <?php } }?>
                       </select>   
                    </p>
@@ -104,9 +101,9 @@
                <div class="col-lg-3">
                     <p class="input-group">
                       <select class="form-control" name="login_id">
-                          <option value="All" <?php if($this->session->userdata('login_id')=='All'){echo 'selected="selected"';}?>>All UserId</option>
+                          <option value="All" <?php if(($filters['login_id']??'')=='All'){echo 'selected="selected"';}?>>All UserId</option>
                          <?php foreach ($res as $res){ ?>
-                          <option value="<?= $res->$ui;?>" <?php if($this->session->userdata('login_id')==$res->$ui){echo 'selected="selected"';}?>><?php $k= $client($res->$ui); echo $k->username;?> </option>
+                          <option value="<?= $res->$ui;?>" <?php if(($filters['login_id']??'')==$res->$ui){echo 'selected="selected"';}?>><?php $k= $client($res->$ui); if (!$k) continue; echo $k->username;?> </option>
                          <?php }?>
                       </select>   
                    </p>
@@ -115,18 +112,18 @@
                  <p class="input-group">
                       <select class="form-control" name="month">
                          <?php $m = date('Y-m', strtotime("-3 month"));for($i=0;$i<4;$i++){ $month = date('Y-m', strtotime("+$i month $m"));?>
-                          <option value="<?= $month;?>" <?php if($this->session->userdata('month')==$month){echo 'selected="selected"';}?>><?= date('M Y',strtotime($month));?></option>
+                          <option value="<?= $month;?>" <?php if(($filters['month']??'')==$month){echo 'selected="selected"';}?>><?= date('M Y',strtotime($month));?></option>
                           <?php }?>
                       </select>                     
                   </p>
                 </div>     
                   <div class="col-lg-3" id="apply">
                   <p class="input-group">
-                      <input type="submit" name="apply" value="Apply" class="btn btn-warning">        
+                      <input type="submit" name="apply" value="Apply" class="btn btn-warning"> <a class="btn btn-default" href="<?= site_url('admin/sales/report/all') ?>">Reset</a>        
                   </p>                  
                   </div> 
                 <?= form_close();?> 
-                <?php if($this->session->userdata('month')==date('Y-m')){ $tm='this';}else{$tm=  date('M Y',strtotime($this->session->userdata('month')));}?>
+                <?php if(($filters['month']??'')==date('Y-m')){ $tm='this';}else{$tm=  date('M Y',strtotime(($filters['month']??'')));}?>
                 <div style="width:95% ;overflow-x: scroll"> 
                     <table class="table table-responsive" id="example12">
                      <thead>
@@ -166,10 +163,10 @@
                      if($day>7){ $date1 = date('Y-m-d',strtotime("+1 days"));  $date2 = date('Y-m-d',strtotime("-6 days")); 
                        $con7= " date between '".$date2."' and '".$date1."'"; 
                      } else { $con7=$mon;}
-                     if($this->session->userdata('month')!=date('Y-m')){ $mon = "date like '%".$this->session->userdata('month')."%'";}
+                     if(($filters['month']??'')!=date('Y-m')){ $mon = "date like '%".($filters['month']??'')."%'";}
                      foreach ($code as $key):
-                         if($table=='registration'){$p = $client($key->id); $log=$key->id;}
-                         else { $p = $client($key->login_id); $log=$key->login_id;}
+                         if($table=='registration'){$p = $client($key->id); if (!$p) continue; $log=$key->id;}
+                         else { $p = $client($key->login_id); if (!$p) continue; $log=$key->login_id;}
                     $pl = $plan($log);    
                          ?>
                       <tr class="active">
@@ -203,6 +200,7 @@
                   </tbody>
               </table>
                 </div>        
-              <p class="pagination"><?php echo $links; ?></p>
+              <div><?php echo $links; ?></div>
           </div>
         </div>
+<script>$(function(){ $('select[name="userid"], select[name="login_id"]').each(function(){ if (!$(this).hasClass('select2-hidden-accessible')) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

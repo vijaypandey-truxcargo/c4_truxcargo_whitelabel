@@ -3,7 +3,7 @@
         min-height: calc(100vh - 60px);
     }
 
-    #page-wrapper.dtdc-coming-soon-page {
+    .master-page.dtdc-coming-soon-page {
         min-height: calc(100vh - 60px);
         box-sizing: border-box;
     }
@@ -21,7 +21,7 @@
     }
 </style>
 
-<div id="page-wrapper" class="dtdc-coming-soon-page">
+<div class="master-page clearfix dtdc-coming-soon-page">
     <div class="col-md-12 graphs">
         <div class="xs">
             <div class="panel panel-default dtdc-coming-soon-panel">

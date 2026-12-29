@@ -1,25 +1,21 @@
 <style>#partner{ display: none} .card h4{color: #0076cb}</style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
    <div class="col-md-12 graphs">
       <div class="xs">
         <h3 class="pull-left">Add B2B Order</h3>        
         <div class="clearfix"></div>
-        <!-- <div class=" col-lg-12 text-right">
-          <p><b>Userid : </b><?= $login->username;?></p>
-          <p><b>Name : </b><?= $login->first;?> <?= $login->last;?></p>
-          <p><b>Company : </b><?= $login->company;?></p>
-        </div> -->
+        
         <div class="clearfix"></div>
   	<div class="well1 white mt-3">
-          <form autocomplete="off" id="ship_form" name = "shipForm"  method="post">
-            <input type="hidden" name="<?= $this->security->get_csrf_token_name();?>" value="<?= $this->security->get_csrf_hash();?>" />
-            <!-- <input type="hidden" value="<?= $login->id;?>" name="login_id"> -->
+          <form autocomplete="off" id="ship_form" name="shipForm" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="<?= csrf_token();?>" value="<?= csrf_hash();?>" />
+            
             <div class="content">
               <div class="animated fadeIn">
                  <div class="row">
                    <div class="col-lg-5">
                        <div class="card">
-                           <div class="card-header"> <strong class="card-title">LR/AWB Details</strong></div>
+                           <div class="card-header"> <strong class="card-title">Customer Details</strong></div>
                               <div class="card-body">
                                 <div class="col-lg-12">
                                     <div class="form-group">
@@ -27,7 +23,7 @@
                                             <option value="">Select Client</option>
                                             <?php foreach($customer_list as $cus_details){ ?>
                                                 <option value="<?php echo  $cus_details->id; ?>">
-                                                    <?php echo $cus_details->first .' '. $cus_details->last . '-'. $cus_details->code;  ?>
+                                                    <?= esc($cus_details->first.' '.$cus_details->last.' - '.$cus_details->code) ?>
                                                 </option>
                                             <?php } ?>
                                         </select>
@@ -35,27 +31,27 @@
                                     <div class="form-group">
                                         <select class="form-control" name="service_id" id="service_id" required>
                                             <option value="">Select Service</option>
-                                            <?php foreach($service as $service_details){ ?>
-                                                <option value="<?= $service_details->id ?>">
-                                                    <?= $service_details->name ?>
-                                                </option>
-                                            <?php } ?>
+                                            <?php foreach ($service as $item):
+                                                $names=[];
+                                                foreach (explode(',',(string)$item->vendor) as $vendorId) {
+                                                    if (isset($vendors[(int)$vendorId])) $names[]=$vendors[(int)$vendorId];
+                                                }
+                                                $dtdc=stripos(implode(' ',$names),'DTDC')!==false;
+                                            ?>
+                                                <option value="<?= (int)$item->id ?>" data-dtdc="<?= $dtdc?'1':'0' ?>"><?= esc($item->name) ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="form-group" id="dtdc-product-field" style="display:none">
+                                        <label>DTDC Product Category</label>
+                                        <select name="dtdc_commodity_id" id="dtdc_commodity_id" class="form-control">
+                                            <option value="">Select Product</option>
+                                            <?php foreach ($dtdc_products as $product): ?>
+                                                <option value="<?= esc($product->commodity_id,'attr') ?>"><?= esc($product->product_name) ?></option>
+                                            <?php endforeach; ?>
                                         </select>
                                     </div>
 
-                                    <div class="form-group">
-                                        <select class="form-control" name="vendor_id" id="vendor_id" required>
-                                            <option value="">Select Vendor</option>
-                                        </select>
-                                    </div>     
-                                   <div class="form-group">
-                                     <input type="text" name="lrnum" id="lrnum" class="form-control" onkeyup="checkInput(this);lrn()" placeholder=" LR No. *">
-                                     <span id="lrerror" class="red"></span>
-                                   </div>
-                                    <div class="form-group">
-                                       <input type="text" name="waybills" id="waybills" class="form-control"  placeholder="Waybills (seprate by comma)*">
-                                       <span id="wayerror" class="red"></span>
-                                    </div>
                                      
 			                    </div>
                                   <div class="col-lg-12">
@@ -404,7 +400,11 @@ $(document).ready(function(){
                     <div class="form-group">
                      <span class='alert-danger mt-20' id='ferror'></span>
                       </div>
-                <div class="form-group mt-4  text-center">
+                                <div class="form-group">
+                    <label>Invoice Document <span class="red">*</span></label>
+                    <input type="file" name="inv_copy" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
+                </div>
+<div class="form-group mt-4  text-center">
                          <input type="submit"  class="btn btn-primary" value="Add Order" />
 		    </div>
                 </div>    
@@ -422,7 +422,7 @@ $(document).ready(function(){
     <div class="loader" id="loader"><img src="<?= base_url('assets/images/loading.gif');?>"></div>
        <!-- Modal - Success -->
     <div class="modal fade none-border" id="success"style="background: rgb(0 0 0 / 51%);">
-        <div class="modal-dialog modal-sm" id="success-body"></div>
+        <div class="modal-dialog modal-lg" id="success-body"></div>
     </div>
     
     <!-- Modal - address -->
@@ -437,7 +437,7 @@ $(document).ready(function(){
             <span id="client_select_error"></h5>
                     <form autocomplete="off" id="upload_form" name = "myForm"  method="post">
                         <input type="hidden" value="" name="login_id" id="login_id_chk">
-                        <input type="hidden" name="<?= $this->security->get_csrf_token_name();?>" value="<?= $this->security->get_csrf_hash();?>" />
+                        <input type="hidden" name="<?= csrf_token();?>" value="<?= csrf_hash();?>" />
                         <div class="modal-body">
                             <div class="row">
                                 
@@ -484,7 +484,7 @@ $(document).ready(function(){
                                         <select class="form-control form-white" id="state" data-placeholder="Choose a State..." name="state">
                                             <option value="">Select A  State</option>
                                             <?php foreach ($state as $state){?>
-                                            <option value="<?= $state->states;?>"><?= $state->states;?></option>
+                                            <option value="<?= esc($state->states);?>"><?= esc($state->states);?></option>
                                             <?php }?>
                                         </select>            
                                     </div>
@@ -573,7 +573,7 @@ $(document).ready(function(){
           else {document.getElementById("error1").innerHTML= "";
       
                 $.ajax({  
-                     url:"<?php echo base_url() ?>index.php/admin/order/client_add_address",   
+                     url:"<?= site_url('admin/order/client_add_address') ?>",   
                      method:"POST",  
                      data:new FormData(this),  
                      contentType: false,  
@@ -603,7 +603,7 @@ $(document).ready(function(){
       }
       else{
         $.ajax({  
-                url:"<?php echo base_url() ?>index.php/admin/order/client_search_address",   
+                url:"<?= site_url('admin/order/client_search_address') ?>",   
                 method:"POST",  
                 data:{[csrfName]: csrfHash,code:code,search:search,login_id:login_id}, 
                 beforeSend: function() {
@@ -638,11 +638,6 @@ $(document).ready(function(){
                 cValue = true;    
             }
         }
-        
-          if(document.shipForm.lrnum.value === "") { s16=0; document.getElementById("lrerror").innerHTML= "Please Enter LR No.!";} 
-          else { s16=1; document.getElementById("lrerror").innerHTML= " ";}
-          if(document.shipForm.waybills.value === "") { s17=0; document.getElementById("wayerror").innerHTML= "Please Enter Waybills!";} 
-          else { s17=1; document.getElementById("wayerror").innerHTML= " ";}
             
            if(document.shipForm.pickup.value === "") { s=0; document.getElementById("perror").innerHTML= "Please Select Pickup Point!";} 
           else { s=1; document.getElementById("perror").innerHTML= " ";}
@@ -701,23 +696,25 @@ $(document).ready(function(){
        if(!cValue){ s15=0; document.getElementById("adderror1").innerHTML= "Please Select Consignee Address!";} 
         else { s15=1; document.getElementById("adderror1").innerHTML= " "; }
        
-       if(s===1 && s1===1 && s2===1 && s3===1 && s4===1 && s5===1 && s6===1 && s7===1 && s8===1 && s9===1 && s10===1 && s11===1 && s12===1 && s13===1 && s14===1 && s15===1 && s16===1) {
+       if(s===1 && s1===1 && s2===1 && s3===1 && s4===1 && s5===1 && s6===1 && s7===1 && s8===1 && s9===1 && s10===1 && s11===1 && s12===1 && s13===1 && s14===1 && s15===1) {
                
                $.ajax({  
-                     url:"<?php echo base_url() ?>index.php/admin/order/client_save_order",   
+                     url:"<?= site_url('admin/order/client_save_order') ?>",   
                      method:"POST",  
                      data:new FormData(this),  
                      contentType: false,  
                      cache: false,  
                      processData:false,  
                       beforeSend: function() {
-                        $('#loader').css('display', 'block');
+                        $('#loader').show();
+                        $('#ship_form input[type=submit]').prop('disabled',true);
                       }, 
                      success:function(data){ 
                          $('#loader').css('display', 'none');
                          $('#success').modal('toggle');
                          document.getElementById("success-body").innerHTML= data;
-                     }  
+                     }, error:function(){ alert('Unable to complete booking. Check shipment status before retrying.'); },
+                     complete:function(){ $('#loader').hide(); $('#ship_form input[type=submit]').prop('disabled',false); }
                 });  
         } 
         
@@ -736,7 +733,7 @@ $(document).ready(function(){
          document.getElementById("pinerror").innerHTML= "";
           $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/admin/secure/state',
+                url: '<?= site_url('admin/order/add_order_state') ?>',
                 data: {[csrfName]: csrfHash,pincode:pin},
                 dataType: 'json',
                 success:function(data) { 
@@ -749,27 +746,12 @@ $(document).ready(function(){
             });           
       }
     }
-   function lrn(){
-      var lrnum = $("#lrnum").val();
-          $.ajax({
-                type: "POST",
-                url: '<?php echo base_url() ?>index.php/admin/order/lrcheck',
-                data: {[csrfName]: csrfHash,lrnum:lrnum},
-                dataType: 'json',
-                success:function(data) {
-                    if(data==1){document.getElementById("lrerror").innerHTML= "LR Already exist";}
-                    else { document.getElementById("lrerror").innerHTML= "";}
-                    
-                },
-                error:function() { alert('fail');}
-            });  
-   }
   $('[data-dismiss=modal]').on('click', function (e) {
     var $t = $(this),
         target = $t[0].href || $t.data("target") || $t.parents('.modal') || [];
     
   $(target)
-    .find("input,textarea,select")
+    .find("input:not([type=hidden]),textarea,select")
        .val('')
        .end()
     .find("input[type=checkbox], input[type=radio]")
@@ -777,29 +759,13 @@ $(document).ready(function(){
        .end();
 });
 
-    $('#service_id').change(function(){
-        var service_id = $(this).val();
-
-        if(service_id != ''){
-            $.ajax({
-                url: '<?php echo base_url() ?>index.php/admin/order/get_vendor_by_service',
-                type: "POST",
-                data: {service_id: service_id,[csrfName]: csrfHash },
-                success: function(data){
-                    $('#vendor_id').html(data);
-                }
-            });
-        } else {
-            $('#vendor_id').html('<option value="">Select Vendor</option>');
-        }
-    });
-
     $('#customer_id').change(function(){
         var cus_id = $(this).val();
+        $('#store_result').empty();
         $('#login_id_chk').val(cus_id);
         if(cus_id != ''){
             $.ajax({
-                url: '<?php echo base_url() ?>index.php/admin/order/serach_pickup',
+                url: '<?= site_url('admin/order/serach_pickup') ?>',
                 type: "POST",
                 data: {cus_id: cus_id,[csrfName]: csrfHash},
                 success: function(data){
@@ -834,3 +800,28 @@ $(document).ready(function(){
 
 </script>
    
+<script>
+$(function(){
+    $('#customer_id, #pickup').select2({width:'100%'});
+    $(document).ajaxComplete(function(event,xhr){
+        var token=xhr.getResponseHeader('X-CSRF-Token');
+        if(token){
+            csrfHash=token;
+            $('input[type="hidden"]').filter(function(){return this.name===csrfName;}).val(token);
+        }
+        $('#loader').hide();
+    });
+});
+</script>
+
+<script>
+$(function(){
+    $('#service_id').select2({width:'100%'});
+    $('#service_id').on('change',function(){
+        var dtdc=$(this).find(':selected').attr('data-dtdc')==='1';
+        $('#dtdc-product-field').toggle(dtdc);
+        $('#dtdc_commodity_id').prop('required',dtdc);
+        if(!dtdc) $('#dtdc_commodity_id').val('');
+    });
+});
+</script>

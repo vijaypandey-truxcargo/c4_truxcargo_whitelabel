@@ -1,5 +1,5 @@
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left"> <?= $page_title; ?> </h3>
@@ -23,7 +23,8 @@
                           <?php endforeach;?>
                   </tbody>
               </table>
-              <p class="pagination"><?php echo $links; ?></p>
+              <div><?php echo $links; ?></div>
           </div>
         </div>
   
+<script>$(function(){ $('select[name="userid"], select[name="login_id"]').each(function(){ if (!$(this).hasClass('select2-hidden-accessible')) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

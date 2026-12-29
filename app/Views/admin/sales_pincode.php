@@ -4,7 +4,7 @@ function validate(form) {
 }
 </script>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <div style="margin-bottom:15px; width:100%; display:flex; justify-content:space-between; align-items:center;">
@@ -24,8 +24,8 @@ function validate(form) {
         <div class="row"> 
             <div class="col-lg-12">
                 <?php
-                $error = $this->session->flashdata('error');
-                $error_class = $this->session->flashdata('error_class');
+                $error = session()->getFlashdata('error');
+                $error_class = session()->getFlashdata('error_class');
                 if ($error): ?>
                     <div class="alert alert-dismissible <?= $error_class; ?>">
                         <strong><?= $error; ?></strong>
@@ -39,7 +39,7 @@ function validate(form) {
                 <label>Import Sales Pincode</label>
 
                 <div class="col-md-12">
-                    <?= form_open_multipart('admin/pincode/import_sales_pincode', ['id' => 'salesPincodeImportForm']); ?>
+                    <?= form_open_multipart('admin/pincode/import_sales_pincode', ['id' => 'salesPincodeImportForm']); ?><?= csrf_field() ?>
                         <input type="hidden" name="progress_token" id="salesPincodeProgressToken" value="">
                         <div class="col-lg-4">
                             <input type="file" name="file" />
@@ -85,18 +85,18 @@ function validate(form) {
             <div class="bs-example4" data-example-id="contextual-table">
                 <div class="clearfix"></div>
 
-                <?= form_open('admin/pincode/sales_pincode'); ?>
+                <?= form_open('admin/pincode/sales_pincode',['method'=>'get']); ?>
                     <div class="col-lg-4">
-                        <input type="text" name="pincode" placeholder="Search Sales Pincode" class="form-control" required="required">
+                        <input type="text" name="pincode" value="<?= esc($search ?? ''); ?>" placeholder="Search Sales Pincode" class="form-control" required="required">
                     </div>
                     <div class="col-lg-4">
                         <input type="submit" name="submit" value="Search" class="btn btn-danger">
-                         <a href="<?= base_url('admin/pincode/sales_pincode'); ?>" class="btn btn-default">Reset</a>
+                         <a href="<?= site_url('admin/pincode/sales_pincode'); ?>" class="btn btn-default">Reset</a>
                     </div>
                 <?= form_close(); ?>
 
                 <!-- List -->
-                <table class="table" id="example">
+                <table class="table" id="pincode_table">
                     <thead>
                         <tr>
                             <th>#</th><th>Pincode</th><th>State</th><th>ODA</th><th>Sale Zone</th><th>Service Code</th>
@@ -129,19 +129,19 @@ function validate(form) {
                         ?>
                         <tr class="active">
                             <td><?= $count; ?></td>
-                            <td><?= html_escape($key->pincode); ?></td>
-                            <td><?= html_escape($key->state); ?></td>
-                            <td><?= ($key->oda == 'Y') ? 'Yes' : 'No'; ?></td>
-                            <td><?= html_escape($key->sale_zone ?? ''); ?></td>
-                            <td><?= html_escape($serviceMap[$key->service_id] ?? ''); ?></td>
+                            <td><?= esc($key->pincode); ?></td>
+                            <td><?= esc($key->state); ?></td>
+                            <td><?= in_array(strtoupper((string)$key->oda), ['1','Y','YES','ODA'], true) ? 'Yes' : 'No'; ?></td>
+                            <td><?= esc($key->sale_zone ?? ''); ?></td>
+                            <td><?= esc($serviceMap[$key->service_id] ?? ''); ?></td>
                             <td>
                                 <button type="button" class="btn btn-info btn-xs view-oda-customers"
-                                    data-title="ODA Allowed Customers - <?= html_escape($key->pincode); ?>"
+                                    data-title="ODA Allowed Customers - <?= esc($key->pincode); ?>"
                                     data-customers="<?= htmlspecialchars(json_encode($rowAllowedNames), ENT_QUOTES, 'UTF-8'); ?>">View</button>
                             </td>
                             <td>
                                 <button type="button" class="btn btn-info btn-xs view-oda-customers"
-                                    data-title="ODA Blocked Customers - <?= html_escape($key->pincode); ?>"
+                                    data-title="ODA Blocked Customers - <?= esc($key->pincode); ?>"
                                     data-customers="<?= htmlspecialchars(json_encode($rowBlockedNames), ENT_QUOTES, 'UTF-8'); ?>">View</button>
                             </td>
                             <td>
@@ -149,10 +149,10 @@ function validate(form) {
                                     <div class="sales-pincode-actions">
                                         <button type="button" class="btn btn-primary btn-xs edit-oda-customers"
                                             data-id="<?= (int) $key->id; ?>"
-                                            data-pincode="<?= html_escape($key->pincode); ?>"
+                                            data-pincode="<?= esc($key->pincode); ?>"
                                             data-allowed="<?= htmlspecialchars(json_encode(array_map('strval', $rowAllowedIds)), ENT_QUOTES, 'UTF-8'); ?>"
                                             data-blocked="<?= htmlspecialchars(json_encode(array_map('strval', $rowBlockedIds)), ENT_QUOTES, 'UTF-8'); ?>">Edit ODA</button>
-                                        <?= form_open('admin/pincode/delete_sales_pincode', ['onsubmit' => 'return validate(this);']); ?>
+                                        <?= form_open('admin/pincode/delete_sales_pincode', ['onsubmit' => 'return validate(this);']); ?><?= csrf_field() ?>
                                             <?= form_hidden('id', $key->id); ?>
                                             <?= form_submit(['name' => 'submit', 'value' => 'X', 'class' => 'btn btn-danger btn-xs']); ?>
                                         <?= form_close(); ?>
@@ -163,12 +163,13 @@ function validate(form) {
                         <?php endforeach; ?>
                     </tbody>
                 </table>
+                <?= $links; ?>
 
                 <?php if(in_array('Add Pincode', $GLOBALS['permission'])): ?>
                 <div class="modal fade oda-customer-modal" id="odaCustomersModal" tabindex="-1" role="dialog" aria-hidden="true">
                     <div class="modal-dialog modal-lg" role="document">
                         <div class="modal-content">
-                            <?= form_open('admin/pincode/update_sales_pincode_oda'); ?>
+                            <?= form_open('admin/pincode/update_sales_pincode_oda'); ?><?= csrf_field() ?>
                                 <div class="modal-header">
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
                                     <h4 class="modal-title">ODA Customers - <span id="odaModalPincode"></span></h4>
@@ -180,7 +181,7 @@ function validate(form) {
                                         <select name="oda_allowed_customers[]" class="form-control oda-customer-select" multiple>
                                             <option value="all">Select All</option>
                                             <?php foreach ($customer_list as $customer): $customerName = trim($customer->first ?? '') ?: $customer->userName; $label = trim(($customer->code ? $customer->code . ' - ' : '') . $customerName); ?>
-                                                <option value="<?= (int) $customer->id; ?>"><?= html_escape($label); ?></option>
+                                                <option value="<?= (int) $customer->id; ?>"><?= esc($label); ?></option>
                                             <?php endforeach; ?>
                                         </select>
                                     </div>
@@ -189,7 +190,7 @@ function validate(form) {
                                         <select name="oda_blocked_customers[]" class="form-control oda-customer-select" multiple>
                                             <option value="all">Select All</option>
                                             <?php foreach ($customer_list as $customer): $customerName = trim($customer->first ?? '') ?: $customer->userName; $label = trim(($customer->code ? $customer->code . ' - ' : '') . $customerName); ?>
-                                                <option value="<?= (int) $customer->id; ?>"><?= html_escape($label); ?></option>
+                                                <option value="<?= (int) $customer->id; ?>"><?= esc($label); ?></option>
                                             <?php endforeach; ?>
                                         </select>
                                     </div>
@@ -224,7 +225,7 @@ function validate(form) {
                     </div>
                 </div>
 
-                <p class="pagination"><?= $links; ?></p>
+                
             </div>
         </div>
     </div>
@@ -232,7 +233,7 @@ function validate(form) {
 
 <script>
     document.getElementById('exportBtn').addEventListener('click', function() {
-        window.location.href = "<?= base_url('admin/export/export_sales_pincode'); ?>";
+        window.location.href = "<?= site_url('admin/export/export_sales_pincode'); ?>";
     });
 </script>
 <style>
@@ -361,7 +362,7 @@ $(function () {
         // controller uses this field to start the import.
         formData.append('importSubmit', '1');
         var completed = false;
-        var progressUrl = "<?= base_url('admin/pincode/sales_pincode_import_progress'); ?>/" + token;
+        var progressUrl = "<?= site_url('admin/pincode/sales_pincode_import_progress'); ?>/" + token;
 
         function pollProgress() {
             if (completed) return;

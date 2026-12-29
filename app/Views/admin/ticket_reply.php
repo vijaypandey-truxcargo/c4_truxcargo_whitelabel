@@ -1,4 +1,4 @@
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left">Customer Support</h3>	
@@ -17,24 +17,24 @@
                                     <div class="col-lg-3"><label class=" form-control-label">Created Date :</label></div>
                                     <div class="col-lg-3" style="margin-bottom: 13px;"><?= date('d M Y h:i',strtotime($data->date));?></div>
                                     <div class="col-lg-3"><label class=" form-control-label">Ticket ID :</label></div>
-                                    <div class="col-lg-3"><?= $data->tno;?></div>
+                                    <div class="col-lg-3"><?= esc($data->tno); ?></div>
                                     <div class="clearfix"></div>
                                     <div class="col-lg-3"><label class=" form-control-label">Category :</label></div>
-                                    <div class="col-lg-3"><?= $data->category;?></div>
+                                    <div class="col-lg-3"><?= esc($data->category); ?></div>
                                     <div class="col-lg-3"><label class=" form-control-label">Sub Category:</label></div>
-                                    <div class="col-lg-3"><?= $data->sub;?></div>
+                                    <div class="col-lg-3"><?= esc($data->sub); ?></div>
                                      <div class="clearfix"></div>
                                     <div class="col-lg-3"><label class=" form-control-label">Subject :</label></div>
-                                    <div class="col-lg-3"><?= $data->subject;?></div>
+                                    <div class="col-lg-3"><?= esc($data->subject); ?></div>
                                     <div class="col-lg-3"><label class=" form-control-label">Query :</label></div>
-                                    <div class="col-lg-3"><?= $data->detail;?></div>
+                                    <div class="col-lg-3"><?= esc($data->detail); ?></div>
                                      <div class="clearfix"></div>
                                     <?php if(!empty($data->image)){?>
                                     <div class="col-lg-3"><label class=" form-control-label">Attachment :</label></div>
-                                    <div class="col-lg-3"><img src="<?= base_url().'uploads/support/'.$data->image;?>"  data-toggle="modal" data-target="#request"></div>
+                                    <div class="col-lg-3"><img src="<?= esc(base_url('uploads/support/'.rawurlencode(basename((string)$data->image))),'attr');?>"  data-toggle="modal" data-target="#request"></div>
                                     <?php }?>
                                     <div class="col-lg-3"><label class=" form-control-label">Status :</label></div>
-                                    <div class="col-lg-3"><span class="<?= $data->status;?>"><?= $data->status;?> </span>
+                                    <div class="col-lg-3"><span class="<?= esc($data->status); ?>"><?= esc($data->status); ?> </span>
                                          <?php if($data->status!='Closed'){?>
                                         <br>
                                     <button class="btn btn-success" onclick="reply(<?= $data->id;?>)" data-toggle="modal" data-target="#reply"> Status</button>
@@ -42,7 +42,7 @@
                                         <?php if($data->status=='Closed' && !empty($data->rating)){?>
                                     <div class="col-lg-3"><label class=" form-control-label">Rating :</label></div>
                                     <div class="col-lg-3"><img src="<?= base_url().'assets/images/'.$data->rating.'.png'; ?>" width="50">
-                                        <?= $data->rating;?></div>
+                                        <?= esc($data->rating); ?></div>
                                         <?php }?>
                                 </div>
                                 
@@ -59,9 +59,9 @@
                                         <label class=" form-control-label">
                                             <?php if($key->user=='Admin'){ echo $key->user;}
                                             else { echo 'User';}?> :</label>
-                                        <span class="tt"><?= $key->answer;?></span>
+                                        <span class="tt"><?= esc($key->answer); ?></span>
                                       <?php if(!empty($key->image)){?>
-                                        <a href="<?= base_url().'uploads/support/'.$key->image;?>" target="_blank"> <img src="<?= base_url().'uploads/support/'.$key->image;?>" style="width: 15%; display: block;"></a> <?php } ?>
+                                        <a href="<?= esc(base_url('uploads/support/'.rawurlencode(basename((string)$key->image))),'attr');?>" target="_blank"> <img src="<?= esc(base_url('uploads/support/'.rawurlencode(basename((string)$key->image))),'attr');?>" style="width: 15%; display: block;"></a> <?php } ?>
                                     </div>
                                     <div class="col-lg-3 tt text-right"><?=  date('d M Y h:i A',strtotime($key->date));?></div>
                                    
@@ -70,7 +70,7 @@
                                 <hr>
                                 <?php if($data->status!='Closed'){?>
                                 <form action="" method="post" name="myForm" id="upload_form" enctype="multipart/form-data">
-                                    <input type="hidden" name="<?= $this->security->get_csrf_token_name();?>" value="<?= $this->security->get_csrf_hash();?>" />
+                                    <input type="hidden" name="<?= csrf_token();?>" value="<?= csrf_hash();?>" />
                                     <input type="hidden" name="ticket_id" value="<?=$data->id;?>">
                                     <input type="hidden" name="user" value="Admin">
                                     <div class="col-lg-6">   
@@ -105,7 +105,7 @@
              <div class="modal-body"> 
                     <div class="row">                                        
                         <div class="col-md-12">                             
-                          <img src="<?= base_url().'uploads/support/'.$data->image;?>" >
+                          <img src="<?= esc(base_url('uploads/support/'.rawurlencode(basename((string)$data->image))),'attr');?>" >
                         </div>
                     </div>                
             </div>
@@ -134,7 +134,7 @@
            else {document.getElementById("error1").innerHTML= "";
       
                 $.ajax({  
-                     url:"<?php echo base_url() ?>index.php/admin/support/submit_reply",   
+                     url:"<?= site_url('admin/support/submit_reply') ?>",   
                      method:"POST",  
                      data:new FormData(this),  
                      contentType: false,  
@@ -164,7 +164,7 @@
   function reply(id){
     $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/admin/support/reply',
+                url: '<?= site_url('admin/support/reply') ?>',
                 data: {[csrfName]: csrfHash,id:id},
                 success:function(data) {
                     $('#reply1').html(data);	 
@@ -180,7 +180,7 @@
      var status = $('#status').val();
     $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/admin/support/submit',
+                url: '<?= site_url('admin/support/submit') ?>',
                 data: {[csrfName]: csrfHash,id:id,status:status},
                  beforeSend: function() {
                         $('#loader').css('display', 'block');
@@ -196,3 +196,14 @@
             });  
  } 
  </script>  
+<script>
+$(document).ajaxComplete(function(event, xhr){
+    var token = xhr.getResponseHeader('X-CSRF-Token');
+    if (token) {
+        csrfHash = token;
+        $('input[type="hidden"]').filter(function(){return this.name === csrfName;}).val(token);
+    }
+    $('#loader').hide();
+});
+</script>
+</div></div>

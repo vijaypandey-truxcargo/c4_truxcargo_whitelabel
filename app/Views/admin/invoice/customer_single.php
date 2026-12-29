@@ -98,14 +98,14 @@
     }
 </style>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs invoice-customer-page">
-            <?php $this->load->view('admin/invoice/customer_tabs', array('active_tab'=>$active_tab)); ?>
+            <?php echo view('admin/invoice/customer_tabs',['active_tab'=>$active_tab]); ?>
 
             <?php
-                $error = $this->session->flashdata('error');
-                $error_class = $this->session->flashdata('error_class');
+                $error = session()->getFlashdata('error');
+                $error_class = session()->getFlashdata('error_class');
                 if($error):
             ?>
                 <div class="alert alert-dismissible <?= $error_class;?>">
@@ -113,7 +113,7 @@
                 </div>
             <?php endif;?>
 
-            <?= form_open('admin/invoice_customer/customer_single', array('id'=>'singleInvoiceForm', 'autocomplete'=>'off'));?>
+            <?= form_open('admin/invoice_customer/customer_single', array('id'=>'singleInvoiceForm', 'autocomplete'=>'off')) ?><?= csrf_field() ?>
                 <h3 class="invoice-title">ADD INVOICE</h3>
                 <div class="invoice-panel">
                     <div class="invoice-sidebar">
@@ -122,14 +122,14 @@
                             <div class="split customer-split">
                                 <div class="customer-search-wrap">
                                     <input type="text" id="customerSearch" class="invoice-control"
-                                           value="<?= html_escape($customer_code);?>"
+                                           value="<?= esc($customer_code);?>"
                                            placeholder="Type min. 3 characters" autocomplete="off">
                                     <input type="hidden" name="login_id" id="singleCustomer"
-                                           value="<?= html_escape($selected_login);?>">
+                                           value="<?= esc($selected_login);?>">
                                     <ul id="customerSuggestions" class="customer-suggestions"></ul>
                                 </div>
                                 <input type="text" id="singleCustomerName" class="invoice-control"
-                                       value="<?= html_escape($customer_name);?>" readonly>
+                                       value="<?= esc($customer_name);?>" readonly>
                                 <button type="button" id="resetSingleCustomer" class="customer-reset"
                                         title="Reset customer" aria-label="Reset customer">
                                     &#8634;
@@ -139,13 +139,13 @@
 
                         <div class="invoice-row">
                             <label>BILLING<br>COMPANY <span class="required">*</span></label>
-                            <input type="text" class="invoice-control" value="<?= html_escape($billing_company);?>" readonly>
+                            <input type="text" class="invoice-control" value="<?= esc($billing_company);?>" readonly>
                         </div>
 
                         <div class="invoice-row">
                             <label>BANK<br>DETAILS</label>
                             <select name="bank_detail" class="invoice-control">
-                                <option value="<?= html_escape($bank_label);?>"><?= html_escape($bank_label);?></option>
+                                <option value="<?= esc($bank_label);?>"><?= esc($bank_label);?></option>
                             </select>
                         </div>
 
@@ -153,19 +153,19 @@
                         <div class="invoice-row">
                             <label>INVOICE<br>RANGE <span class="required">*</span></label>
                             <select name="title" class="invoice-control">
-                                <option value="<?= html_escape($invoice_title);?>"><?= html_escape($this->wconfig->inv);?></option>
+                                <option value="<?= esc($invoice_title);?>"><?= esc($wconfig->inv);?></option>
                             </select>
                         </div>
                         */ ?>
 
                         <div class="invoice-row">
                             <label>FROM DATE <span class="required">*</span></label>
-                            <input type="date" name="from_date" class="invoice-control" value="<?= html_escape($from_date);?>" required>
+                            <input type="date" name="from_date" class="invoice-control" value="<?= esc($from_date);?>" required>
                         </div>
 
                         <div class="invoice-row">
                             <label>TILL DATE <span class="required">*</span></label>
-                            <input type="date" name="till_date" class="invoice-control" value="<?= html_escape($till_date);?>" required>
+                            <input type="date" name="till_date" class="invoice-control" value="<?= esc($till_date);?>" required>
                         </div>
 
                         <div class="invoice-row">
@@ -173,14 +173,14 @@
                             <div class="split">
                                 <div class="lookup-wrap">
                                     <input type="text" id="serviceSearch" class="invoice-control"
-                                           value="<?= html_escape($selected_service_code);?>"
+                                           value="<?= esc($selected_service_code);?>"
                                            placeholder="Type min. 3 characters" autocomplete="off">
                                     <input type="hidden" name="service_id" id="selectedServiceId"
-                                           value="<?= html_escape($selected_service);?>">
+                                           value="<?= esc($selected_service);?>">
                                     <ul id="serviceSuggestions" class="lookup-suggestions"></ul>
                                 </div>
                                 <input type="text" id="selectedServiceName" class="invoice-control"
-                                       value="<?= html_escape($selected_service_name);?>" readonly>
+                                       value="<?= esc($selected_service_name);?>" readonly>
                             </div>
                         </div>
 
@@ -189,14 +189,14 @@
                             <div class="split">
                                 <div class="lookup-wrap">
                                     <input type="text" id="vendorSearch" class="invoice-control"
-                                           value="<?= html_escape($selected_vendor_code);?>"
+                                           value="<?= esc($selected_vendor_code);?>"
                                            placeholder="Type min. 3 characters" autocomplete="off">
                                     <input type="hidden" name="vendor_id" id="selectedVendorId"
-                                           value="<?= html_escape($selected_vendor);?>">
+                                           value="<?= esc($selected_vendor);?>">
                                     <ul id="vendorSuggestions" class="lookup-suggestions"></ul>
                                 </div>
                                 <input type="text" id="selectedVendorName" class="invoice-control"
-                                       value="<?= html_escape($selected_vendor_name);?>" readonly>
+                                       value="<?= esc($selected_vendor_name);?>" readonly>
                             </div>
                         </div>
 
@@ -208,26 +208,26 @@
                         <div class="invoice-meta">
                             <label>INVOICE NO.</label>
                             <input type="text" name="invoice_no" class="invoice-control"
-                                   value="<?= html_escape($invoice_no);?>"
+                                   value="<?= esc($invoice_no);?>"
                                    placeholder="Enter invoice number" required>
                             <span></span>
                             <span></span>
 
                             <label>INVOICE DATE</label>
-                            <input type="date" name="invoice_date" class="invoice-control" value="<?= html_escape($invoice_date);?>">
+                            <input type="date" name="invoice_date" class="invoice-control" value="<?= esc($invoice_date);?>">
 
                             <label>NOTE FOR CUSTOMER</label>
-                            <textarea name="note" class="invoice-control"><?= html_escape($note);?></textarea>
+                            <textarea name="note" class="invoice-control"><?= esc($note);?></textarea>
 
                             <label>DUE DATE</label>
-                            <input type="date" name="due_date" class="invoice-control" value="<?= html_escape($due_date);?>">
+                            <input type="date" name="due_date" class="invoice-control" value="<?= esc($due_date);?>">
                             <span></span>
                             <span></span>
 
                         </div>
 
                         <button type="submit" id="createSingleInvoice" class="invoice-create-btn"
-                                formaction="<?= base_url('admin/invoice_customer/create_single');?>"
+                                formaction="<?= site_url('admin/invoice_customer/create_single');?>"
                                 formtarget="singleInvoicePdfFrame">CREATE INVOICE</button>
                         <div class="clearfix"></div>
 
@@ -255,11 +255,11 @@
                                         <?php foreach($orders as $order): $grand_total += $order->invoice_amount; ?>
                                             <tr>
                                                 <td><input type="checkbox" name="order_id[]" value="<?= $order->id;?>" class="single-check"></td>
-                                                <td><?= html_escape($order->lrnum);?></td>
+                                                <td><?= esc($order->lrnum);?></td>
                                                 <td><?= date('d/m/Y', strtotime($order->date));?></td>
-                                                <td><?= html_escape($order->customer_id);?></td>
-                                                <td><?= html_escape($order->description);?></td>
-                                                <td><?= html_escape($order->qty);?></td>
+                                                <td><?= esc($order->customer_id);?></td>
+                                                <td><?= esc($order->description);?></td>
+                                                <td><?= esc($order->qty);?></td>
                                                 <td><?= number_format($order->fsc, 2);?></td>
                                                 <td><?= number_format($order->cweight, 2);?></td>
                                                 <td><?= number_format($order->freight, 2);?></td>
@@ -443,7 +443,7 @@
             'invoice_date',
             'service_id',
             'vendor_id',
-            <?= json_encode($this->security->get_csrf_token_name()); ?>
+            <?= json_encode(csrf_token()); ?>
         ];
 
         $('#singleInvoiceForm').find('[name]').each(function(){
@@ -481,13 +481,15 @@
     });
 
     $('#closeSingleInvoicePdf').on('click', function(){
-        window.location.href = <?= json_encode(base_url('admin/invoice/b2b')); ?>;
+        window.location.href = <?= json_encode(site_url('admin/invoice/b2b')); ?>;
     });
 
     $(document).on('keydown', function(event){
         if(event.key === 'Escape' && $('#singleInvoicePdfModal').hasClass('open')){
-            window.location.href = <?= json_encode(base_url('admin/invoice/b2b')); ?>;
+            window.location.href = <?= json_encode(site_url('admin/invoice/b2b')); ?>;
         }
     });
 
 </script>
+
+<script>$(function(){ if($.fn.select2) $('select[name="login_id"],select[name="userid"]').each(function(){ if(!$(this).hasClass("select2-hidden-accessible")) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

@@ -1,7 +1,7 @@
  <style>
      #example_paginate,#example_filter{display:block;}
 </style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left"><?= $page_title;?></h3>
@@ -71,13 +71,13 @@
         </div>
           <div class="bs-example4" data-example-id="contextual-table">  
             <div class="col-lg-12 p-0">
-           <?= form_open("admin/billing/ledger/{$id}");?>
+           <?= form_open("admin/billing/ledger/{$id}") ?><?= csrf_field() ?>
                <div class="col-lg-3">
                   <p class="input-group">  
                       <select class="form-control" name="title" >
-                          <option value="All" <?php if($this->session->userdata('title')=='All'){echo 'selected="selected"';}?>>All Financial Year</option>
-                           <?php for($i=2020;$i<date('Y')+1;$i++){ $y= $i.'-'.substr(($i+1),2); $tc= $this->wconfig->inv.'/'.$y.'/'?>
-                          <option value="<?= $tc;?>" <?php if($this->session->userdata('title')==$tc){echo 'selected="selected"';}?>><?= $y;?></option>
+                          <option value="All" <?php if(($filters['title']??'')=='All'){echo 'selected="selected"';}?>>All Financial Year</option>
+                           <?php for($i=2020;$i<date('Y')+1;$i++){ $y= $i.'-'.substr(($i+1),2); $tc= $wconfig->inv.'/'.$y.'/'?>
+                          <option value="<?= $tc;?>" <?php if(($filters['title']??'')==$tc){echo 'selected="selected"';}?>><?= $y;?></option>
                            <?php }?>
                     </select>                     
                   </p>
@@ -85,25 +85,25 @@
                <div class="col-lg-3">
                   <p class="input-group">  
                       <select class="form-control" name="date" id="date" onchange="dateSearch()">
-                          <option value="All" <?php if($this->session->userdata('date')=='All'){echo 'selected="selected"';}?>>All Date</option>
-                          <option value="Today" <?php if($this->session->userdata('date')=='Today'){echo 'selected="selected"';}?>>Today</option>
-                          <option value="Yesterday" <?php if($this->session->userdata('date')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
-                          <option value="7 Days" <?php if($this->session->userdata('date')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
-                          <option value="30 Days" <?php if($this->session->userdata('date')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
-                          <option value="This Month" <?php if($this->session->userdata('date')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
-                          <option value="Last Month" <?php if($this->session->userdata('date')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
-                          <option value="Custom Range" <?php if($this->session->userdata('date')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
+                          <option value="All" <?php if(($filters['date']??'')=='All'){echo 'selected="selected"';}?>>All Date</option>
+                          <option value="Today" <?php if(($filters['date']??'')=='Today'){echo 'selected="selected"';}?>>Today</option>
+                          <option value="Yesterday" <?php if(($filters['date']??'')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
+                          <option value="7 Days" <?php if(($filters['date']??'')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
+                          <option value="30 Days" <?php if(($filters['date']??'')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
+                          <option value="This Month" <?php if(($filters['date']??'')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
+                          <option value="Last Month" <?php if(($filters['date']??'')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
+                          <option value="Custom Range" <?php if(($filters['date']??'')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
                       </select>                     
                   </p>
                   </div> 
-                  <div class="col-lg-3" id="show" style="display:<?php if($this->session->userdata('date1')){echo 'block';} else {echo 'none';}?>">
+                  <div class="col-lg-3" id="show" style="display:<?php if(($filters['date1']??'')){echo 'block';} else {echo 'none';}?>">
                   <p class="input-group">
-                      <input type="date" name="date1" class="form-control" value="<?= $this->session->userdata('date1');?>">        
+                      <input type="date" name="date1" class="form-control" value="<?= ($filters['date1']??'');?>">        
                   </p>
                   </div>
-                  <div class="col-lg-3" id="show1" style="display:<?php if($this->session->userdata('date2')){echo 'block';} else {echo 'none';}?>">
+                  <div class="col-lg-3" id="show1" style="display:<?php if(($filters['date2']??'')){echo 'block';} else {echo 'none';}?>">
                   <p class="input-group">
-                      <input type="date" name="date2" class="form-control" value="<?= $this->session->userdata('date2');?>">        
+                      <input type="date" name="date2" class="form-control" value="<?= ($filters['date2']??'');?>">        
                   </p>
                   </div>
                           

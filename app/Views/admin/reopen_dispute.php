@@ -1,10 +1,10 @@
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
   	   
  		<div class="col-lg-12">
-                <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+                <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
                   <div class="alert alert-dismissible <?= $error_class;?>">
                       <strong><?= $error;?></strong>
@@ -20,7 +20,7 @@
                             
                        </div>
                     <div class="col-lg-5">
-                          <?= form_open_multipart('admin/weight/import_dispute',['class'=>'form-floating','autocomplete'=>'off'])?>              
+                          <?= form_open_multipart('admin/weight/import_dispute',['class'=>'form-floating','autocomplete'=>'off']) ?><?= csrf_field() ?>              
                       <div class="form-group">
                         <label class="control-label">CSV File</label>
                         <input type="file" name="file"  class="form-control"/>
@@ -51,7 +51,7 @@
                         <h3>Regenerate Weight Reconcilliation  <small>Add Again Weight Dispute</small></h3>
                     </div>
                        <div class="col-lg-5">
-                        <?= form_open_multipart('admin/weight/second_weight',['class'=>'form-floating','autocomplete'=>'off'])?>              
+                        <?= form_open_multipart('admin/weight/second_weight',['class'=>'form-floating','autocomplete'=>'off']) ?><?= csrf_field() ?>              
                       <div class="form-group">
                         <label class="control-label">CSV File</label>
                         <input type="file" name="file"  class="form-control"/>

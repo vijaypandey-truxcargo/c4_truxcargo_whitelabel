@@ -1,20 +1,20 @@
-  <div id="page-wrapper">
+  <div class="master-page clearfix">
         <div class="col-md-12 graphs">
 	   <div class="xs">
   	    <h3 class="pull-left">Edit Support Issue Category</h3>
             <?= anchor('admin/support/category','View Issue Category',['class'=>'btn btn-success pull-right']);?>
 		<div class="col-lg-12">
-          <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+          <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
-                  <div class="alert alert-dismissible <?= $error_class;?>">
-                      <strong><?= $error;?></strong>
+                  <div class="alert alert-dismissible <?= esc($error_class,'attr');?>">
+                      <strong><?= esc($error);?></strong>
                   </div>
                 <?php endif;?>
               </div>
 	 <div class="clearfix"></div>
   	    <div class="well1 white">
-            <?= form_open_multipart("admin/support/update_category/{$data->id}",['class'=>'form-floating'])?>              
+            <?= form_open_multipart("admin/support/update_category/{$data->id}",['class'=>'form-floating'])?><?= csrf_field() ?>              
            <fieldset>                
             <div class="form-group">
               <label class="control-label">Category</label>
@@ -29,3 +29,4 @@
       </div>
     </div>
      
+</div></div>

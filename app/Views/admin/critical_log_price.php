@@ -3,7 +3,7 @@
             return confirm('Do you really want to delete this record ?');   
     }
     </script>
-    <div id="page-wrapper">
+    <div class="master-page clearfix">
         <div class="col-md-12 graphs">
             <div class="xs">
                 <h3 class="pull-left">  Price List</h3>
@@ -13,13 +13,13 @@
             
     
             <div class="bs-example4" data-example-id="contextual-table" >
-                <?= form_open('admin/price/criticalLog');?> 
+                <?= form_open('admin/price/criticalLog');?><?= csrf_field() ?> 
                 <div class="col-lg-4">
                         <p class="input-group">
                         <select class="form-control" name="login_id">
-                            <option value="All" <?php if($this->session->userdata('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
+                            <option value="All" <?php if(session()->get('purchase_price_customer')=='All'){echo 'selected="selected"';}?>>All Members</option>
                             <?php foreach ($key as $key){ ?>
-                            <option value="<?php echo $key->id;?>" <?php if($this->session->userdata('login_id')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
+                            <option value="<?php echo $key->id;?>" <?php if(session()->get('purchase_price_customer')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
                             <?php }?>
                         </select>   
                     </p>
@@ -31,7 +31,7 @@
                     </p>                  
                     </div> 
                 <?= form_close();?>
-                <table class="table table-responsive" id="example">
+                <table class="table table-responsive" id="matrix_table">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -70,14 +70,18 @@
                         
                             <td width="14%"><?php 
                                 echo form_open('admin/price/critical_log_delete',['onsubmit'=>'return validate(this);']),
-                                    form_hidden('id',$key->id),
+                                    csrf_field(), form_hidden('id',$key->id),
                                     form_submit(['name'=>'submit','value'=>'X','class'=>'btn btn-danger pull-left ml-1']),
                             form_close(); ?> </td>
                         </tr>
                             <?php endforeach;?>
                     </tbody>
                 </table>
-                <p class="pagination"><?php echo $links; ?></p>
+                <?= $links; ?>
             </div>
             </div>
     
+<script>
+$(function(){ if ($.fn.select2) $('select[name="login_id"],select[name="panel"],select[name="vendor_id"]').each(function(){ if(!$(this).hasClass('select2-hidden-accessible')) $(this).select2({width:'100%'}); }); });
+</script>
+</div></div>

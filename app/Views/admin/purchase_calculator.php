@@ -9,7 +9,7 @@
 .purchase-form .purchase-dim label {color:#fff}
 .purchase-dim h4 {color:white;margin-top:0}
 .purchase-box {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0}
-.purchase-form .purchase-dim input.form-control {background:#fff;color:white}
+.purchase-form .purchase-dim input.form-control {background:transparent !important;color:#fff !important;-webkit-text-fill-color:#fff;border-color:#ffffffa0;}
 .purchase-box button {grid-column:1/-1;justify-self:end}.purchase-box:only-child button {display:none}
 .purchase-form #add-box {justify-self:center;border-radius:18px}
 .purchase-results {padding:15px;border-radius:18px;background:linear-gradient(145deg,#9358cb,#484f9f)}
@@ -27,15 +27,15 @@
 .purchase-card:has(details[name="purchase-service-breakdown"]) {cursor:pointer}
 .purchase-card details table {margin-bottom:14px}
 </style>
-<div id="page-wrapper"><div class="purchase-page">
+<div class="master-page clearfix"><div class="purchase-page">
 <h3>Purchase Rate Calculator</h3><div class="purchase-layout">
-<?= form_open('admin/ratecalculator',['class'=>'purchase-form']) ?>
+<?= form_open('admin/ratecalculator',['class'=>'purchase-form']) ?><?= csrf_field() ?>
 <div class="wide purchase-customer-picker">
 <label for="purchase-customer">Customer</label>
-<input id="purchase-customer" class="form-control" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="purchase-customers" name="customer_label" placeholder="Search customer code or username" autocomplete="off" required value="<?= html_escape((string)$this->input->post('customer_label')) ?>">
+<input id="purchase-customer" class="form-control" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="purchase-customers" name="customer_label" placeholder="Search customer code or username" autocomplete="off" required value="<?= esc((string)service('request')->getPost('customer_label')) ?>">
 <input type="hidden" name="customer" id="purchase-customer-id">
 <div id="purchase-customers" role="listbox" aria-label="Customers" hidden>
-<?php foreach ($customers as $c): ?><div role="option" data-divisor="<?= (float)$c->divisor ?>" id="purchase-option-<?= (int)$c->id ?>" data-id="<?= (int)$c->id ?>"><?= html_escape($c->code.' - '.$c->username) ?></div><?php endforeach; ?>
+<?php foreach ($customers as $c): ?><div role="option" data-divisor="<?= (float)$c->divisor ?>" id="purchase-option-<?= (int)$c->id ?>" data-id="<?= (int)$c->id ?>"><?= esc($c->code.' - '.$c->username) ?></div><?php endforeach; ?>
 </div></div>
 <script>
 (function () {
@@ -96,44 +96,45 @@
 })();
 </script>
 <?php foreach (['pincode1'=>'Origin Pincode','pincode2'=>'Destination Pincode'] as $key=>$label): ?>
-<label><?= $label ?><input class="form-control" name="<?= $key ?>" required pattern="[0-9]{6}" inputmode="numeric" maxlength="6" value="<?= html_escape((string)$this->input->post($key)) ?>"></label>
+<label><?= $label ?><input class="form-control" name="<?= $key ?>" required pattern="[0-9]{6}" inputmode="numeric" maxlength="6" value="<?= esc((string)service('request')->getPost($key)) ?>"></label>
 <?php endforeach; ?>
 <label>Payment Mode<select class="form-control" name="mode"><?php foreach (['Prepaid','COD','DOD','DIA','TDD','NFO','CRITICAL ( PASSPORT)','TBB(TOPAY)'] as $mode): ?>
-<option <?= $this->input->post('mode')===$mode?'selected':'' ?>><?= html_escape($mode) ?></option><?php endforeach; ?></select></label>
-<label>Invoice Value (&#8377;)<input class="form-control" name="invoice" type="number" min="0.01" step="0.01" required value="<?= html_escape((string)$this->input->post('invoice')) ?>"></label>
-<label id="purchase-cod">COD Amount (&#8377;)<input class="form-control" name="cod_amount" type="number" min="0" step="0.01" value="<?= html_escape((string)($this->input->post('cod_amount') ?? 0)) ?>"></label>
+<option <?= service('request')->getPost('mode')===$mode?'selected':'' ?>><?= esc($mode) ?></option><?php endforeach; ?></select></label>
+<label>Invoice Value (&#8377;)<input class="form-control" name="invoice" type="number" min="0.01" step="0.01" required value="<?= esc((string)service('request')->getPost('invoice')) ?>"></label>
+<label id="purchase-cod">COD Amount (&#8377;)<input class="form-control" name="cod_amount" type="number" min="0" step="0.01" value="<?= esc((string)(service('request')->getPost('cod_amount') ?? 0)) ?>"></label>
 <section class="wide purchase-dim"><h4>Dimensions in cms</h4><div id="purchase-boxes">
-<?php foreach ((array)($this->input->post('count') ?: [1]) as $i=>$qty): ?><div class="purchase-box">
+<?php foreach ((array)(service('request')->getPost('count') ?: [1]) as $i=>$qty): ?><div class="purchase-box">
 <?php foreach (['weight'=>'Actual Weight','count'=>'Qty','length'=>'Length','height'=>'Height','width'=>'Width'] as $key=>$label): ?>
-<label><?= $label ?><input name="<?= $key ?>[]" class="form-control" type="number" min="<?= $key==='count'?'1':'0.001' ?>" step="<?= $key==='count'?'1':'any' ?>" required value="<?= html_escape((string)($this->input->post($key)[$i] ?? ($key==='count'?1:''))) ?>"></label>
-<?php endforeach; ?><label>Vol. Wgt. (kg)<input class="form-control" data-volume readonly></label><button type="button" class="btn btn-default">Remove</button></div><?php endforeach; ?>
+<label><?= $label ?><input name="<?= $key ?>[]" class="form-control" type="number" min="<?= $key==='count'?'1':'0.001' ?>" step="<?= $key==='count'?'1':'any' ?>" required value="<?= esc((string)(service('request')->getPost($key)[$i] ?? ($key==='count'?1:''))) ?>"></label>
+<?php endforeach; ?><label>Est. Vol. Wgt. (kg)<input class="form-control" data-volume readonly></label><button type="button" class="btn btn-default">Remove</button></div><?php endforeach; ?>
 </div></section>
 <button type="button" id="add-box" class="wide btn btn-danger">+ Add More</button>
-<label><input type="checkbox" name="insurance" value="Yes" <?= $this->input->post('insurance')==='Yes'?'checked':'' ?>> Insurance</label>
-<label><input type="checkbox" name="abd" value="Yes" <?= $this->input->post('abd')==='Yes'?'checked':'' ?>> Appointment delivery</label>
+<label><input type="checkbox" name="insurance" value="Yes" <?= service('request')->getPost('insurance')==='Yes'?'checked':'' ?>> Insurance</label>
+<label><input type="checkbox" name="abd" value="Yes" <?= service('request')->getPost('abd')==='Yes'?'checked':'' ?>> Appointment delivery</label>
 <button class="btn btn-success">Calculate</button><a class="btn btn-default" href="<?= site_url('admin/ratecalculator') ?>">Reset</a>
 <?= form_close() ?>
 <?php if ($submitted): ?><section class="purchase-results" aria-label="Vendor purchase rates">
-<?php if (!$results): ?><div class="purchase-card"><?= html_escape($error ?: 'No assigned service has a sales rate for this route.') ?></div><?php endif; ?>
+<?php if (!$results): ?><div class="purchase-card"><?= esc($error ?: 'No assigned service has a sales rate for this route.') ?></div><?php endif; ?>
 <?php foreach ($results as $result): ?><article class="purchase-card"><?php if (isset($result['sale'])): $sale=$result['sale']; ?>
-<details name="purchase-service-breakdown"><summary><?= html_escape($result['name']) ?> &mdash; Customer price (incl. GST) &#8377;<?= number_format($sale['grand_total'],2) ?></summary>
+<details name="purchase-service-breakdown"><summary><?= esc($result['name']) ?> &mdash; Customer price (incl. GST) &#8377;<?= number_format($sale['grand_total'],2) ?></summary>
 <table class="table" aria-label="Customer price breakdown"><tbody>
+<tr><td>Service Volumetric Weight (Divisor <?= esc($result['divisor']) ?>)</td><td><?= number_format($result['volumetric_weight'],2) ?> kg</td></tr>
 <tr><td>Charged Weight</td><td><?= (float)$sale['charged_weight'] ?> kg</td></tr>
 <tr><td>Freight</td><td>&#8377;<?= number_format($sale['freight'],2) ?></td></tr>
-<?php foreach ($sale['charges'] as $charge): ?><tr><td><?= html_escape($charge['label']) ?></td><td>&#8377;<?= number_format($charge['amount'],2) ?></td></tr><?php endforeach; ?>
+<?php foreach ($sale['charges'] as $charge): ?><tr><td><?= esc($charge['label']) ?></td><td>&#8377;<?= number_format($charge['amount'],2) ?></td></tr><?php endforeach; ?>
 <tr><td>Fuel Surcharge</td><td>&#8377;<?= number_format($sale['fuel_charge'],2) ?></td></tr>
 <?php if ($sale['cod_charge'] > 0): ?><tr><td>COD</td><td>&#8377;<?= number_format($sale['cod_charge'],2) ?></td></tr><?php endif; ?>
 <tr><td>GST</td><td>&#8377;<?= number_format($sale['gst'],2) ?></td></tr>
 <tr><th>Grand Total</th><td><strong>&#8377;<?= number_format($sale['grand_total'],2) ?></strong></td></tr>
 </tbody></table></details>
-<?php else: ?><h4><?= html_escape($result['name']) ?></h4><?php endif; ?>
-<?php if (!$result['rows'] && !$result['unpriced']): ?><p><?= html_escape($result['message']) ?></p><?php else: ?>
+<?php else: ?><h4><?= esc($result['name']) ?></h4><?php endif; ?>
+<?php if (!$result['rows'] && !$result['unpriced']): ?><p><?= esc($result['message']) ?></p><?php else: ?>
 <table class="table"><thead><tr><th>Rank</th><th>Vendor account</th><th class="text-right">Purchase cost</th></tr></thead><tbody>
 <?php foreach ($result['rows'] as $i=>$row): $v=$row['vendor']; ?>
-<tr><td>L<?= $i+1 ?></td><td><?= html_escape($v->name.' - '.$v->code) ?><?= $row['dtdc']?' (subject to serviceability)':'' ?></td><td>&#8377;<?= number_format($row['cost'],2) ?></td></tr>
+<tr><td>L<?= $i+1 ?></td><td><?= esc($v->name.' - '.$v->code) ?><?= $row['dtdc']?' (subject to serviceability)':'' ?></td><td>&#8377;<?= number_format($row['cost'],2) ?></td></tr>
 <?php endforeach; ?>
 <?php foreach ($result['unpriced'] as $entry): $v=$entry['vendor']; ?>
-<tr><td>&mdash;</td><td><?= html_escape($v->name.' - '.$v->code) ?></td><td><?= html_escape($entry['reason']) ?></td></tr>
+<tr><td>&mdash;</td><td><?= esc($v->name.' - '.$v->code) ?></td><td><?= esc($entry['reason']) ?></td></tr>
 <?php endforeach; ?></tbody></table><?php endif; ?></article><?php endforeach; ?></section><?php endif; ?>
 </div></div></div>
 <script>

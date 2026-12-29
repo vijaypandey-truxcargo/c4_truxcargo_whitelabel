@@ -1,10 +1,10 @@
-  <div id="page-wrapper">
+  <div class="master-page clearfix">
         <div class="col-md-12 graphs">
 	   <div class="xs">
   	    <h3 class="pull-left"><?= $page_title;?></h3>
  		 <div class="col-lg-12">
-          <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+          <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
                   <div class="alert alert-dismissible <?= $error_class;?>">
                       <strong><?= $error;?></strong>
@@ -14,7 +14,7 @@
 	 <div class="clearfix"></div>
   	    <div class="well1 white">
             <div class="col-lg-7">
-                  <?= form_open_multipart('admin/remittance/update_cod',['class'=>'form-floating','autocomplete'=>'off'])?>              
+                  <?= form_open_multipart('admin/remittance/update_cod',['class'=>'form-floating','autocomplete'=>'off']) ?><?= csrf_field() ?>              
           <fieldset>     
             
               <div class="form-group">
@@ -93,3 +93,4 @@ function exportTableToCSV(filename) {
 </script> 
       
      
+<script>$(function(){ if($.fn.select2) $('select[name="login_id"],select[name="userid"]').each(function(){ if(!$(this).hasClass("select2-hidden-accessible")) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

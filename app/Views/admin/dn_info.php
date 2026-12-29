@@ -47,14 +47,14 @@
     return ($Rupees ? $Rupees . 'Rupees ' : '') . $paise;
 }
  ?>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left"> <?= $memo->title.$memo->debit_no;?> </h3>            
              <?php  echo anchor('admin/cn/debit_note','Back',['class'=>'btn btn-success pull-right']);?>
             <div class="col-lg-12">
-            <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+            <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
                   <div class="alert alert-dismissible <?= $error_class;?>">
                       <strong><?= $error;?></strong>
@@ -64,8 +64,8 @@
  	    <div class="clearfix"></div>
              
             <div class="bs-example4" data-example-id="contextual-table">
-               <?php  if($previous){?> <a href="<?= base_url("admin/cn/dn_info/{$previous->id}");?>" class="btn btn-warning ">Previous</a>
-               <?php  } if($next){ ?> <a href="<?= base_url("admin/cn/dn_info/{$next->id}");?>" class="btn btn-primary">Next</a><?php }?>
+               <?php  if($previous){?> <a href="<?= site_url("admin/cn/dn_info/{$previous->id}");?>" class="btn btn-warning ">Previous</a>
+               <?php  } if($next){ ?> <a href="<?= site_url("admin/cn/dn_info/{$next->id}");?>" class="btn btn-primary">Next</a><?php }?>
                <button class="pull-right ml-1 btn btn-primary" onclick="printDiv('invoice')" ><i class="fa fa-print"></i> Print</button>
               <button onclick="DownloadPdf()"  class="btn btn-success pull-right ml-1"><i class="fa fa-download"></i> Download</button>
             
@@ -73,7 +73,7 @@
                 <div class="invoice">
                   <div id="invoice" class="cn-body">
                       <div class="w-100">
-                        <div class="col-lg-3"><img src="<?= base_url("uploads/profile/{$this->wconfig->logo}");?>"> </div>
+                        <div class="col-lg-3"><img src="<?= base_url("uploads/profile/{$wconfig->logo}");?>"> </div>
                         <div class="col-lg-9">
                           <div class="invoice-header-info">
                               <h3>DEBIT NOTE</h3>
@@ -83,11 +83,11 @@
                       <table class="table table-bordered">
                           <tr>
                               <td colspan="2" width="50%" rowspan="2">
-                                  <p><b><?= $this->wconfig->company;?></b><br>
-                                      <?= $this->wconfig->address;?><br>
-                                     GSTIN : <?= $this->wconfig->gst;?><br>
-                                     State Name : <?= $this->wconfig->state;?>, Code : <?= substr($this->wconfig->gst,0,2);?><br>
-                                     Email : <?= $this->wconfig->email;?></p>
+                                  <p><b><?= $wconfig->company;?></b><br>
+                                      <?= $wconfig->address;?><br>
+                                     GSTIN : <?= $wconfig->gst;?><br>
+                                     State Name : <?= $wconfig->state;?>, Code : <?= substr($wconfig->gst,0,2);?><br>
+                                     Email : <?= $wconfig->email;?></p>
                               </td> 
                               <td colspan="2"> Debit Note No:<br><b> <?=$memo->title.$memo->debit_no;?></b></td>
                               <td colspan="2">Dated :<br> <b><?= date('d-M-Y',strtotime($memo->date));?></b></td>                              
@@ -137,7 +137,7 @@
                                <td>1</td>
                                <td><p id='p1'><?= str_replace(',',', ',$memo->particular);?></p><br>
                                    <div class="pull-right">
-                                   <?php if(trim($state)==$this->wconfig->state){ 
+                                   <?php if(trim($state)==$wconfig->state){ 
                                        echo '<b>CGST <br> SGST</b>';} else { echo '<b>IGST</b>';}?>
                                    <br><br><br><br><br><br>   
                                   </div> 
@@ -147,7 +147,7 @@
                                <td></td>
                                <td> <div class="pull-right" style="text-align: right;">
                                    <p id="p2"><b><?= number_format($taxable,2); ?></b></p><br><b>
-                                    <?php if(trim($state)==$this->wconfig->state){ 
+                                    <?php if(trim($state)==$wconfig->state){ 
                                        echo number_format($gst/2,2).'<br>'.number_format($gst/2,2);}
                                        else { echo number_format($gst,2);}?>
                                    </b></div>
@@ -200,7 +200,7 @@
                                        <b style="text-transform: capitalize; font-size: 14px">INR <?= getIndianCurrency($gst);?> only</b></p>
                                        <br> <br> <br><br>
                                        <p style="text-align: right">
-                                           For <?= $this->wconfig->company;?><br><br>
+                                           For <?= $wconfig->company;?><br><br>
                                            Authorised Signatory
                                        </p>
                                    </div>
@@ -239,3 +239,4 @@ $(document).ready(function() {
     });
  } 
     </script>
+<script>$(function(){ if($.fn.select2) $('select[name="login_id"],select[name="userid"]').each(function(){ if(!$(this).hasClass("select2-hidden-accessible")) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

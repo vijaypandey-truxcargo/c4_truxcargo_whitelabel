@@ -52,13 +52,13 @@
     border-color: #fff;
 } 
 .mb-2{ margin-bottom: 20px}</style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left">GSTR1 For <?= $gst;?></h3>          
 	  <div class="clearfix"></div>
            <div class="bs-example4" data-example-id="contextual-table">
-                <?= form_open('admin/report/report_gstr1_info',['target'=>'_blank'])?>
+                <?= form_open('admin/report/report_gstr1_info',['target'=>'_blank']) ?><?= csrf_field() ?>
                      <input type="hidden" name="gst" value="<?= $gst;?>">
                      <button class="btn btn-default pull-right" style="margin-bottom: 12px" type="submit"><i class="fa fa-download"></i> All Data</button>
                   <?= form_close();?>  
@@ -132,7 +132,8 @@
                <?php }?>
                   </tbody>
               </table>
-                <p class="pagination"><?php echo $links; ?></p>
+                <div><?php echo $links; ?></div>
                 
           </div>
         </div>
+<script>$(function(){ if($.fn.select2) $('select[name="login_id"],select[name="userid"]').each(function(){ if(!$(this).hasClass("select2-hidden-accessible")) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

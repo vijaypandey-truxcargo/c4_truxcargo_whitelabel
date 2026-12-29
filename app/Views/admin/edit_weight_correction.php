@@ -42,14 +42,14 @@
     .weight-edit #correction-amounts p {margin: 10px 0 0;}
     @media (max-width: 600px) {.weight-edit {padding: 12px;} .weight-edit .wc-card {padding: 12px;}}
 </style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="graphs weight-edit">
         <header class="wc-header">
             <h3>Edit Weight Correction</h3>
-            <p class="wc-meta">LR <?= html_escape($order->lrnum); ?> &middot; Destination <?= html_escape($data['topin'] ?? ''); ?></p>
+            <p class="wc-meta">LR <?= esc($order->lrnum); ?> &middot; Destination <?= esc($data['topin'] ?? ''); ?></p>
         </header>
-        <?php if ($message = $this->session->flashdata('weight_correction_saved')): ?>
-            <div class="alert alert-success"><?= html_escape($message); ?></div>
+        <?php if ($message = session()->getFlashdata('weight_correction_saved')): ?>
+            <div class="alert alert-success"><?= esc($message); ?></div>
         <?php endif; ?>
 
         <?php
@@ -104,8 +104,8 @@
                     <dl class="wc-details">
                         <?php foreach ($fields as $label => $value): ?>
                             <div>
-                                <dt><?= html_escape($label); ?></dt>
-                                <dd><?= html_escape((string) ($value ?? '') !== '' ? (string) $value : 'Unavailable'); ?></dd>
+                                <dt><?= esc($label); ?></dt>
+                                <dd><?= esc((string) ($value ?? '') !== '' ? (string) $value : 'Unavailable'); ?></dd>
                             </div>
                         <?php endforeach; ?>
                     </dl>
@@ -113,7 +113,7 @@
         <?php endforeach; ?>
         </aside>
 
-        <?= form_open('admin/weight_correction/edit/' . (int) $order->id, ['id' => 'weight-correction-form']); ?>
+        <?= form_open('admin/weight_correction/edit/' . (int) $order->id, ['id' => 'weight-correction-form']); ?><?= csrf_field() ?>
         <?= form_hidden('order_revision', $revision); ?>
         <section class="wc-card" id="booking-charges">
         <h4>Order Charges</h4>
@@ -131,13 +131,13 @@
                 <tbody>
                 <?php foreach ($charges as $key => $charge): ?>
                     <tr data-charge-row>
-                        <td class="wc-check"><input type="checkbox" name="saved_charge[<?= html_escape((string) $key); ?>][apply]" value="1"
-                                   aria-label="Apply <?= html_escape($charge['charge_name'] ?? $charge['name'] ?? $key); ?>"
+                        <td class="wc-check"><input type="checkbox" name="saved_charge[<?= esc((string) $key); ?>][apply]" value="1"
+                                   aria-label="Apply <?= esc($charge['charge_name'] ?? $charge['name'] ?? $key); ?>"
                                    <?= $chargeInputs[$key]['apply'] ? 'checked' : ''; ?>></td>
-                        <td><?= html_escape($charge['charge_name'] ?? $charge['name'] ?? $key); ?></td>
+                        <td><?= esc($charge['charge_name'] ?? $charge['name'] ?? $key); ?></td>
                         <td><input type="number" min="0" step="0.01" class="form-control wc-input-amount"
-                                   name="saved_charge[<?= html_escape((string) $key); ?>][amount]"
-                                   aria-label="Charge amount" value="<?= html_escape((string) $chargeInputs[$key]['amount']); ?>"></td>
+                                   name="saved_charge[<?= esc((string) $key); ?>][amount]"
+                                   aria-label="Charge amount" value="<?= esc((string) $chargeInputs[$key]['amount']); ?>"></td>
                         <td><?= ($charge['source'] ?? '') === 'weight_correction' ? 'Correction' : 'Booking'; ?></td>
                     </tr>
                 <?php endforeach; ?>
@@ -145,12 +145,12 @@
                     <tr data-charge-row>
                         <td class="wc-check"><input type="checkbox" data-extra-apply
                             name="extra_charge[<?= $chargeId; ?>][id]" value="<?= $chargeId; ?>"
-                            aria-label="Apply <?= html_escape($charge->name); ?>"
+                            aria-label="Apply <?= esc($charge->name); ?>"
                             <?= isset($selectedExtras[$chargeId]) ? 'checked' : ''; ?>></td>
-                        <td><?= html_escape($charge->name); ?></td>
+                        <td><?= esc($charge->name); ?></td>
                         <td><input type="number" min="0.01" step="0.01" class="form-control wc-input-amount"
                             name="extra_charge[<?= $chargeId; ?>][amount]" data-extra-amount aria-label="Charge amount"
-                            value="<?= html_escape((string) ($selectedExtras[$chargeId] ?? '')); ?>"
+                            value="<?= esc((string) ($selectedExtras[$chargeId] ?? '')); ?>"
                             <?= isset($selectedExtras[$chargeId]) ? '' : 'disabled'; ?>></td>
                         <td>Available</td>
                     </tr>
@@ -170,7 +170,7 @@
                 <div class="form-group">
                     <label for="correction-<?= $field; ?>"><?= $label; ?></label>
                     <input class="form-control" id="correction-<?= $field; ?>" name="<?= $field; ?>"
-                           value="<?= html_escape((string) $data[$field]); ?>">
+                           value="<?= esc((string) $data[$field]); ?>">
                 </div>
             <?php endforeach; ?>
         </div>
@@ -179,7 +179,7 @@
         <h4>Order Amount</h4>
         <div id="correction-amounts" aria-live="polite">
         <?php if ($error !== ''): ?>
-            <div class="alert alert-danger"><?= html_escape($error); ?></div>
+            <div class="alert alert-danger"><?= esc($error); ?></div>
         <?php endif; ?>
         <?php if ($preview || $error === ''): ?>
             <table class="table table-bordered">
@@ -222,14 +222,25 @@
     const amounts = document.getElementById('correction-amounts');
     let previewTimer;
     let previewVersion = 0;
+    let previewBusy = false;
+    let previewPending = false;
     function refreshAmounts() {
         const version = ++previewVersion;
         clearTimeout(previewTimer);
         previewTimer = setTimeout(async function () {
+            if (previewBusy) { previewPending = true; return; }
+            previewBusy = true;
+            const updateButton = form.querySelector('button[value="save"]');
+            if (updateButton) updateButton.disabled = true;
             const data = new FormData(form);
             data.set('action', 'preview');
             try {
                 const response = await fetch(form.action, {method: 'POST', body: data});
+                const token = response.headers.get('X-CSRF-Token');
+                if (token) {
+                    csrfHash = token;
+                    Array.from(form.elements).filter(function(field){return field.name===csrfName;}).forEach(function(field){field.value=token;});
+                }
                 if (!response.ok) throw new Error('Preview failed');
                 const page = new DOMParser().parseFromString(await response.text(), 'text/html');
                 const updated = page.getElementById('correction-amounts');
@@ -237,6 +248,10 @@
                 if (version === previewVersion) amounts.replaceChildren(...updated.childNodes);
             } catch (error) {
                 if (version === previewVersion) amounts.textContent = 'Could not refresh revised amounts.';
+            } finally {
+                previewBusy = false;
+                if (updateButton) updateButton.disabled = false;
+                if (previewPending) { previewPending = false; refreshAmounts(); }
             }
         }, 300);
     }

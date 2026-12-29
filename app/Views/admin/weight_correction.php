@@ -4,7 +4,7 @@ function validate(form) {
 }
 </script>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <div style="margin-bottom:15px; width:100%; display:flex; justify-content:space-between; align-items:center;">
@@ -17,13 +17,19 @@ function validate(form) {
 
                     <?= form_open_multipart('admin/weight_correction/import', [
                         'style' => 'display:flex; align-items:center; gap:10px; margin:0;'
-                    ]); ?>
+                    ]); ?><?= csrf_field() ?>
                         <input type="file" name="file" accept=".csv,text/csv"
                                class="form-control" style="max-width:200px;" required>
                         <input type="submit" class="btn btn-success"
                                name="importSubmit" value="IMPORT">
                     <?= form_close(); ?>
 
+                                        <?php if (!empty($result_available)): ?>
+                        <a class="btn btn-default" href="<?= site_url('admin/weight_correction/download_result') ?>">Download Import Result</a>
+                        <?php if (session()->getFlashdata('weight_correction_auto_download')): ?>
+                            <script>$(function(){window.location.href=<?= json_encode(site_url('admin/weight_correction/download_result')) ?>;});</script>
+                        <?php endif; ?>
+                    <?php endif; ?>
                     <button id="exportBtn" type="button" class="btn btn-success">
                         Export Correction History
                     </button>
@@ -34,11 +40,11 @@ function validate(form) {
             <div class="row">
                 <div class="col-lg-12">
                     <?php
-                    $error = $this->session->flashdata('error');
-                    $errorClass = $this->session->flashdata('error_class');
+                    $error = session()->getFlashdata('error');
+                    $errorClass = session()->getFlashdata('error_class');
                     if ($error): ?>
-                        <div class="alert alert-dismissible <?= html_escape($errorClass); ?>">
-                            <strong><?= $error; ?></strong>
+                        <div class="alert alert-dismissible <?= esc($errorClass); ?>">
+                            <strong><?= nl2br(esc(strip_tags(str_ireplace(['<br>','<br/>','<br />'],"\n",(string)$error)))) ?></strong>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -52,12 +58,12 @@ function validate(form) {
                     <div style="flex:1 1 300px; max-width:500px;">
                         <p class="input-group" style="width:100%; margin:0;">
                             <input type="text" id="awb" name="awb" class="form-control"
-                                   value="<?= html_escape($awb); ?>" placeholder="Search by AWB / LR No">
+                                   value="<?= esc($awb); ?>" placeholder="Search by AWB / LR No">
                         </p>
                     </div>
                     <div style="display:flex; align-items:center; gap:5px;">
                         <button type="submit" class="btn btn-primary">Apply</button>
-                        <a href="<?= base_url('admin/weight_correction'); ?>" class="btn btn-default">Clear</a>
+                        <a href="<?= site_url('admin/weight_correction'); ?>" class="btn btn-default">Clear</a>
                     </div>
                 <?= form_close(); ?>
                 <div class="clearfix"></div>
@@ -82,18 +88,18 @@ function validate(form) {
                         </thead>
                         <tbody>
                             <?php if (!empty($rows)): ?>
-                                <?php $srNo = (int) $this->uri->segment(4); ?>
+                                <?php $srNo = (int) $count; ?>
                                 <?php foreach ($rows as $row): $srNo++; ?>
                                     <tr class="active">
                                         <td><?= $srNo; ?></td>
-                                        <td><?= html_escape($row->lr_no); ?></td>
+                                        <td><?= esc($row->lr_no); ?></td>
                                         <td><?= (int) $row->total_pkgs; ?></td>
-                                        <td><?= html_escape($row->qty); ?></td>
-                                        <td><?= html_escape(trim((string) $row->ndiml) !== '' ? $row->ndiml : 'Not available'); ?></td>
-                                        <td><?= html_escape(trim((string) $row->ndimb) !== '' ? $row->ndimb : 'Not available'); ?></td>
-                                        <td><?= html_escape(trim((string) $row->ndimh) !== '' ? $row->ndimh : 'Not available'); ?></td>
-                                        <td><?= html_escape(trim((string) $row->oripin) !== '' ? $row->oripin : 'Not available'); ?></td>
-                                        <td><?= html_escape($row->topin ?? ''); ?></td>
+                                        <td><?= esc($row->qty); ?></td>
+                                        <td><?= esc(trim((string) $row->ndiml) !== '' ? $row->ndiml : 'Not available'); ?></td>
+                                        <td><?= esc(trim((string) $row->ndimb) !== '' ? $row->ndimb : 'Not available'); ?></td>
+                                        <td><?= esc(trim((string) $row->ndimh) !== '' ? $row->ndimh : 'Not available'); ?></td>
+                                        <td><?= esc(trim((string) $row->oripin) !== '' ? $row->oripin : 'Not available'); ?></td>
+                                        <td><?= esc($row->topin ?? ''); ?></td>
                                         <td><?= $row->inv_val !== NULL
                                             ? number_format(array_sum(array_map('floatval', explode(',', (string) $row->inv_val))), 2, '.', '')
                                             : ''; ?></td>
@@ -107,7 +113,7 @@ function validate(form) {
                             <?php endif; ?>
                         </tbody>
                 </table>
-                <p class="pagination"><?= $links; ?></p>
+                <?= $links; ?>
             </div>
         </div>
     </div>
@@ -115,10 +121,10 @@ function validate(form) {
 
 <script>
 document.getElementById('exportSampleBtn').addEventListener('click', function() {
-    window.location.href = "<?= base_url('admin/weight_correction/export_sample'); ?>";
+    window.location.href = "<?= site_url('admin/weight_correction/export_sample'); ?>";
 });
 
 document.getElementById('exportBtn').addEventListener('click', function() {
-    window.location.href = "<?= base_url('admin/weight_correction/export_all'); ?>";
+    window.location.href = "<?= site_url('admin/weight_correction/export_all'); ?>";
 });
 </script>

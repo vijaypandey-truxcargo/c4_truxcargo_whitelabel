@@ -33,34 +33,34 @@
     }
 </style>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs b2b-index">
             <div class="b2b-head">
                 <h3>B2B INVOICES</h3>
-                <a href="<?= base_url('admin/invoice_customer/customer_single');?>" class="btn btn-primary">
+                <a href="<?= site_url('admin/invoice_customer/customer_single');?>" class="btn btn-primary">
                     <i class="fa fa-plus"></i> Create Invoice
                 </a>
             </div>
 
             <?php
-                $error = $this->session->flashdata('error');
-                $error_class = $this->session->flashdata('error_class');
-                $this->session->unset_userdata(['error', 'error_class']);
+                $error = session()->getFlashdata('error');
+                $error_class = session()->getFlashdata('error_class');
+                
                 if($error):
             ?>
-                <div id="invoiceFlashMessage" class="alert alert-dismissible <?= html_escape($error_class);?>" role="alert">
+                <div id="invoiceFlashMessage" class="alert alert-dismissible <?= esc($error_class);?>" role="alert">
                     <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                    <strong><?= html_escape($error);?></strong>
+                    <strong><?= esc($error);?></strong>
                 </div>
             <?php endif;?>
 
-            <form method="get" action="<?= base_url('admin/invoice/b2b');?>" class="b2b-filter">
+            <form method="get" action="<?= site_url('admin/invoice/b2b');?>" class="b2b-filter">
                 <div class="b2b-filter-grid">
                     <div>
                         <label>Search</label>
                         <input type="text" name="search" class="form-control"
-                               value="<?= html_escape($filters['search']);?>"
+                               value="<?= esc($filters['search']);?>"
                                placeholder="Invoice, AWB, customer code, name or email">
                     </div>
                     <div>
@@ -83,16 +83,16 @@
                     <div>
                         <label>From date</label>
                         <input type="date" name="from_date" class="form-control"
-                               value="<?= html_escape($filters['from_date']);?>">
+                               value="<?= esc($filters['from_date']);?>">
                     </div>
                     <div>
                         <label>To date</label>
                         <input type="date" name="to_date" class="form-control"
-                               value="<?= html_escape($filters['to_date']);?>">
+                               value="<?= esc($filters['to_date']);?>">
                     </div>
                     <div>
                         <button type="submit" class="btn btn-primary">Apply</button>
-                        <a href="<?= base_url('admin/invoice/b2b');?>" class="btn btn-default">Reset</a>
+                        <a href="<?= site_url('admin/invoice/b2b');?>" class="btn btn-default">Reset</a>
                     </div>
                 </div>
             </form>
@@ -136,30 +136,30 @@
                                     <td><?= (int)$page_start + $invoice_index + 1;?></td>
                                     <td>
                                         <a class="invoice-number"
-                                           href="<?= base_url('admin/invoice_customer/invoice_pdf/'.$invoice->id);?>"
+                                           href="<?= site_url('admin/invoice_customer/invoice_pdf/'.$invoice->id);?>"
                                            target="_blank">
-                                            <?= html_escape($invoice->title.$invoice->invoice_no);?>
+                                            <?= esc($invoice->title.$invoice->invoice_no);?>
                                         </a><br>
                                         <small><?= date('d M Y', strtotime($invoice->created_at));?></small>
                                     </td>
                                     <td>
-                                        <strong><?= $customer_name!==''?html_escape($customer_name):'NA';?></strong><br>
-                                        <small>Customer Code : <?= html_escape($invoice->customer_code);?></small>
+                                        <strong><?= $customer_name!==''?esc($customer_name):'NA';?></strong><br>
+                                        <small>Customer Code : <?= esc($invoice->customer_code);?></small>
                                     </td>
                                     <td>
-                                        <?= html_escape($invoice->customer_email);?><br>
-                                        <small><?= html_escape($invoice->customer_phone);?></small>
+                                        <?= esc($invoice->customer_email);?><br>
+                                        <small><?= esc($invoice->customer_phone);?></small>
                                     </td>
                                     <td>
-                                        <?= html_escape($invoice->start_date);?> to <?= html_escape($invoice->end_date);?><br>
-                                        <small>Due: <?= html_escape($invoice->due_date);?></small>
+                                        <?= esc($invoice->start_date);?> to <?= esc($invoice->end_date);?><br>
+                                        <small>Due: <?= esc($invoice->due_date);?></small>
                                     </td>
                                     <td>₹<?= number_format((float)$invoice->amount,2);?></td>
                                     <td>₹<?= number_format((float)$invoice->paid,2);?></td>
                                     <td>₹<?= number_format((float)$invoice->unpaid,2);?></td>
-                                    <td><span class="b2b-status <?= html_escape($invoice->status);?>"><?= html_escape($invoice->status);?></span></td>
-                                    <td><?= html_escape($invoice->gst);?><br><small><?= html_escape($invoice->state);?></small></td>
-                                    <td><?= html_escape($invoice->add_by);?></td>
+                                    <td><span class="b2b-status <?= esc($invoice->status);?>"><?= esc($invoice->status);?></span></td>
+                                    <td><?= esc($invoice->gst);?><br><small><?= esc($invoice->state);?></small></td>
+                                    <td><?= esc($invoice->add_by);?></td>
                                     <td>
                                         <?php if(!empty($invoice->pdf_file)):?>
                                             <a href="<?= base_url($invoice->pdf_file);?>" class="btn btn-success btn-xs" target="_blank">
@@ -170,7 +170,7 @@
                                         <?php endif;?>
                                     </td>
                                     <td class="b2b-actions">
-                                        <a href="<?= base_url('admin/invoice/edit_b2b_invoice_new/'.$invoice->id);?>"
+                                        <a href="<?= site_url('admin/invoice/edit_b2b_invoice_new/'.$invoice->id);?>"
                                            class="btn btn-warning">
                                             <i class="fa fa-pencil"></i> Edit Invoice
                                         </a>
@@ -205,11 +205,10 @@
         $('#invoiceEmailModal').modal('show');
         $.ajax({
             type: 'POST',
-            url: <?= json_encode(base_url('admin/invoice/reminder')); ?>,
+            url: <?= json_encode(site_url('admin/invoice/reminder')); ?>,
             data: {
                 id: invoiceId,
-                <?= json_encode($this->security->get_csrf_token_name()); ?>:
-                    <?= json_encode($this->security->get_csrf_hash()); ?>
+                [csrfName]: csrfHash
             },
             success: function(html){
                 $('#invoiceEmailContent').html(html);
@@ -222,3 +221,5 @@
         });
     }
 </script>
+
+<script>$(function(){ if($.fn.select2) $('select[name="login_id"],select[name="userid"]').each(function(){ if(!$(this).hasClass("select2-hidden-accessible")) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

@@ -1,4 +1,4 @@
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left">Dispute Settled</h3>
@@ -6,8 +6,8 @@
            
           <div class="bs-example4" data-example-id="contextual-table">  
                <div class="col-lg-12">
-          <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+          <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
                   <div class="alert alert-dismissible <?= $error_class;?>">
                       <strong><?= $error;?></strong>
@@ -16,25 +16,25 @@
               </div>
             <div class="clearfix"></div>
             <div class="col-lg-12">
-            <?=form_open('admin/weight/report',['target'=>'_blank']); ?>
-            <input type="hidden" name="con" value="<?= $condition?>">
+            <?= form_open('admin/weight/report',['target'=>'_blank']) ?><?= csrf_field() ?>
+            <input type="hidden" name="scope" value="<?= esc($scope) ?>">
             <button type="submit" class="btn btn-default pull-right" style="margin-bottom: 12px" ><i class="fa fa-download"></i> All Data</button>
            <?= form_close();?> 
             </div>
-           <?= form_open('admin/weight/settled/'); ?>
+           <?= form_open('admin/weight/settled/') ?><?= csrf_field() ?>
                 <div class="col-lg-5">
                    <p class="input-group">
                       <select class="form-control" name="login_id">
-                          <option value="All" <?php if($this->session->userdata('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
+                          <option value="All" <?php if(($filters['login_id']??'')=='All'){echo 'selected="selected"';}?>>All Members</option>
                          <?php foreach ($key as $key){ ?>
-                          <option value="<?php echo $key->id;?>" <?php if($this->session->userdata('login_id')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
+                          <option value="<?php echo $key->id;?>" <?php if(($filters['login_id']??'')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
                          <?php }?>
                       </select>                     
                   </p>
                 </div> 
                 <div class="col-lg-4"> 
                   <p class="input-group">
-                     <input type="text" class="form-control" name="lrn" value="<?= $this->session->userdata('lrn');?>" placeholder="Search by AWB No">
+                     <input type="text" class="form-control" name="lrn" value="<?= ($filters['lrn']??'');?>" placeholder="Search by AWB No">
                   </p>
                 </div>    
                 <div class="col-lg-3">
@@ -42,7 +42,7 @@
                     <select name="panel" id="panel" class="form-control">
                          <option value="All" >All Panel</option>
                       <?php foreach($panel as $panel):?>
-                            <option value="<?= $panel->title;?>" <?php if($this->session->userdata('panel')==$panel->title){echo 'selected="selected"';}?>><?php $p = str_replace('Truxcargo','DELHIVERY',$panel->title); echo str_replace('TRUXCARGO','DELHIVERY',$p);?></option>
+                            <option value="<?= $panel->title;?>" <?php if(($filters['panel']??'')==$panel->title){echo 'selected="selected"';}?>><?php $p = str_replace('Truxcargo','DELHIVERY',$panel->title); echo str_replace('TRUXCARGO','DELHIVERY',$p);?></option>
                       <?php endforeach;?>                                
                     </select>
                   </p>
@@ -51,10 +51,10 @@
                   <p class="input-group">
                     <select name="add_by" id="add_by" class="form-control">
                          <option value="All" >Settled By</option>
-                            <option value="Neha" <?php if($this->session->userdata('add_by')=='Neha'){echo 'selected="selected"';}?>>Neha</option>
-                            <option value="Manmohan" <?php if($this->session->userdata('add_by')=='Manmohan'){echo 'selected="selected"';}?>>Manmohan</option>
-                            <option value="Shivali" <?php if($this->session->userdata('add_by')=='Shivali'){echo 'selected="selected"';}?>>Shivali</option>
-                            <option value="Sachin" <?php if($this->session->userdata('add_by')=='Sachin'){echo 'selected="selected"';}?>>Sachin</option>
+                            <option value="Neha" <?php if(($filters['add_by']??'')=='Neha'){echo 'selected="selected"';}?>>Neha</option>
+                            <option value="Manmohan" <?php if(($filters['add_by']??'')=='Manmohan'){echo 'selected="selected"';}?>>Manmohan</option>
+                            <option value="Shivali" <?php if(($filters['add_by']??'')=='Shivali'){echo 'selected="selected"';}?>>Shivali</option>
+                            <option value="Sachin" <?php if(($filters['add_by']??'')=='Sachin'){echo 'selected="selected"';}?>>Sachin</option>
                     </select>
                   </p>
                 </div>
@@ -62,32 +62,32 @@
                   <p class="input-group">  
                       <select class="form-control" name="date" id="date" onchange="dateSearch()">
                           <option>Select Date</option>
-                          <option value="All" <?php if($this->session->userdata('date')=='All'){echo 'selected="selected"';}?>>All</option>
-                          <option value="Today" <?php if($this->session->userdata('date')=='Today'){echo 'selected="selected"';}?>>Today</option>
-                          <option value="Yesterday" <?php if($this->session->userdata('date')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
-                          <option value="7 Days" <?php if($this->session->userdata('date')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
-                          <option value="30 Days" <?php if($this->session->userdata('date')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
-                          <option value="This Month" <?php if($this->session->userdata('date')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
-                          <option value="Last Month" <?php if($this->session->userdata('date')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
-                          <option value="Custom Range" <?php if($this->session->userdata('date')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
+                          <option value="All" <?php if(($filters['date']??'')=='All'){echo 'selected="selected"';}?>>All</option>
+                          <option value="Today" <?php if(($filters['date']??'')=='Today'){echo 'selected="selected"';}?>>Today</option>
+                          <option value="Yesterday" <?php if(($filters['date']??'')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
+                          <option value="7 Days" <?php if(($filters['date']??'')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
+                          <option value="30 Days" <?php if(($filters['date']??'')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
+                          <option value="This Month" <?php if(($filters['date']??'')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
+                          <option value="Last Month" <?php if(($filters['date']??'')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
+                          <option value="Custom Range" <?php if(($filters['date']??'')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
                       </select>                     
                   </p>
                   </div> 
                       
-                <div class="col-lg-3" id="show" style="display:<?php if($this->session->userdata('date1')){echo 'block';} else {echo 'none';}?>">
+                <div class="col-lg-3" id="show" style="display:<?php if(($filters['date1']??'')){echo 'block';} else {echo 'none';}?>">
                   <p class="input-group">
-                      <input type="date" name="date1" class="form-control" value="<?= $this->session->userdata('date1');?>">        
+                      <input type="date" name="date1" class="form-control" value="<?= ($filters['date1']??'');?>">        
                   </p>
                   </div>
-                  <div class="col-lg-3" id="show1" style="display:<?php if($this->session->userdata('date2')){echo 'block';} else {echo 'none';}?>">
+                  <div class="col-lg-3" id="show1" style="display:<?php if(($filters['date2']??'')){echo 'block';} else {echo 'none';}?>">
                   <p class="input-group">
-                      <input type="date" name="date2" class="form-control" value="<?= $this->session->userdata('date2');?>">        
+                      <input type="date" name="date2" class="form-control" value="<?= ($filters['date2']??'');?>">        
                   </p>
                   </div>
                           
                   <div class="col-lg-3" id="apply">
                   <p class="input-group">
-                      <input type="submit" name="apply" value="Apply" class="btn btn-primary ">        
+                      <input type="submit" name="apply" value="Apply" class="btn btn-primary "> <a class="btn btn-default" href="<?= site_url('admin/weight/settled/all') ?>">Reset</a>        
                   </p>
                   </div>        
             <?= form_close();?>
@@ -126,8 +126,8 @@
                                  Dimensions : <small><?php $count = explode(',',$info['count']); $length = explode(',',$info['length']); $width = explode(',',$info['width']); $height = explode(',',$info['height']);
                                  $vol=0;
                                 for($i=0;$i<sizeof($count);$i++){
-                                    echo '<br>'.$count[$i].':'.$length[$i].'x'.$width[$i].'x'.$height[$i]; 
-                                    $vol= $vol + $count[$i]*$length[$i]*$width[$i]*$height[$i]/$info['divisor']; 
+                                    echo '<br>'.$count[$i].':'.($length[$i]??0).'x'.($width[$i]??0).'x'.($height[$i]??0); 
+                                    $vol= $vol + $count[$i]*(float)($length[$i]??0)*(float)($width[$i]??0)*(float)($height[$i]??0)/$info['divisor']; 
                                     } ?> cm</small><br>
                                 Vol wt: <?= round($vol,2);?>  <?= $info['unit'];?><br>
                                 <?php }?>
@@ -143,14 +143,14 @@
                            <td><span><b>Updated :</b> <?= date('d-m-Y',strtotime($key->udate));?></span><br>
                                <span><b> By :</b> <?= $key->add_by;?></span><br>
                                    <?php if(in_array("Add Weight", $GLOBALS['permission'])){ ?>
-                                  <a class="btn btn-primary"  href="<?= base_url("admin/weight/reply/{$key->id}")?>"> View</a>
+                                  <a class="btn btn-primary"  href="<?= site_url("admin/weight/reply/{$key->id}")?>"> View</a>
                                  <?php }?> </td>
                       </tr>
                           <?php endforeach;?>
                   </tbody>
               </table>
                </div>
-              <p class="pagination"><?php echo $links; ?></p>
+              <div><?php echo $links; ?></div>
           </div>
         </div>
      <div class="modal fade none-border" id="reply">
@@ -172,7 +172,7 @@
   function reply(id){
     $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/admin/weight/dispute_view',
+                url: '<?= site_url('admin/weight/dispute_view') ?>',
                 data: {[csrfName]: csrfHash,id:id},
                 success:function(data) {
                     $('#reply1').html(data);	 
@@ -183,3 +183,4 @@
             });  
  }      
   </script>
+<script>$(function(){ $('select[name="login_id"],select[name="panel"]').each(function(){ if (!$(this).hasClass("select2-hidden-accessible")) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

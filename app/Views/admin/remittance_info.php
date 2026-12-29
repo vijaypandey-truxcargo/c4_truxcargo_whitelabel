@@ -1,5 +1,5 @@
 <style>#example_filter, #example_paginate { display: block; }</style>
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left">Remittance - <?= $remittance->prefix.$remittance->rnumber;?></h3>
@@ -7,8 +7,8 @@
 	  <div class="clearfix"></div>
           <div class="row">
               <div class="col-lg-12">
-          <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+          <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
                   <div class="alert alert-dismissible <?= $error_class;?>">
                       <strong><?= $error;?></strong>
@@ -51,9 +51,9 @@
                       </tr>
                   </tfoot>
               </table> 
-              <?php if($this->session->userdata('admin_user')->userName=='kavita'){?> 
+              <?php if((session()->get('admin_user')->userName??'')=='kavita'){?> 
               <div class="col-lg-12" style=" height: 75px; margin-top: 31px;">
-               <?= form_open('admin/remittance/update_amount')?>
+               <?= form_open('admin/remittance/update_amount') ?><?= csrf_field() ?>
                      <input type="hidden" name="amount" value="<?= round($amount,2);?>">
                      <input type="hidden" name="id" value="<?= $remittance->id;?>">
                      <input type="hidden" name="table" value="remittance">
@@ -64,3 +64,4 @@
            </div>
         </div>
   
+<script>$(function(){ if($.fn.select2) $('select[name="login_id"],select[name="userid"]').each(function(){ if(!$(this).hasClass("select2-hidden-accessible")) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

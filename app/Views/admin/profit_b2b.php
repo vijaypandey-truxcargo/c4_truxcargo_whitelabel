@@ -1,10 +1,9 @@
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
           <h3 class="pull-left"><?= $page_title?></h3>
-           <?=form_open('admin/profit/report_b2b',['target'=>'_blank']); ?>
-                <input type="hidden" name="con" value="<?= $condition?>">
-                <button type="submit" class="btn btn-default pull-right" style="margin-left: 12px" ><i class="fa fa-download"></i> All Data</button>
+           <?= form_open('admin/profit/report_b2b',['target'=>'_blank']) ?><?= csrf_field() ?>
+                                <button type="submit" class="btn btn-default pull-right" style="margin-left: 12px" ><i class="fa fa-download"></i> All Data</button>
                 <?= form_close();?>  
           <?php echo anchor('admin/profit/add','Import Billing',['class'=>'btn btn-primary pull-right']);?>
 	      <div class="clearfix"></div>
@@ -36,13 +35,13 @@
                         </div>
               </div>
         </div>
-           <?= form_open('admin/profit/b2b');?>
+           <?= form_open('admin/profit/b2b') ?><?= csrf_field() ?>
               <div class="col-lg-3">
                     <p class="input-group">
                       <select class="form-control" name="login_id">
-                          <option value="All" <?php if($this->session->userdata('login_id')=='All'){echo 'selected="selected"';}?>>All Members</option>
+                          <option value="All" <?php if(($filters['login_id']??'')=='All'){echo 'selected="selected"';}?>>All Members</option>
                          <?php foreach ($key as $key){ ?>
-                          <option value="<?php echo $key->id;?>" <?php if($this->session->userdata('login_id')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
+                          <option value="<?php echo $key->id;?>" <?php if(($filters['login_id']??'')==$key->id){echo 'selected="selected"';}?>><?php echo $key->first.' '.$key->last.' ('.$key->username.')';?> </option>
                          <?php }?>
                       </select>   
                    </p>
@@ -50,16 +49,16 @@
               
               <div class="col-lg-3"> 
                   <p class="input-group">
-                      <input type="text" class="form-control" id="lrn" name="lrn" value="<?= $this->session->userdata('lrn');?>" placeholder="Search by LR No.">
+                      <input type="text" class="form-control" id="lrn" name="lrn" value="<?= ($filters['lrn']??'');?>" placeholder="Search by LR No.">
                    </p>
                 </div> 
               
                <div class="col-lg-2">
                  <p class="input-group">
                       <select class="form-control" name="month" >
-                          <option value="All" <?php if($this->session->userdata('month')=='All'){echo 'selected="selected"';}?>>All Months </option>
+                          <option value="All" <?php if(($filters['month']??'')=='All'){echo 'selected="selected"';}?>>All Months </option>
                          <?php $m = date('Y-m', strtotime("-32 month"));for($i=0;$i<33;$i++){ $month = date('Y-m', strtotime("+$i month $m"));?>
-                          <option value="<?= $month;?>" <?php if($this->session->userdata('month')==$month){echo 'selected="selected"';}?>><?= date('M Y',strtotime($month));?></option>
+                          <option value="<?= $month;?>" <?php if(($filters['month']??'')==$month){echo 'selected="selected"';}?>><?= date('M Y',strtotime($month));?></option>
                           <?php }?>
                       </select>                     
                   </p>
@@ -68,16 +67,16 @@
                <div class="col-lg-3">
                   <p class="input-group">
                       <select class="form-control" name="panel">
-                          <option value="All" <?php if($this->session->userdata('panel')=='All'){echo 'selected="selected"';}?>>All Panel</option>
+                          <option value="All" <?php if(($filters['panel']??'')=='All'){echo 'selected="selected"';}?>>All Panel</option>
                          <?php foreach($partner as $partner){?>
-                          <option value="<?= $partner->title;?>" <?php if($this->session->userdata('panel')==$partner->title){echo 'selected="selected"';}?>><?= $partner->title;?></option>
+                          <option value="<?= $partner->title;?>" <?php if(($filters['panel']??'')==$partner->title){echo 'selected="selected"';}?>><?= $partner->title;?></option>
                           <?php }?>
                        </select>                 
                   </p>
                 </div> 
                   <div class="col-lg-1" id="apply">
                   <p class="input-group">
-                      <input type="submit" name="apply" value="Apply" class="btn btn-primary">        
+                      <input type="submit" name="apply" value="Apply" class="btn btn-primary"> <a class="btn btn-default" href="<?= site_url('admin/profit/b2b/all') ?>">Reset</a>        
                   </p>                  
                   </div> 
                <?= form_close();?>
@@ -152,9 +151,10 @@
                   </tbody>
               </table>
               </div>
-               <p class="pagination"><?php echo $links; ?></p>
+               <div><?php echo $links; ?></div>
           </div>
         </div>
         
          
  
+<script>$(function(){ if($.fn.select2) $('select[name="login_id"],select[name="userid"]').each(function(){ if(!$(this).hasClass("select2-hidden-accessible")) $(this).select2({width:"100%",minimumResultsForSearch:0}); }); });</script>

@@ -1,11 +1,11 @@
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <h3 class="pull-left"> Zone List</h3>
 
         <div class="bs-example4" data-example-id="contextual-table" >
-            <?= form_open('admin/matrix/');?>
+            <?= form_open('admin/matrix/');?><?= csrf_field() ?>
             <div class="col-lg-4">
                    
                 </div>
@@ -30,6 +30,8 @@
                           <?php endforeach;?>
                   </tbody>
               </table>
-              <p class="pagination"><?php echo $links; ?></p>
+              <?= $links; ?>
           </div>
         </div>
+
+</div></div>

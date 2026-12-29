@@ -4,7 +4,7 @@ function validate(form) {
 }
 </script>
 
-<div id="page-wrapper">
+<div class="master-page clearfix">
     <div class="col-md-12 graphs">
         <div class="xs">
             <div style="margin-bottom:15px; width:100%; display:flex; justify-content:space-between; align-items:center;">
@@ -19,8 +19,8 @@ function validate(form) {
             <div class="row">
                 <div class="col-lg-12">
                     <?php
-                    $error = $this->session->flashdata('error');
-                    $error_class = $this->session->flashdata('error_class');
+                    $error = session()->getFlashdata('error');
+                    $error_class = session()->getFlashdata('error_class');
                     if ($error): ?>
                         <div class="alert alert-dismissible <?= $error_class; ?>">
                             <strong><?= $error; ?></strong>
@@ -34,7 +34,7 @@ function validate(form) {
                 <label>Import Delhivery Pincode</label>
 
                 <div class="col-md-12">
-                    <?= form_open_multipart('admin/pincode/import_delhivery_pincode'); ?>
+                    <?= form_open_multipart('admin/pincode/import_delhivery_pincode'); ?><?= csrf_field() ?>
                         <div class="col-lg-4">
                             <input type="file" name="file" />
                         </div>
@@ -75,19 +75,19 @@ function validate(form) {
             <div class="bs-example4" data-example-id="contextual-table" >
                 <div class="clearfix"></div>
 
-                <?= form_open('admin/pincode/delhivery_pincode'); ?>
+                <?= form_open('admin/pincode/delhivery_pincode',['method'=>'get']); ?>
                     <div class="col-lg-4">
                         <input type='text' name='pincode' placeholder='Search By Pincode'
                                class='form-control' required="required">
                     </div>
                     <div class="col-lg-4">
                         <input type='submit' name='submit' value='Search' class="btn btn-danger">
-                        <a href="<?= base_url('admin/pincode/delhivery_pincode'); ?>" class="btn btn-default">Reset</a> 
+                        <a href="<?= site_url('admin/pincode/delhivery_pincode'); ?>" class="btn btn-default">Reset</a> 
                     </div>
                 <?= form_close(); ?>
 
                 <!-- MAIN TABLE -->
-                <table class="table" id="example">
+                <table class="table" id="pincode_table">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -110,18 +110,18 @@ function validate(form) {
                         ?>
                         <tr class="active">
                             <td><?= $count; ?></td>
-                            <td><?= $key->pincode; ?></td>
-                            <td><?= $key->origin; ?></td>
-                            <td><?= $key->delivery; ?></td>
-                            <td><?= $key->city; ?></td>
-                            <td><?= $key->code; ?></td>
-                            <td><?= $key->state; ?></td>
-                            <td><?= $key->green; ?></td>
-                            <td><?= $key->zone; ?></td>
+                            <td><?= esc($key->pincode); ?></td>
+                            <td><?= esc($key->origin); ?></td>
+                            <td><?= esc($key->delivery); ?></td>
+                            <td><?= esc($key->city); ?></td>
+                            <td><?= esc($key->code); ?></td>
+                            <td><?= esc($key->state); ?></td>
+                            <td><?= esc($key->green); ?></td>
+                            <td><?= esc($key->zone); ?></td>
 
                             <td style="width:80px; text-align:center;">
                                 <?php if(in_array("Add Pincode", $GLOBALS['permission'])): ?>
-                                    <?= form_open('admin/pincode/delete_delhivery_pincode',['onsubmit'=>'return validate(this);']) ?>
+                                    <?= form_open('admin/pincode/delete_delhivery_pincode',['onsubmit'=>'return validate(this);']) ?><?= csrf_field() ?>
                                     <?= form_hidden('id',$key->id) ?>
                                     <?= form_submit(['name'=>'submit','value'=>'X','class'=>'btn btn-danger']) ?>
                                     <?= form_close() ?>
@@ -132,7 +132,7 @@ function validate(form) {
                     </tbody>
                 </table>
 
-                <p class="pagination"><?php echo $links; ?></p>
+                <?= $links; ?>
             </div>
         </div>
     </div>
@@ -141,6 +141,6 @@ function validate(form) {
 
 <script>
     document.getElementById('exportBtn').addEventListener('click', function() {
-        window.location.href = "<?= base_url('admin/export/export_delhivery_pincode'); ?>";
+        window.location.href = "<?= site_url('admin/export/export_delhivery_pincode'); ?>";
     });
 </script>

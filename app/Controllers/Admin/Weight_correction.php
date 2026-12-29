@@ -1,23 +1,27 @@
 <?php
-defined('BASEPATH') OR exit('No direct script access allowed');
 
-require_once APPPATH . 'controllers/admin/Secure.php';
+namespace App\Controllers\Admin;
 
-class Weight_correction extends Secure
+use Config\Database;
+use Throwable;
+
+class Weight_correction extends B2BShipmentBooking
 {
-    public function __construct()
+    protected function hasMasterPermission(): bool
     {
-        parent::__construct();
+        $permissions=session()->get('admin_permission')??[];
+        return in_array('Weight Correction',$permissions,true)||in_array('B2B Order',$permissions,true);
     }
 
+    private function customerServiceGet($serviceId,$loginId)
+    {
+        return $this->supportmodel->customerServiceGet($serviceId,$loginId);
+    }
     public function index($count = 0)
     {
-        // Temporarily disabled: Weight Correction permission check.
-        // if (!$this->hasWeightCorrectionPermission()) {
-        //     return redirect('admin/login/dashboard');
-        // }
 
-        $awb = trim((string) $this->input->get('awb', TRUE));
+        $search = $this->request->getGet('awb');
+        $awb = is_string($search) ? trim($search) : '';
         $applySearch = function () use ($awb) {
             $this->db->where('ow.awb_status', 'Manifested');
             if ($awb !== '') {
@@ -33,8 +37,8 @@ class Weight_correction extends Secure
         $config['total_rows'] = $total;
         $config['per_page'] = 20;
         $config['uri_segment'] = 4;
-        $config['reuse_query_string'] = TRUE;
-        $this->pagination->initialize($config);
+        $config['query'] = $awb !== '' ? ['awb'=>$awb] : [];
+        $this->masterPagination($config);
 
         $page = is_numeric($count) ? max(0, (int) $count) : 0;
         $this->db->select('ow.id, ow.lrnum AS lr_no, ow.qty AS total_pkgs, ow.count AS qty,
@@ -48,51 +52,41 @@ class Weight_correction extends Secure
         $this->db->join('pickup AS p', 'p.id = ow.pickup', 'left');
         $this->db->join('weight_correction AS wc', 'wc.id = (SELECT MAX(wc_latest.id) FROM weight_correction AS wc_latest WHERE wc_latest.lr_no = ow.lrnum)', 'left', FALSE);
         $applySearch();
-        $rows = $this->db->order_by('ow.id', 'DESC')->limit($config['per_page'], $page)->get()->result();
-        $this->load->view('admin/header', ['page_title' => 'Weight Correction']);
-        $this->load->view('admin/weight_correction', [
+        $rows = $this->db->order_by('ow.id', 'DESC')->limit($config['per_page'], $page)->get()->getResult();
+        $this->masterView('admin/header', ['page_title' => 'Weight Correction']);
+        $this->masterView('admin/weight_correction', [
             'rows' => $rows,
             'awb' => $awb,
-            'count' => $count,
+            'count' => $page,
             'total' => $config['total_rows'],
-            'links' => $this->pagination->create_links()
+            'links' => $this->masterLinks(),
+            'result_available'=>is_file((string)session()->get('weight_correction_result'))
         ]);
-        $this->load->view('admin/footer');
+        return $this->masterView('admin/footer');
     }
 
     public function export_sample()
     {
-        // Temporarily disabled: Weight Correction permission check.
-        // if (!$this->hasWeightCorrectionPermission()) {
-        //     return redirect('admin/login/dashboard');
-        // }
 
-        $this->load->helper('download');
+        
         $filePath = FCPATH . 'assets/sample-weight-sheet.csv';
 
         if (!file_exists($filePath)) {
-            $this->session->set_flashdata('error', 'Sample weight sheet not found.');
-            $this->session->set_flashdata('error_class', 'alert-danger');
-            return redirect('admin/weight_correction');
+            session()->setFlashdata('error', 'Sample weight sheet not found.');
+            session()->setFlashdata('error_class', 'alert-danger');
+            return $this->masterRedirect('admin/weight_correction');
         }
 
-        force_download($filePath, NULL);
+        return $this->masterDownload($filePath);
     }
 
     public function export_all()
     {
-        // Temporarily disabled: Weight Correction permission check.
-        // if (!$this->hasWeightCorrectionPermission()) {
-        //     return redirect('admin/login/dashboard');
-        // }
 
         $rows = $this->supportmodel->show('weight_correction', 'DESC');
         $filename = 'Weight_Correction_' . date('Ymd_His') . '.csv';
 
-        header('Content-Type: text/csv');
-        header('Content-Disposition: attachment; filename="' . $filename . '"');
-
-        $output = fopen('php://output', 'w');
+        $output = fopen('php://temp', 'w+');
         fputcsv($output, ['LR No', 'Total PKGS', 'Qty', 'NDIML', 'NDIMB', 'NDIMH', 'ORIPIN', 'TOPIN', 'INV VAL']);
 
         foreach ($rows as $row) {
@@ -109,31 +103,19 @@ class Weight_correction extends Secure
             ]);
         }
 
-        fclose($output);
-        exit;
+        return $this->masterCsvResponse($output,$filename);
     }
 
     public function import()
     {
-        // Temporarily disabled: Weight Correction permission check.
-        // if (!$this->hasWeightCorrectionPermission()) {
-        //     return redirect('admin/login/dashboard');
-        // }
 
-        if (strtolower($this->input->method()) !== 'post' || !$this->input->post('importSubmit')) {
-            return redirect('admin/weight_correction');
+        if ($this->request->getMethod() !== 'POST' || !$this->masterPost('importSubmit')) {
+            return $this->masterRedirect('admin/weight_correction');
         }
 
-        if (!isset($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
-            return $this->importResponse('No CSV file uploaded.', 'alert-danger');
-        }
-
-        $extension = strtolower(pathinfo($_FILES['file']['name'], PATHINFO_EXTENSION));
-        if ($extension !== 'csv') {
-            return $this->importResponse('Only CSV files are allowed.', 'alert-danger');
-        }
-
-        $handle = fopen($_FILES['file']['tmp_name'], 'r');
+        $file=$this->masterCsvUpload();
+        if (!$file) return $this->importResponse('Only valid CSV files are allowed.', 'alert-danger');
+        $handle=fopen($file->getTempName(),'r');
         if (!$handle) {
             return $this->importResponse('Unable to read uploaded CSV file.', 'alert-danger');
         }
@@ -226,17 +208,22 @@ class Weight_correction extends Secure
             // the matched AWB. Without this mapping the table defaulted to 0.
             $data['login_id'] = (int) $order->login_id;
 
-            $chargeData = $this->calculateCorrectedCharges($order, $data);
-            $this->db->trans_begin();
-            $result = $this->saveCorrection($order, $data, $chargeData, 'CSV Import');
-            if (!$result || !$this->db->trans_status()) {
-                $this->db->trans_rollback();
+            $db=Database::connect();
+            $db->transBegin();
+            try {
+                $locked=$db->query('SELECT * FROM order_waybills WHERE id = ? FOR UPDATE',[$order->id])->getRow();
+                if (!$locked || $locked->awb_status !== 'Manifested') throw new \RuntimeException('Order is no longer manifested.');
+                $chargeData=$this->calculateCorrectedCharges($locked,$data);
+                $result=$this->saveCorrection($locked,$data,$chargeData,'CSV Import');
+                if (!$result || !$db->transStatus() || !$db->transCommit()) throw new \RuntimeException('Correction could not be saved.');
+            } catch(Throwable $e) {
+                $db->transRollback();
+                $db->resetTransStatus();
                 $failed++;
-                $errors[] = 'Row ' . $csvRowNumber . ': Correction could not be saved.';
-                $addResult($values, 'Failed', end($errors));
+                $errors[]='Row '.$csvRowNumber.': Correction could not be saved.';
+                $addResult($values,'Failed',end($errors));
                 continue;
             }
-            $this->db->trans_commit();
             $orderUpdated++;
             if ($result === 'updated') {
                 $updated++;
@@ -250,26 +237,28 @@ class Weight_correction extends Secure
 
         $message = "Weight correction import done. Total ($total) | Inserted ($inserted) | Updated ($updated) | Orders Updated ($orderUpdated) | Failed ($failed)";
         if ($errors) {
-            $message .= '<br><b>Errors:</b> ' . html_escape(implode(' | ', array_slice($errors, 0, 10)));
+            $message .= '<br><b>Errors:</b> ' . esc(implode(' | ', array_slice($errors, 0, 10)));
         }
 
-        $this->session->set_flashdata('error', $message);
-        $this->session->set_flashdata('error_class', $failed > 0 ? 'alert-warning' : 'alert-success');
+        session()->setFlashdata('error', $message);
+        session()->setFlashdata('error_class', $failed > 0 ? 'alert-warning' : 'alert-success');
         return $this->downloadImportResult($exportRows);
     }
 
     public function edit($id = 0)
     {
-        $saving = $this->input->post('action') === 'save';
-        if ($saving) $this->db->trans_begin();
+        $saving = $this->masterPost('action') === 'save';
+        if ($saving) Database::connect()->transBegin();
         $order = $this->db->query(
             'SELECT * FROM order_waybills WHERE id = ? AND awb_status = ?' . ($saving ? ' FOR UPDATE' : ''),
             [(int) $id, 'Manifested']
-        )->row();
+        )->getRow();
         if (!$order) {
-            if ($saving) $this->db->trans_rollback();
-            show_404();
-            return;
+            if ($saving) {
+                Database::connect()->transRollback();
+                Database::connect()->resetTransStatus();
+            }
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
 
         $destination = $this->supportmodel->find('address', $order->customer_id);
@@ -278,7 +267,7 @@ class Weight_correction extends Secure
         $service = $this->supportmodel->find_col('service', 'name, mode', $order->service_id);
         $vendor = $this->supportmodel->find_col('vendor', 'name', $order->vendor_id);
         $previous = $this->db->where('lr_no', $order->lrnum)->order_by('id', 'DESC')
-            ->limit(1)->get('weight_correction')->row();
+            ->limit(1)->get('weight_correction')->getRow();
         $data = [
             'lr_no' => $order->lrnum, 'total_pkgs' => (int) $order->qty,
             'qty' => $order->count, 'ndiml' => $order->length ?: ($previous->ndiml ?? ''),
@@ -293,7 +282,7 @@ class Weight_correction extends Secure
         $preview = null;
         $revision = hash('sha256', serialize($order));
         $error = '';
-        $chargeOptions = $this->db->where('status', 1)->order_by('name')->get('charge')->result();
+        $chargeOptions = $this->db->where('status', 1)->order_by('name')->get('charge')->getResult();
         $chargeInputs = [];
         $extraInputs = [];
         $listed = [];
@@ -314,9 +303,9 @@ class Weight_correction extends Secure
             return !isset($listed[$charge->id]) && !isset($listedNames[strtoupper(trim($charge->name))]);
         });
         $available = array_column($chargeOptions, null, 'id');
-        if ($this->input->method() === 'post') {
+        if ($this->request->getMethod() === 'POST') {
             foreach (['total_pkgs', 'qty', 'ndiml', 'ndimb', 'ndimh', 'oripin', 'inv_val'] as $field) {
-                $data[$field] = trim((string) $this->input->post($field));
+                $data[$field] = trim((string) $this->masterPost($field));
             }
             $data['total_pkgs'] = (int) $data['total_pkgs'];
             $data['oripin'] = $this->optionalValue($data['oripin']);
@@ -330,7 +319,7 @@ class Weight_correction extends Secure
             $updatedCharges = $charges;
             $deltas = [];
             foreach ($charges as $key => $charge) {
-                $posted = $this->input->post('saved_charge')[$key] ?? [];
+                $posted = $this->masterPost('saved_charge')[$key] ?? [];
                 $apply = !empty($posted['apply']);
                 $amount = is_scalar($posted['amount'] ?? null) ? trim((string) $posted['amount']) : '';
                 $chargeInputs[$key] = ['apply' => $apply, 'amount' => $amount];
@@ -345,7 +334,7 @@ class Weight_correction extends Secure
                 $updatedCharges[$key]['amount'] = $newAmount;
                 $deltas[] = array_merge($charge, ['amount' => $newAmount - (float) ($charge['amount'] ?? 0)]);
             }
-            $extraInputs = (array) $this->input->post('extra_charge');
+            $extraInputs = (array) $this->masterPost('extra_charge');
             foreach ($extraInputs as $extra) {
                 $chargeId = (int) ($extra['id'] ?? 0);
                 $amount = is_scalar($extra['amount'] ?? null) ? trim((string) $extra['amount']) : '';
@@ -368,11 +357,10 @@ class Weight_correction extends Secure
             if ($error === '') {
                 $preview = $this->calculateCorrectedCharges($order, $correction, $deltas);
                 if ($updatedCharges) $preview['rate_modifier_charges'] = json_encode($updatedCharges);
-                if ($saving && $revision === $this->input->post('order_revision')) {
-                    if ($this->saveCorrection($order, $correction, $preview, 'Manual Edit') && $this->db->trans_status()) {
-                        $this->db->trans_commit();
-                        $this->session->set_flashdata('weight_correction_saved', 'Weight correction updated.');
-                        return redirect('admin/weight_correction/edit/' . (int) $order->id);
+                if ($saving && $revision === $this->masterPost('order_revision')) {
+                    if ($this->saveCorrection($order, $correction, $preview, 'Manual Edit') && Database::connect()->transStatus() && Database::connect()->transCommit()) {
+                        session()->setFlashdata('weight_correction_saved', 'Weight correction updated.');
+                        return $this->masterRedirect('admin/weight_correction/edit/' . (int) $order->id);
                     }
                     $error = 'Correction could not be saved.';
                 } elseif ($saving) {
@@ -380,14 +368,13 @@ class Weight_correction extends Secure
                 }
             }
         }
-        if ($saving) $this->db->trans_rollback();
-
-        $this->load->view('admin/header', ['page_title' => 'Edit Weight Correction']);
-        $this->load->view('admin/edit_weight_correction', compact(
+        if ($saving) { Database::connect()->transRollback(); Database::connect()->resetTransStatus(); }
+        $this->masterView('admin/header', ['page_title' => 'Edit Weight Correction']);
+        $this->masterView('admin/edit_weight_correction', compact(
             'order', 'data', 'charges', 'preview', 'revision', 'error', 'chargeOptions', 'chargeInputs', 'extraInputs',
             'customer', 'pickup', 'destination', 'service', 'vendor'
         ));
-        $this->load->view('admin/footer');
+        return $this->masterView('admin/footer');
     }
 
     private function saveCorrection($order, array $data, array $charges, $source)
@@ -415,19 +402,19 @@ class Weight_correction extends Secure
                 'login_id' => $order->login_id, 'amount' => -$difference,
                 'reason' => ($difference > 0 ? 'Debit' : 'Refund') . ' For Weight Correction of LR No : ' . $data['lr_no'],
                 'status' => 'Confirm', 'order_id' => $order->job_id,
-                'add_by' => $this->session->userdata('admin_user')->userName,
+                'add_by' => session()->get('admin_user')->userName,
                 'date' => date('Y-m-d H:i:s')
             ])) return false;
             $walletAdjustment = -$difference;
         }
         $existing = $this->db->select('id')->where('lr_no', $data['lr_no'])
-            ->order_by('id', 'DESC')->limit(1)->get('weight_correction')->row();
+            ->order_by('id', 'DESC')->limit(1)->get('weight_correction')->getRow();
         $saved = $existing
             ? $this->supportmodel->update('weight_correction', $data, $existing->id)
             : $this->supportmodel->insert('weight_correction', $data);
         if (!$saved) return false;
 
-        $this->load->library('ActivityLogger');
+        
         $before = array_intersect_key((array) $order, $orderData);
         $after = $orderData + [
             'lr_no' => $data['lr_no'], 'source' => $source,
@@ -435,12 +422,6 @@ class Weight_correction extends Secure
         ];
         if (!$this->activitylogger->log('Weight Correction', 'UPDATE', $order->id, $before, $after)) return false;
         return $existing ? 'updated' : 'inserted';
-    }
-
-    private function hasWeightCorrectionPermission()
-    {
-        return isset($GLOBALS['permission'])
-            && in_array('Weight Correction', $GLOBALS['permission'], TRUE);
     }
 
     private function calculateCorrectedCharges($order, $data, array $chargeDeltas = [])
@@ -779,38 +760,30 @@ class Weight_correction extends Secure
  
     private function importResponse($message, $class)
     {
-        $this->session->set_flashdata('error', $message);
-        $this->session->set_flashdata('error_class', $class);
-        return redirect('admin/weight_correction');
+        session()->setFlashdata('error', $message);
+        session()->setFlashdata('error_class', $class);
+        return $this->masterRedirect('admin/weight_correction');
     } 
 
     private function downloadImportResult($exportRows)
     {
-        $filename = 'Weight_Correction_Import_Result_' . date('Ymd_His') . '.csv';
-        $folder = FCPATH . 'uploads/weight_correction_report/';
-
-        if (!is_dir($folder) && !mkdir($folder, 0777, TRUE)) {
-            return $this->importResponse('Unable to create import report folder.', 'alert-danger');
-        }
-
-        $output = fopen($folder . $filename, 'w');
-        if (!$output) {
-            return $this->importResponse('Unable to create import result file.', 'alert-danger');
-        }
-
-        foreach ($exportRows as $exportRow) {
-            fputcsv($output, $exportRow);
-        }
+        $previous=session()->get('weight_correction_result');
+        if (is_string($previous)&&str_starts_with($previous,WRITEPATH.'weight_correction_')&&is_file($previous)) unlink($previous);
+        session()->remove('weight_correction_result');
+        $path=WRITEPATH.'weight_correction_'.bin2hex(random_bytes(12)).'.csv';
+        $output=fopen($path,'w');
+        if (!$output) return $this->importResponse('Unable to create import result file.','alert-danger');
+        foreach ($exportRows as $row) fputcsv($output,$row);
         fclose($output);
+        session()->set('weight_correction_result',$path);
+        session()->setFlashdata('weight_correction_auto_download',true);
+        return $this->masterRedirect('admin/weight_correction');
+    }
 
-        $fileUrl = base_url('uploads/weight_correction_report/' . $filename);
-        $redirectUrl = base_url('admin/weight_correction');
-        echo '<script>
-            window.location.href = ' . json_encode($fileUrl) . ';
-            setTimeout(function () {
-                window.location.href = ' . json_encode($redirectUrl) . ';
-            }, 2000);
-        </script>';
-        exit;
+    public function download_result()
+    {
+        $path=session()->get('weight_correction_result');
+        if (!is_string($path) || !str_starts_with($path,WRITEPATH.'weight_correction_') || !is_file($path)) return $this->response->setStatusCode(404)->setBody('Result file not available.');
+        return $this->response->download('Weight_Correction_Import_Result_'.date('Ymd_His').'.csv',file_get_contents($path));
     }
 }
