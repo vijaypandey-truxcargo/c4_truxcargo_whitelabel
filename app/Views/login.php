@@ -45,38 +45,38 @@
                     <div class="form-group">
                         <h6>Hello! let's get started</h6> 
                      </div>
-              <?php $error=$this->session->flashdata('error');
-                     $error_class=$this->session->flashdata('error_class');
+              <?php $error=session()->getFlashdata('error');
+                     $error_class=session()->getFlashdata('error_class');
                     if($error):?>
                    <div class=" <?= $error_class;?>">
                        <strong><?= $error;?></strong>
                    </div>
              <?php endif;?> 
-                <?php if($this->session->flashdata('login_warning')){ ?>
+                <?php if(session()->getFlashdata('login_warning')){ ?>
             
                     <div class="alert alert-warning">
-                        <?= $this->session->flashdata('login_warning'); ?>
+                        <?= session()->getFlashdata('login_warning'); ?>
                     </div>
             
                     <?php } ?>
                   <div class="userContent" ></div>
-              <?= form_open('login/insert',['autocomplete'=>'off'])?>
+              <?= form_open('login/insert',['autocomplete'=>'off'])?><?= csrf_field() ?>
               <div class="row">
                <div class="col-lg-12">
                   <div class="form-group mb-4">
                       <i class="fa fa-user"></i>
                       <input type="text" name="username" value="<?= set_value('username'); ?>" class="form-control login-input" placeholder="Username">
-                      <?= form_error('username',"<span class='alert-danger'>","</span>") ?>
+                      
                   </div>
                   </div>
                    <div class="col-lg-12">
                 <div class="form-group mb-1">
                     <i class="fa fa-lock"></i>
                       <div style="display:flex">
-                         <input type="password" id="password" name="password" value="<?= set_value('password'); ?>"  class="form-control login-input" placeholder="Password">
+                         <input type="password" id="password" name="password" value=""  class="form-control login-input" placeholder="Password">
                          <span toggle="#password-field" class="fa fa-fw fa-eye field_icon toggle-password" style="margin-top: 11px; margin-left: -27px;"></span>
                      </div>
-                     <?= form_error('password',"<span class='alert-danger'>","</span>") ?>
+                     
                  </div>
                  </div>
                  <div class="col-lg-12 mt-2 d-flex justify-content-between align-items-center">
@@ -86,9 +86,9 @@
                         <small> Keep me signed in</small>
                     </label>
                   </div>
-                     <a href="<?= base_url('login/forgot');?>" class="auth-link text-black" style="font-size: 14px">Forgot Password?</a>
+                     <a href="<?= site_url('login/forgot');?>" class="auth-link text-black" style="font-size: 14px">Forgot Password?</a>
                 </div> 
-                   <input type="hidden" name="continue_login" value="<?= $this->session->flashdata('login_warning') ? '1' : ''; ?>">  
+                   <input type="hidden" name="continue_login" value="<?= session()->getFlashdata('login_warning') ? '1' : ''; ?>">  
                 <div class="col-lg-12 mt-1 mb-2 mt-3">
                     <button type="submit" class="btn btn-primary btn-login lh-lg w-100">Login Now</button>
                      <h6 class="text-center mt-2">or</h6>
@@ -99,10 +99,10 @@
                <div class="mb-1">
                   <div class="row">
                       <div class="text-center col-lg-6">
-                        <a href="<?=base_url()?>login/with_otp" class="btn btn-outline-primary w-100"><i class="ti-facebook"></i> Login With OTP</a>
+                        <a href="<?= site_url('login/with_otp') ?>" class="btn btn-outline-primary w-100"><i class="ti-facebook"></i> Login With OTP</a>
                     </div>
                       <div class="text-center col-lg-6">
-                          <a href="<?=base_url()?>login/user_authentication">
+                          <a href="<?= site_url('login/user_authentication') ?>">
                               <button type="button" class="btn btn-outline-light btn-google w-100">
                                   <img class="gimg" src="<?= base_url('assets/images/google.png');?>">Sign in Google 
                               </button>
@@ -113,7 +113,7 @@
                 </div>
                 <hr>
                 <div class="text-center row">
-                    <div class="col-lg-12"> Don't have an account? <a href="<?= base_url();?>register/" style="color:#7939CC"><b>Register Now</b></a></div>
+                    <div class="col-lg-12"> Don't have an account? <a href="<?= site_url('register') ?>" style="color:#7939CC"><b>Register Now</b></a></div>
                 </div>
             </div>            
           </div>

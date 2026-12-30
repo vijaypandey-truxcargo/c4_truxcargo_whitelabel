@@ -17,7 +17,7 @@ function printDiv(divName) {
                <div class="wd-50 border-right">
                    <div class="wd-70 border-right pd-3 height-60">
                       
-                       <img src="<?= base_url("uploads/profile/{$this->wconfig->logo}");?>" style="height:55px">
+                       <img src="<?= base_url("uploads/profile/{$wconfig->logo}");?>" style="height:55px">
                        
                    </div>
                    <div class="wd-30 pd-l height-60"><span class="line-height-60">Date : <?= date('d/m/Y', strtotime($output['date']));?></span></div>
@@ -155,9 +155,9 @@ function printDiv(divName) {
                     </div>
                 </div>
                 <div class="wd-70 pd-3 border-right">
-                    <span class="line-height-15"><?= $this->wconfig->company;?>. REGISTERED OFFICE: <?= $this->wconfig->address;?></span><br>
-                    <span class="line-height-15">CONTACT NUMBER: +91 <?= $this->wconfig->phone;?>.   PAN: <?= $this->wconfig->pan;?></span><br>
-                    <span class="line-height-15">FOR TERMS & CONDITIONS, VISIT <?= $this->wconfig->website;?></span>
+                    <span class="line-height-15"><?= $wconfig->company;?>. REGISTERED OFFICE: <?= $wconfig->address;?></span><br>
+                    <span class="line-height-15">CONTACT NUMBER: +91 <?= $wconfig->phone;?>.   PAN: <?= $wconfig->pan;?></span><br>
+                    <span class="line-height-15">FOR TERMS & CONDITIONS, VISIT <?= $wconfig->website;?></span>
                 </div>
                 <div class="wd-30 pd-3"> <h3 class=" pull-right"><b> &nbsp; SHIPPER COPY</b></h3></div>
                 
@@ -170,7 +170,7 @@ function printDiv(divName) {
                <div class="wd-50 border-right">
                    <div class="wd-70 border-right pd-3 height-60">
                        
-                       <img src="<?= base_url("uploads/profile/{$this->wconfig->logo}");?>" style="height:55px"> 
+                       <img src="<?= base_url("uploads/profile/{$wconfig->logo}");?>" style="height:55px"> 
                    </div>
                    <div class="wd-30 pd-l height-60"><span class="line-height-60">Date : <?= date('d/m/Y', strtotime($output['date']));?></span></div>
                    <div class="wd-100 border-top pd-l pd-r pd-t border-bottom">
@@ -309,9 +309,9 @@ function printDiv(divName) {
                     </div>
                 </div>
                 <div class="wd-70 pd-3 border-right">
-                    <span class="line-height-15"><?= $this->wconfig->company;?>. REGISTERED OFFICE: <?= $this->wconfig->address;?></span><br>
-                    <span class="line-height-15">CONTACT NUMBER: +91 <?= $this->wconfig->phone;?>.   PAN: <?= $this->wconfig->pan;?></span><br>
-                    <span class="line-height-15">FOR TERMS & CONDITIONS, VISIT <?= $this->wconfig->website;?></span>
+                    <span class="line-height-15"><?= $wconfig->company;?>. REGISTERED OFFICE: <?= $wconfig->address;?></span><br>
+                    <span class="line-height-15">CONTACT NUMBER: +91 <?= $wconfig->phone;?>.   PAN: <?= $wconfig->pan;?></span><br>
+                    <span class="line-height-15">FOR TERMS & CONDITIONS, VISIT <?= $wconfig->website;?></span>
                 </div>
                 <div class="wd-30 pd-3"> <h3 class=" pull-right"><b> &nbsp; ORIGIN/ACCOUNTS COPY</b></h3></div>
                 
@@ -322,7 +322,7 @@ function printDiv(divName) {
           <div class="waybill" id="waybill" >
                <div class="wd-50 border-right">
                    <div class="wd-70 border-right pd-3 height-60">
-                        <img src="<?= base_url("uploads/profile/{$this->wconfig->logo}");?>" style="height:55px"> 
+                        <img src="<?= base_url("uploads/profile/{$wconfig->logo}");?>" style="height:55px"> 
                    </div>
                    <div class="wd-30 pd-l height-60"><span class="line-height-60">Date : <?= date('d/m/Y', strtotime($output['date']));?></span></div>
                    <div class="wd-100 border-top pd-l pd-r pd-t border-bottom">
@@ -461,9 +461,9 @@ function printDiv(divName) {
                     </div>
                 </div>
                 <div class="wd-70 pd-3 border-right">
-                    <span class="line-height-15"><?= $this->wconfig->company;?>. REGISTERED OFFICE: <?= $this->wconfig->address;?></span><br>
-                    <span class="line-height-15">CONTACT NUMBER: +91 <?= $this->wconfig->phone;?>.   PAN: <?= $this->wconfig->pan;?></span><br>
-                    <span class="line-height-15">FOR TERMS & CONDITIONS, VISIT <?= $this->wconfig->website;?></span>
+                    <span class="line-height-15"><?= $wconfig->company;?>. REGISTERED OFFICE: <?= $wconfig->address;?></span><br>
+                    <span class="line-height-15">CONTACT NUMBER: +91 <?= $wconfig->phone;?>.   PAN: <?= $wconfig->pan;?></span><br>
+                    <span class="line-height-15">FOR TERMS & CONDITIONS, VISIT <?= $wconfig->website;?></span>
                 </div>
                 <div class="wd-30 pd-3"> <h3 class=" pull-right"><b> &nbsp; REGULATORY COPY</b></h3></div>
                 
@@ -472,7 +472,7 @@ function printDiv(divName) {
            <div class="waybill" id="waybill" >
                <div class="wd-50 border-right">
                    <div class="wd-70 border-right pd-3 height-60">
-                        <img src="<?= base_url("uploads/profile/{$this->wconfig->logo}");?>" style="height:55px"> 
+                        <img src="<?= base_url("uploads/profile/{$wconfig->logo}");?>" style="height:55px"> 
                    </div>
                    <div class="wd-30 pd-l height-60"><span class="line-height-60">Date : <?= date('d/m/Y', strtotime($output['date']));?></span></div>
                    <div class="wd-100 border-top pd-l pd-r pd-t border-bottom">
@@ -611,9 +611,9 @@ function printDiv(divName) {
                     </div>
                 </div>
                 <div class="wd-70 pd-3 border-right">
-                    <span class="line-height-15"><?= $this->wconfig->company;?>. REGISTERED OFFICE: <?= $this->wconfig->address;?></span><br>
-                    <span class="line-height-15">CONTACT NUMBER: +91 <?= $this->wconfig->phone;?>.   PAN: <?= $this->wconfig->pan;?></span><br>
-                    <span class="line-height-15">FOR TERMS & CONDITIONS, VISIT <?= $this->wconfig->website;?></span>
+                    <span class="line-height-15"><?= $wconfig->company;?>. REGISTERED OFFICE: <?= $wconfig->address;?></span><br>
+                    <span class="line-height-15">CONTACT NUMBER: +91 <?= $wconfig->phone;?>.   PAN: <?= $wconfig->pan;?></span><br>
+                    <span class="line-height-15">FOR TERMS & CONDITIONS, VISIT <?= $wconfig->website;?></span>
                 </div>
                 <div class="wd-30 pd-3"> <h3 class=" pull-right"><b> &nbsp; LM POD COPY</b></h3></div>
                 
@@ -622,7 +622,7 @@ function printDiv(divName) {
             <div class="waybill" id="waybill" >
                <div class="wd-50 border-right">
                    <div class="wd-70 border-right pd-3 height-60">
-                        <img src="<?= base_url("uploads/profile/{$this->wconfig->logo}");?>" style="height:55px"> 
+                        <img src="<?= base_url("uploads/profile/{$wconfig->logo}");?>" style="height:55px"> 
                    </div>
                    <div class="wd-30 pd-l height-60"><span class="line-height-60">Date : <?= date('d/m/Y', strtotime($output['date']));?></span></div>
                    <div class="wd-100 border-top pd-l pd-r pd-t border-bottom">
@@ -761,9 +761,9 @@ function printDiv(divName) {
                     </div>
                 </div>
                 <div class="wd-70 pd-3 border-right">
-                    <span class="line-height-15"><?= $this->wconfig->company;?>. REGISTERED OFFICE: <?= $this->wconfig->address;?></span><br>
-                    <span class="line-height-15">CONTACT NUMBER: +91 <?= $this->wconfig->phone;?>.   PAN: <?= $this->wconfig->pan;?></span><br>
-                    <span class="line-height-15">FOR TERMS & CONDITIONS, VISIT <?= $this->wconfig->website;?></span>
+                    <span class="line-height-15"><?= $wconfig->company;?>. REGISTERED OFFICE: <?= $wconfig->address;?></span><br>
+                    <span class="line-height-15">CONTACT NUMBER: +91 <?= $wconfig->phone;?>.   PAN: <?= $wconfig->pan;?></span><br>
+                    <span class="line-height-15">FOR TERMS & CONDITIONS, VISIT <?= $wconfig->website;?></span>
                 </div>
                 <div class="wd-30 pd-3"> <h3 class=" pull-right"><b> &nbsp; RECIPIENT COPY</b></h3></div>
                 
@@ -774,7 +774,7 @@ function printDiv(divName) {
                <div class="wd-50 border-right">
                    <div class="wd-70 border-right pd-3 height-60">
                        
-                       <img src="<?= base_url("uploads/profile/{$this->wconfig->logo}");?>" style="height:55px"> 
+                       <img src="<?= base_url("uploads/profile/{$wconfig->logo}");?>" style="height:55px"> 
                    </div>
                    <div class="wd-30 pd-l height-60"><span class="line-height-60">Date : <?= date('d/m/Y', strtotime($output['date']));?></span></div>
                    <div class="wd-100 border-top pd-l pd-r pd-t border-bottom">
@@ -913,9 +913,9 @@ function printDiv(divName) {
                     </div>
                 </div>
                 <div class="wd-70 pd-3 border-right">
-                    <span class="line-height-15"><?= $this->wconfig->company;?>. REGISTERED OFFICE: <?= $this->wconfig->address;?></span><br>
-                    <span class="line-height-15">CONTACT NUMBER: +91 <?= $this->wconfig->phone;?>.   PAN: <?= $this->wconfig->pan;?></span><br>
-                    <span class="line-height-15">FOR TERMS & CONDITIONS, VISIT <?= $this->wconfig->website;?></span>
+                    <span class="line-height-15"><?= $wconfig->company;?>. REGISTERED OFFICE: <?= $wconfig->address;?></span><br>
+                    <span class="line-height-15">CONTACT NUMBER: +91 <?= $wconfig->phone;?>.   PAN: <?= $wconfig->pan;?></span><br>
+                    <span class="line-height-15">FOR TERMS & CONDITIONS, VISIT <?= $wconfig->website;?></span>
                 </div>
                 <div class="wd-30 pd-3"> <h3 class=" pull-right"><b> &nbsp; RTO COPY</b></h3></div>
                 

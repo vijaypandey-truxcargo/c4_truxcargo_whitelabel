@@ -7,7 +7,7 @@
                    <div class="" id='scl'>  <strong id='success'></strong></div>
                </div>
                 <div class="col-lg-7 offset-md-1">     
-                    <?= form_open('',['autocomplete'=>'off','id'=>'ship_form','name'=>'shipForm'])?>  
+                    <?= form_open('',['autocomplete'=>'off','id'=>'ship_form','name'=>'shipForm']) ?><?= csrf_field() ?>  
                            <table class="table no-border">                                
                                 <tr><td width=""><strong>New Password:</strong></td>
                                     <td><input type="password" name="password" id="password" value="<?= set_value('password')?>" class="form-control" required=""/>
@@ -44,7 +44,7 @@
         
       if(r1===1 && r6===1) {
             $.ajax({  
-                url:"<?php echo base_url() ?>index.php/dashboard/create_update",   
+                url:"<?= site_url('dashboard/create_update') ?>",   
                 method:"POST",  
                 data:new FormData(this),  
                 contentType: false,  
@@ -69,3 +69,4 @@
     });
 </script>
    
+<script>$(document).ajaxComplete(function(event,xhr){var token=xhr.getResponseHeader("X-CSRF-Token");if(token){csrfHash=token;$("input[name="+csrfName+"]").val(token);}});</script>

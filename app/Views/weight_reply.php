@@ -107,7 +107,7 @@
            else {document.getElementById("error1").innerHTML= "";
       
                 $.ajax({  
-                     url:"<?php echo base_url() ?>index.php/reconciliation/submit_reply",   
+                     url:"<?= site_url('reconciliation/submit_reply') ?>",   
                      method:"POST",  
                      data:new FormData(this),  
                      contentType: false,  
@@ -127,3 +127,4 @@
  });  
  </script>  
   
+<script>$(document).ajaxComplete(function(event,xhr){var token=xhr.getResponseHeader("X-CSRF-Token");if(token){csrfHash=token;$("input[name="+csrfName+"]").val(token);}});</script>

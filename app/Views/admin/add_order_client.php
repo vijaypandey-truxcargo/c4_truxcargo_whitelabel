@@ -1,5 +1,5 @@
-<style>#partner{ display: none} .card h4{color: #0076cb}</style>
-<div class="master-page clearfix">
+<style>#partner{ display: none} .card h4{color: #0076cb} .customer-booking .card{border:1px solid #8750e8;margin-bottom:2rem} .customer-booking .form-group{margin-bottom:1rem} .customer-booking .card-header{background:transparent} .customer-booking .text-right{text-align:right} .customer-booking .radio-item{display:inline-block;margin-right:2rem} .customer-booking .red{color:#c62828}</style>
+<div class="<?= !empty($customerBooking) ? 'content-inner container-fluid customer-booking' : 'master-page' ?> clearfix">
    <div class="col-md-12 graphs">
       <div class="xs">
         <h3 class="pull-left">Add B2B Order</h3>        
@@ -22,7 +22,7 @@
                                          <select class="form-control" name="client_id" id="customer_id" required>
                                             <option value="">Select Client</option>
                                             <?php foreach($customer_list as $cus_details){ ?>
-                                                <option value="<?php echo  $cus_details->id; ?>">
+                                                <option value="<?php echo  $cus_details->id; ?>" <?= !empty($customerBooking)?'selected':'' ?>>
                                                     <?= esc($cus_details->first.' '.$cus_details->last.' - '.$cus_details->code) ?>
                                                 </option>
                                             <?php } ?>
@@ -136,11 +136,11 @@ $(document).ready(function(){
  var i=1;
  $('#add1').click(function(){
  i++;
- $('#box-ship').append('<div class="row" id="row'+i+'"><div class="col-lg-7"><div class="form-group"><input  name="order_id[]" type="text" placeholder="Client Reference ID/Order ID" class="form-control" id="order_id'+i+'" required="required"><span id="oerror'+i+'" class="red"></span> </div></div><div class="col-lg-4"><div class="form-group"><input  name="qty[]" id="qty'+i+'"  onkeyup="checkInput(this);getBoxtotal('+i+')" type="text" placeholder="qty" class="qty form-control" required="required"></div></div><div class="col-lg-1" style="padding:0"><div class="form-group"><button class="btn btn-default btn_remove1" style="padding:7px" id="'+i+'" ><i class="fa fa-minus"></i></button></div></div></div>');
+ $('#box-ship').append('<div class="row" id="row'+i+'"><div class="col-lg-7"><div class="form-group"><input  name="order_id[]" type="text" placeholder="Client Reference ID/Order ID" class="form-control" id="order_id'+i+'" required="required"><span id="oerror'+i+'" class="red"></span> </div></div><div class="col-lg-4"><div class="form-group"><input  name="qty[]" id="qty'+i+'"  onkeyup="checkInput(this);getBoxtotal('+i+')" type="text" placeholder="qty" class="qty form-control" required="required"></div></div><div class="col-lg-1" style="padding:0"><div class="form-group"><button type="button" class="btn btn-default btn_remove1" style="padding:7px" id="'+i+'" ><i class="fa fa-minus"></i></button></div></div></div>');
 	});
         $(document).on('click', '.btn_remove1', function(){
 		var button_id = $(this).attr("id"); 
-		$('#row'+button_id+'').remove();
+		$(this).closest('.row').remove();
                 var sum = 0;
                 $(".qty").each(function(){ sum += +$(this).val(); });	
          document.getElementById("box").innerHTML = sum;
@@ -206,11 +206,11 @@ $(document).ready(function(){
  var i=1;
  $('#add2').click(function(){
  i++;
- $('#dimension').append('<div class="row" id="row'+i+'"><div class="col-lg-2"><div class="form-group"><input name="weight[]" type="text" placeholder="Weight" class="form-control" id="weight'+i+'" required="required"><span id="wqerror'+i+'" class="red"></span> </div></div><div class="col-lg-2"><div class="form-group"><input onkeyup="checkInput(this);getCounttotal('+i+')"  name="count[]" type="text" placeholder="Qty" class="count form-control" id="count'+i+'" required="required"><span id="cqerror'+i+'" class="red"></span> </div></div><div class="col-lg-2"><div class="form-group"><input  name="length[]" id="length'+i+'"  onkeyup="checkInput(this);" type="text" placeholder="Length" class=" form-control" required="required"></div></div><div class="col-lg-3"><div class="form-group"><input  name="width[]" id="width'+i+'"  onkeyup="checkInput(this);" type="text" placeholder="Width" class=" form-control" required="required"></div></div><div class="col-lg-2"><div class="form-group"><input  name="height[]" id="height'+i+'"  onkeyup="checkInput(this);" type="text" placeholder="Height" class=" form-control" required="required"></div></div><div class="col-lg-1" style="padding:0"><div class="form-group"><button class="btn btn-default btn_remove2" style="padding:7px" id="'+i+'" ><i class="fa fa-minus"></i></button></div></div></div>');
+ $('#dimension').append('<div class="row" id="row'+i+'"><div class="col-lg-2"><div class="form-group"><input name="weight[]" type="text" placeholder="Weight" class="form-control" id="weight'+i+'" required="required"><span id="wqerror'+i+'" class="red"></span> </div></div><div class="col-lg-2"><div class="form-group"><input onkeyup="checkInput(this);getCounttotal('+i+')"  name="count[]" type="text" placeholder="Qty" class="count form-control" id="count'+i+'" required="required"><span id="cqerror'+i+'" class="red"></span> </div></div><div class="col-lg-2"><div class="form-group"><input  name="length[]" id="length'+i+'"  onkeyup="checkInput(this);" type="text" placeholder="Length" class=" form-control" required="required"></div></div><div class="col-lg-3"><div class="form-group"><input  name="width[]" id="width'+i+'"  onkeyup="checkInput(this);" type="text" placeholder="Width" class=" form-control" required="required"></div></div><div class="col-lg-2"><div class="form-group"><input  name="height[]" id="height'+i+'"  onkeyup="checkInput(this);" type="text" placeholder="Height" class=" form-control" required="required"></div></div><div class="col-lg-1" style="padding:0"><div class="form-group"><button type="button" class="btn btn-default btn_remove2" style="padding:7px" id="'+i+'" ><i class="fa fa-minus"></i></button></div></div></div>');
 	});
         $(document).on('click', '.btn_remove2', function(){
 		var button_id = $(this).attr("id"); 
-		$('#row'+button_id+'').remove();
+		$(this).closest('.row').remove();
                 var sum = 0;
                 $(".qty").each(function(){ sum += +$(this).val(); });	
          document.getElementById("box").innerHTML = sum;
@@ -314,11 +314,11 @@ $(document).ready(function(){
  var i=1;
  $('#add').click(function(){
  i++;
- $('#pay-invoice').append('<div class="row" id="row'+i+'"><div class="col-lg-4"><div class="form-group"><input  name="ewaybill[]" type="text" placeholder="ewaybill" class="form-control" id="ewaybill'+i+'"><span id="eerror'+i+'" class="red"></span> </div></div><div class="col-lg-3"><div class="form-group"><input  name="n_value[]" id="n_value'+i+'"  onkeyup="checkInput(this);getSubtotal('+i+')" type="text" placeholder="Amount" class="amt form-control" required="required"></div></div><div class="col-lg-3"><div class="form-group"><input type="text" name="inv[]" id="inv'+i+'" placeholder="Invoice No." class="form-control" required="required"></div></div><div class="col-lg-2"><div class="form-group"><button class="btn btn-default btn_remove" id="'+i+'" ><i class="fa fa-minus"></i></button></div></div></div>');
+ $('#pay-invoice').append('<div class="row" id="row'+i+'"><div class="col-lg-4"><div class="form-group"><input  name="ewaybill[]" type="text" placeholder="ewaybill" class="form-control" id="ewaybill'+i+'"><span id="eerror'+i+'" class="red"></span> </div></div><div class="col-lg-3"><div class="form-group"><input  name="n_value[]" id="n_value'+i+'"  onkeyup="checkInput(this);getSubtotal('+i+')" type="text" placeholder="Amount" class="amt form-control" required="required"></div></div><div class="col-lg-3"><div class="form-group"><input type="text" name="inv[]" id="inv'+i+'" placeholder="Invoice No." class="form-control" required="required"></div></div><div class="col-lg-2"><div class="form-group"><button type="button" class="btn btn-default btn_remove" id="'+i+'" ><i class="fa fa-minus"></i></button></div></div></div>');
 	});
         $(document).on('click', '.btn_remove', function(){
 		var button_id = $(this).attr("id"); 
-		$('#row'+button_id+'').remove();
+		$(this).closest('.row').remove();
                 var sum = 0;
                 $(".amt").each(function(){ sum += +$(this).val(); });	
          document.getElementById("total").innerHTML = sum;
@@ -434,7 +434,7 @@ $(document).ready(function(){
                 <h4 class="modal-title"><strong>Add New Address</strong></h4>
                 
             </div>
-            <span id="client_select_error"></h5>
+            <span id="client_select_error"></span>
                     <form autocomplete="off" id="upload_form" name = "myForm"  method="post">
                         <input type="hidden" value="" name="login_id" id="login_id_chk">
                         <input type="hidden" name="<?= csrf_token();?>" value="<?= csrf_hash();?>" />
@@ -573,7 +573,7 @@ $(document).ready(function(){
           else {document.getElementById("error1").innerHTML= "";
       
                 $.ajax({  
-                     url:"<?= site_url('admin/order/client_add_address') ?>",   
+                     url:"<?= site_url(($bookingPrefix??'admin/order').'/client_add_address') ?>",   
                      method:"POST",  
                      data:new FormData(this),  
                      contentType: false,  
@@ -585,9 +585,12 @@ $(document).ready(function(){
                       }, 
                      success:function(data){ 
                          $('#loader').css('display', 'none');
-                         $('.modal-backdrop').removeClass( "show modal-backdrop" );
                          document.getElementById("store_result").innerHTML= data;
-                     }  
+                     },
+                     error:function(){
+                         $('#error1').text('Unable to save address. Please try again.');
+                         $('#address').modal('show');
+                     }
                 });  
            }  
       });  
@@ -603,7 +606,7 @@ $(document).ready(function(){
       }
       else{
         $.ajax({  
-                url:"<?= site_url('admin/order/client_search_address') ?>",   
+                url:"<?= site_url(($bookingPrefix??'admin/order').'/client_search_address') ?>",   
                 method:"POST",  
                 data:{[csrfName]: csrfHash,code:code,search:search,login_id:login_id}, 
                 beforeSend: function() {
@@ -699,7 +702,7 @@ $(document).ready(function(){
        if(s===1 && s1===1 && s2===1 && s3===1 && s4===1 && s5===1 && s6===1 && s7===1 && s8===1 && s9===1 && s10===1 && s11===1 && s12===1 && s13===1 && s14===1 && s15===1) {
                
                $.ajax({  
-                     url:"<?= site_url('admin/order/client_save_order') ?>",   
+                     url:"<?= site_url(($bookingPrefix??'admin/order').'/client_save_order') ?>",   
                      method:"POST",  
                      data:new FormData(this),  
                      contentType: false,  
@@ -711,8 +714,8 @@ $(document).ready(function(){
                       }, 
                      success:function(data){ 
                          $('#loader').css('display', 'none');
-                         $('#success').modal('toggle');
                          document.getElementById("success-body").innerHTML= data;
+                         $('#success').modal('show');
                      }, error:function(){ alert('Unable to complete booking. Check shipment status before retrying.'); },
                      complete:function(){ $('#loader').hide(); $('#ship_form input[type=submit]').prop('disabled',false); }
                 });  
@@ -733,7 +736,7 @@ $(document).ready(function(){
          document.getElementById("pinerror").innerHTML= "";
           $.ajax({
                 type: "POST",
-                url: '<?= site_url('admin/order/add_order_state') ?>',
+                url: '<?= site_url(($bookingPrefix??'admin/order').'/add_order_state') ?>',
                 data: {[csrfName]: csrfHash,pincode:pin},
                 dataType: 'json',
                 success:function(data) { 
@@ -765,7 +768,7 @@ $(document).ready(function(){
         $('#login_id_chk').val(cus_id);
         if(cus_id != ''){
             $.ajax({
-                url: '<?= site_url('admin/order/serach_pickup') ?>',
+                url: '<?= site_url(($bookingPrefix??'admin/order').'/serach_pickup') ?>',
                 type: "POST",
                 data: {cus_id: cus_id,[csrfName]: csrfHash},
                 success: function(data){
@@ -773,7 +776,7 @@ $(document).ready(function(){
                 }
             });
         } else {
-            $('#cus_id').html('<option value="" label="Pickup Point"></option>');
+            $('#pickup').html('<option value="" label="Pickup Point"></option>');
         }
     });
 
@@ -802,7 +805,13 @@ $(document).ready(function(){
    
 <script>
 $(function(){
-    $('#customer_id, #pickup').select2({width:'100%'});
+    if ($.fn.select2) $('#customer_id, #pickup').select2({width:'100%'});
+    <?php if(!empty($customerBooking)): ?>
+    $(document).on('click', '.customer-booking [data-dismiss="modal"]', function(){
+        $(this).closest('.modal').modal('hide');
+    });
+    $('#customer_id').trigger('change');
+    <?php endif; ?>
     $(document).ajaxComplete(function(event,xhr){
         var token=xhr.getResponseHeader('X-CSRF-Token');
         if(token){
@@ -816,7 +825,7 @@ $(function(){
 
 <script>
 $(function(){
-    $('#service_id').select2({width:'100%'});
+    if($.fn.select2) $('#service_id').select2({width:'100%'});
     $('#service_id').on('change',function(){
         var dtdc=$(this).find(':selected').attr('data-dtdc')==='1';
         $('#dtdc-product-field').toggle(dtdc);

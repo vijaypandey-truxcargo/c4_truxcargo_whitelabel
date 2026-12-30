@@ -37,13 +37,13 @@
             <h2 style="color: #7939CC">Pricing</h2>
         </div>
         <div>
-            <a class="btn btn-primary float-right rounded-pill" href="<?= base_url('plans/compare');?>"> <i class="fa fa-calculator"></i> Compare Pricing</a>
+            <a class="btn btn-primary float-right rounded-pill" href="<?= site_url('plans/compare');?>"> <i class="fa fa-calculator"></i> Compare Pricing</a>
         </div>
     </div>
      <div class="col-lg-12">                 
-          <?php if($this->session->flashdata('error')):?>
-            <div class="alert alert-dismissible <?= $this->session->flashdata('error_class');?>" style="font-size: 19px">
-                <strong><?= $this->session->flashdata('error');?></strong>
+          <?php if(session()->getFlashdata('error')):?>
+            <div class="alert alert-dismissible <?= session()->getFlashdata('error_class');?>" style="font-size: 19px">
+                <strong><?= session()->getFlashdata('error');?></strong>
             </div>
           <?php endif;?>
      </div>
@@ -64,7 +64,7 @@
                     if(empty($plan)){echo '<button class="btn btn-success btn-green-gradient" >Activated </button>';}
                     else{ echo '<button class="btn btn-primary button">Activate</button>'; }?>
                     <div class="pricing_explore">
-                        <a href="<?= base_url('plans/view/Free');?>" class="btn btn-light w-75 rounded-pill lh-lg" style="color: #546CFF; box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);">
+                        <a href="<?= site_url('plans/view/Free');?>" class="btn btn-light w-75 rounded-pill lh-lg" style="color: #546CFF; box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);">
                                 Explore <i class="fa-solid fa-arrow-right fa-fade"></i>
                         </a>
                     </div>
@@ -89,7 +89,7 @@
                              <p>Expire On : <?= date('d-M-Y', strtotime($expire));?></p>
                           </div>  
                         <?php } else { ?>
-                          <a href="<?= base_url('plans/view/Startup');?>" class="btn btn-light w-75 rounded-pill lh-lg" style="color: #632583; box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);">
+                          <a href="<?= site_url('plans/view/Startup');?>" class="btn btn-light w-75 rounded-pill lh-lg" style="color: #632583; box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);">
                                 Explore <i class="fa-solid fa-arrow-right fa-fade"></i></a>
                         <?php } ?>
                     </div>
@@ -114,7 +114,7 @@
                                 <p>Expire On : <?= date('d-M-Y', strtotime($expire));?></p>
                             </div>
                         <?php } else { ?> 
-                         <a href="<?= base_url('plans/view/SME');?>" class="btn btn-light w-75 rounded-pill lh-lg" style="color: #4656A3; box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);">
+                         <a href="<?= site_url('plans/view/SME');?>" class="btn btn-light w-75 rounded-pill lh-lg" style="color: #4656A3; box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);">
                                 Explore <i class="fa-solid fa-arrow-right fa-fade"></i>
                          </a>
                         <?php } ?> 
@@ -143,7 +143,7 @@
                                     <p>Expire On : <?= date('d-M-Y', strtotime($expire));?></p>
                                      </div>
                                    <?php } else { ?>
-                        <a href="<?= base_url('plans/view/Enterprise');?>" class="btn btn-light w-75 rounded-pill lh-lg" style="color: #BC3C43; box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);">
+                        <a href="<?= site_url('plans/view/Enterprise');?>" class="btn btn-light w-75 rounded-pill lh-lg" style="color: #BC3C43; box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);">
                             Explore <i class="fa-solid fa-arrow-right fa-fade"></i>
                         </a>
                          <?php } ?>
@@ -192,11 +192,11 @@
                         <?php $base = $charge(''); $bmin = $min('');?>
                         <ul>
                             <li class="mt-1 rounded-pill" style="background: #546CFF; color: #fff; border-radius: 5px; padding: 5px; line-height: initial"> Standard</li>
-                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= $base->docket;?></li>
-                            <li> <?= $base->fsc;?>%</li>
-                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= $bmin->amount?></li>
-                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= explode(',',$base->oda)[0];?>/Kg</li>
-                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= explode(',',$base->abc)[1];?></li>
+                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= ($base->docket??'NA');?></li>
+                            <li> <?= ($base->fsc??'NA');?>%</li>
+                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= ($bmin->amount??'NA')?></li>
+                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= (explode(',',(string)($base->oda??''))[0]?:'NA');?>/Kg</li>
+                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= (explode(',',(string)($base->abc??''))[1]??'NA');?></li>
                             <li><i class="fa-solid fa-circle-xmark"></i></li>
                             <li><i class="fa-solid fa-circle-xmark"></i></li>
                             <li><i class="fa-solid fa-circle-xmark"></i></li>
@@ -217,11 +217,11 @@
                         </div>
                         <ul> <?php $base = $charge(' Startup'); $bmin = $min(' Startup');?>
                             <li class="mt-1 rounded-pill" style="background: #632583;; color: #fff; border-radius: 5px; padding: 5px; line-height: initial">Upto 20% off</li>
-                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= $base->docket;?></li>
-                            <li> <?= $base->fsc;?>%</li>
-                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= $bmin->amount?></li>
-                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= explode(',',$base->oda)[0];?>/Kg</li>
-                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= explode(',',$base->abc)[1];?></li>
+                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= ($base->docket??'NA');?></li>
+                            <li> <?= ($base->fsc??'NA');?>%</li>
+                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= ($bmin->amount??'NA')?></li>
+                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= (explode(',',(string)($base->oda??''))[0]?:'NA');?>/Kg</li>
+                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= (explode(',',(string)($base->abc??''))[1]??'NA');?></li>
                             <li>1 Ecommerce Channel</li>
                             <li><i class="fa-solid fa-circle-check"></i></li>
                             <li>Chat & Email Support</li>
@@ -243,11 +243,11 @@
                         <?php $base = $charge(' Small Business'); $bmin = $min(' Small Business');?>
                         <ul>
                             <li class="mt-1 rounded-pill" style="background: #4656A3;; color: #fff; border-radius: 5px; padding: 5px; line-height: initial"> Upto 30% off</li>
-                           <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= $base->docket;?></li>
-                            <li> <?= $base->fsc;?>%</li>
-                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= $bmin->amount?></li>
-                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= explode(',',$base->oda)[0];?>/Kg</li>
-                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= explode(',',$base->abc)[1];?></li>
+                           <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= ($base->docket??'NA');?></li>
+                            <li> <?= ($base->fsc??'NA');?>%</li>
+                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= ($bmin->amount??'NA')?></li>
+                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= (explode(',',(string)($base->oda??''))[0]?:'NA');?>/Kg</li>
+                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= (explode(',',(string)($base->abc??''))[1]??'NA');?></li>
                             <li>2-3 Ecomm. Channel</li>
                             <li><i class="fa-solid fa-circle-check"></i></li>
                             <li>Chat & Email Support</li>
@@ -270,11 +270,11 @@
                         <?php $base = $charge(' Enterprise'); $bmin = $min(' Enterprise');?>
                         <ul>
                             <li class="mt-1 rounded-pill" style="background: #BC3C43;; color: #fff; border-radius: 5px; padding: 5px; line-height: initial"> Upto 40% Off</li>
-                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= $base->docket;?></li>
-                            <li> <?= $base->fsc;?>%</li>
-                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= $bmin->amount?></li>
-                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= explode(',',$base->oda)[0];?>/Kg</li>
-                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= explode(',',$base->abc)[1];?></li>
+                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= ($base->docket??'NA');?></li>
+                            <li> <?= ($base->fsc??'NA');?>%</li>
+                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= ($bmin->amount??'NA')?></li>
+                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= (explode(',',(string)($base->oda??''))[0]?:'NA');?>/Kg</li>
+                            <li> <small><i class="fa-solid fa-indian-rupee-sign"></i></small> <?= (explode(',',(string)($base->abc??''))[1]??'NA');?></li>
                             
                             <li>Customized Integrations</li>
                             <li><i class="fa-solid fa-circle-check"></i></li>
@@ -504,7 +504,7 @@
     <script>         
        function confirm(plan){ 
             $.ajax({ 
-                url:"<?php echo base_url()?>index.php/plans/plan_request", 
+                url:"<?= site_url('plans/plan_request') ?>", 
                 method:"POST",  
                 data: {[csrfName]: csrfHash,plan:plan},
                 beforeSend: function() { $('#loader').css('display', 'block'); }, 
@@ -527,7 +527,7 @@
         if(buy==='Wallet'){
              $.ajax({
                 type: "POST",
-                url:"<?php echo base_url()?>index.php/plans/add",   
+                url:"<?= site_url('plans/add') ?>",   
                 data: {[csrfName]: csrfHash,amount:totalAmount,plan:plan,coupon:coupon},
                 async: false,
                 beforeSend: function() { $('#loader').css('display', 'block'); }, 
@@ -540,23 +540,23 @@
              });   
         }
         else{
-            var amt =  parseFloat(totalAmount) + parseFloat(totalAmount*<?= $this->user->gstpercentage;?>/100);
+            var amt =  parseFloat(totalAmount) + parseFloat(totalAmount*<?= $user->gstpercentage;?>/100);
             var tAmount = amt;   
             var per = coupon.replace(/[A-Za-z$-%]/g, "");
              
-            if(isNumeric(per) && coupon.includes("<?= $this->wconfig->plan;?>",) && coupon.includes("%") && per<=50){  tAmount = amt-amt*per/100;  }
+            if(isNumeric(per) && coupon.includes("<?= $wconfig->plan;?>",) && coupon.includes("%") && per<=50){  tAmount = amt-amt*per/100;  }
             $.ajax({ 
-               url:"<?php echo base_url()?>index.php/plans/order_request",   
+               url:"<?= site_url('plans/order_request') ?>",   
                method:"POST",  
                data: {[csrfName]: csrfHash,amount:amt,coupon:coupon}, 
                success:function(data){
                var options = {
-                "key": "<?= $this->wconfig->razar_key;?>",
+                "key": "<?= $wconfig->razar_key;?>",
                 "amount": tAmount*100, // 2000 paise = INR 20
-                "name": "<?= $this->wconfig->company;?>",
+                "name": "<?= $wconfig->company;?>",
                 "order_id": data,
                 "description": " Subscription Of "+plan+" Plan",
-                "image": "<?= base_url('uploads/profile/').$this->wconfig->logo;?>",
+                "image": "<?= base_url('uploads/profile/').$wconfig->logo;?>",
                 "handler": function (response){
                   $.ajax({
                     url: SITEURL+'plans/pay',
@@ -586,7 +586,7 @@
         var totalAmount = document.getElementById("amount").value;
         var per = coupan.replace(/[A-Za-z$-%]/g, "");
         
-        if(isNumeric(per) && coupan.includes("<?= $this->wconfig->plan;?>",) && coupan.includes("%")  && per<=50){
+        if(isNumeric(per) && coupan.includes("<?= $wconfig->plan;?>",) && coupan.includes("%")  && per<=50){
             var newAmt = totalAmount-totalAmount*per/100; 
              document.getElementById("error3").innerHTML= '<font style="color: green;">Coupon Code is successfully Applied</font><p> Plan amount : <span style="text-decoration: line-through;"> <i class="fa fa-inr"></i> '+totalAmount+'</span> <i class="fa fa-inr"></i> '+newAmt+' + GST </p>'; 
         }
@@ -599,3 +599,4 @@ function isNumeric(value) {
     return /^\d+$/.test(value);
 }
    </script>
+<script>$(document).ajaxComplete(function(event,xhr){var token=xhr.getResponseHeader("X-CSRF-Token");if(token){csrfHash=token;$("input[name="+csrfName+"]").val(token);}});</script>

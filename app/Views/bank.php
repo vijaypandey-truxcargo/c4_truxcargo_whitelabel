@@ -21,11 +21,11 @@
                         <div class="card-body">
                             <div class="mb-3">
                                 <strong>Bank Account Number :</strong>
-                                <span class="ms-3"><?= html_escape($account_number);?></span>
+                                <span class="ms-3"><?= esc($account_number);?></span>
                             </div>
                             <div class="mb-3">
                                 <strong>Bank IFSC Code :</strong>
-                                <span class="ms-3"><?= html_escape($ifsc_code);?></span> 
+                                <span class="ms-3"><?= esc($ifsc_code);?></span> 
                             </div>
                         </div>
                     </div>
@@ -34,3 +34,5 @@
         </div>
     </div>
 </div>
+
+<script>$(document).ajaxComplete(function(event,xhr){var token=xhr.getResponseHeader("X-CSRF-Token");if(token){csrfHash=token;$("input[name="+csrfName+"]").val(token);}});</script>

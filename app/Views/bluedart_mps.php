@@ -1,4 +1,4 @@
-<?php $this->load->helper('mps');
+<?php helper('mps');
       if($page=='md3'){ $wd= 4; $ht =2.5; $style = 'style="min-height:75px;max-height:85px;"';}
       else if($page=='sm3'){ $wd= 4; $ht =2; $style = 'style="min-height:70px;max-height:70px;"';}
 ?>  
@@ -127,13 +127,13 @@ thead, tbody, tfoot, tr, td, th { white-space: inherit}
                                     <tbody>
                                         <tr>
                                             <td class=" mp text-right" width="100%" colspan="2">
-                                                <p style="font-size: 15px; font-weight: 700;margin: 0"> <?= html_escape($mode); ?></p>
+                                                <p style="font-size: 15px; font-weight: 700;margin: 0"> <?= esc($mode); ?></p>
                                             </td>                                            
                                         </tr>
                                          <tr>
                                             <td align="center" colspan="2">
                                                 <div style="padding: 0px; overflow: hidden; width:250px;">
-                                                   <img alt="<?= html_escape($waybill); ?>" src="<?= mps_barcode_data_uri($waybill); ?>" style="max-width:100%;height:auto;"/>
+                                                   <img alt="<?= esc($waybill); ?>" src="<?= mps_barcode_data_uri($waybill); ?>" style="max-width:100%;height:auto;"/>
                                                 </div>
                                             </td>
                                         </tr>
@@ -142,7 +142,7 @@ thead, tbody, tfoot, tr, td, th { white-space: inherit}
                                                  <strong>MPS :</strong>
                                             </td>
                                             <td align="center" width="70%">
-                                                <strong><?= html_escape($waybill); ?></strong>
+                                                <strong><?= esc($waybill); ?></strong>
                                             </td>
                                         </tr>
                                         <tr>
@@ -150,7 +150,7 @@ thead, tbody, tfoot, tr, td, th { white-space: inherit}
                                                  <strong>Ref no :</strong>
                                             </td>
                                             <td  align="center" width="70%">
-                                                <strong><?= html_escape($order->order_id); ?></strong>
+                                                <strong><?= esc($order->order_id); ?></strong>
                                             </td>
                                         </tr>
                                         <tr>
@@ -166,7 +166,7 @@ thead, tbody, tfoot, tr, td, th { white-space: inherit}
                                                  <strong>Rout :</strong>
                                             </td>
                                             <td  align="center" width="70%">
-                                                <strong><?= html_escape(($pickup->city ?? '').' TO '.($address->city ?? '')); ?></strong>
+                                                <strong><?= esc(($pickup->city ?? '').' TO '.($address->city ?? '')); ?></strong>
                                             </td>
                                         </tr>
                                     </tbody>

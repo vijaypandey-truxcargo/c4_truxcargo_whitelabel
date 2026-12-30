@@ -64,10 +64,10 @@ function printDiv(divName) {
                       <div class="clearfix"></div>
                       <div class="col-lg-7">
                           <p class="mt-1"><b>From</b><br>
-                              <?= $this->user->company;?><br>
+                              <?= $user->company;?><br>
                               <?= $pickup->address;?>, <?= $pickup->city;?>, <?= $pickup->state;?> <?= $pickup->pincode;?><br>
                               Contact No :<?= $pickup->phone;?><br>
-                              GST No :<?php if(empty($order->seller_gst_tin)){ echo $this->user->gst;} else { echo $order->seller_gst_tin;}?>
+                              GST No :<?php if(empty($order->seller_gst_tin)){ echo $user->gst;} else { echo $order->seller_gst_tin;}?>
                           </p>
                           <p>
                               <br>

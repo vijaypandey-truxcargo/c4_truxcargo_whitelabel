@@ -16,9 +16,9 @@
 <body>
     <main>
         <h1>Label unavailable</h1>
-        <p>LR No: <strong><?= html_escape($lrnum); ?></strong></p>
+        <p>LR No: <strong><?= esc($lrnum); ?></strong></p>
         <p>DTDC could not provide the selected label for this shipment. Please try another label format or try again later.</p>
-        <a href="<?= html_escape(base_url('all/')); ?>">Back to Orders</a>
+        <a href="<?= esc(base_url('all/')); ?>">Back to Orders</a>
     </main>
 </body>
 </html>

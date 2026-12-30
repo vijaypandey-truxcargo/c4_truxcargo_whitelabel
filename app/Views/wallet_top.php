@@ -69,7 +69,7 @@
             </div>
         </div>
         <div class="rewards_wrapper mt-3">
-            <a href="<?= base_url('wallet/reward')?>" class="w-100">
+            <a href="<?= site_url('wallet/reward')?>" class="w-100">
                 <div class="rewards_bg flex-wrap flex-lg-nowrap">
                             <div>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="45" height="44" viewBox="0 0 65 64"
@@ -175,15 +175,14 @@
          <h3 class="card-title">Wallet  Details</h3>
      </div>
      <div class="justify-content-end d-flex"> 
-            <?= form_open('wallet/report',['target'=>'_blank'])?>
-                <input type="hidden" name="condition" value="<?= $condition;?>">
-                <button class="btn btn-primary rounded-pill" type="submit"><i class="fa fa-download"></i> Report</button>
+            <?= form_open('wallet/report',['target'=>'_blank']) ?><?= csrf_field() ?>
+                                <button class="btn btn-primary rounded-pill" type="submit"><i class="fa fa-download"></i> Report</button>
             <?= form_close();?>
         </div>
  </div>
 <div class="row mt-5">
     <div class="col-lg-12">
-            <?php $error=$this->session->flashdata('error');  $error_class=$this->session->flashdata('error_class');    if($error):?>
+            <?php $error=session()->getFlashdata('error');  $error_class=session()->getFlashdata('error_class');    if($error):?>
                 <div class="alert alert-dismissible <?= $error_class;?>"><strong><?= $error;?></strong> </div>
             <?php endif;?>    
     </div>
@@ -192,47 +191,47 @@
             <div class="card" style="border: none; background: none;margin-bottom: 0" >
                 <div class="gradient-wallet-recharge">
                     <div class="justify-content-between">
-                      <?= form_open('wallet/index/'.$this->uri->segment(3),['class'=>'row','id'=>"fsearch"]);?>
+                      <?= form_open('wallet/index/'.($mode??''),['class'=>'row','id'=>"fsearch"]) ?><?= csrf_field() ?>
                         <div class="col-lg-3">  
                             <p class="form-group">
-                                <input type="text" name="search" value="<?= $this->session->userdata('search');?>" placeholder="Search By Particulars" class="form-control ">                   
+                                <input type="text" name="search" value="<?= ($filters['search']??'');?>" placeholder="Search By Particulars" class="form-control ">                   
                             </p> 
                         </div>
                         <div class="col-lg-3">  
                           <p class="form-group">
                          <select class="form-control form-select" name="type" id="type">
-                          <option value="All" <?php if($this->session->userdata('type')=='All'){echo 'selected="selected"';}?>>All Types</option>
-                          <option value="deduction" <?php if($this->session->userdata('type')=='index'){echo 'selected="selected"';}?>>Deduction</option>
-                          <option value="recharge" <?php if($this->session->userdata('type')=='credit'){echo 'selected="selected"';}?>>Recharge</option>
-                          <option value="refund" <?php if($this->session->userdata('type')=='refund'){echo 'selected="selected"';}?>>Refund</option>                          
-                          <option value="reconciliation" <?php if($this->session->userdata('type')=='weight_wallet'){echo 'selected="selected"';}?>>Weight Reconciliation</option>
-                          <option value="cod" <?php if($this->session->userdata('type')=='cod'){echo 'selected="selected"';}?>>COD Remittance</option>
-                          <option value="cashback" <?php if($this->session->userdata('type')=='cashback'){echo 'selected="selected"';}?>>Cashback</option>
+                          <option value="All" <?php if(($filters['type']??'')=='All'){echo 'selected="selected"';}?>>All Types</option>
+                          <option value="deduction" <?php if(($filters['type']??'')=='index'){echo 'selected="selected"';}?>>Deduction</option>
+                          <option value="recharge" <?php if(($filters['type']??'')=='credit'){echo 'selected="selected"';}?>>Recharge</option>
+                          <option value="refund" <?php if(($filters['type']??'')=='refund'){echo 'selected="selected"';}?>>Refund</option>                          
+                          <option value="reconciliation" <?php if(($filters['type']??'')=='weight_wallet'){echo 'selected="selected"';}?>>Weight Reconciliation</option>
+                          <option value="cod" <?php if(($filters['type']??'')=='cod'){echo 'selected="selected"';}?>>COD Remittance</option>
+                          <option value="cashback" <?php if(($filters['type']??'')=='cashback'){echo 'selected="selected"';}?>>Cashback</option>
                          </select>                      
                          </p>
                         </div> 
                         <div class="col-lg-3">
                          <p class="form-group">  
                             <select class="form-control choose" name="date" id="date" onchange="dateSearch()">
-                              <option value="All" <?php if($this->session->userdata('date')=='All'){echo 'selected="selected"';}?>>All Dates</option>
-                              <option value="Today" <?php if($this->session->userdata('date')=='Today'){echo 'selected="selected"';}?>>Today</option>
-                              <option value="Yesterday" <?php if($this->session->userdata('date')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
-                              <option value="7 Days" <?php if($this->session->userdata('date')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
-                              <option value="30 Days" <?php if($this->session->userdata('date')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
-                              <option value="This Month" <?php if($this->session->userdata('date')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
-                              <option value="Last Month" <?php if($this->session->userdata('date')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
-                              <option value="Custom Range" <?php if($this->session->userdata('date')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
+                              <option value="All" <?php if(($filters['date']??'')=='All'){echo 'selected="selected"';}?>>All Dates</option>
+                              <option value="Today" <?php if(($filters['date']??'')=='Today'){echo 'selected="selected"';}?>>Today</option>
+                              <option value="Yesterday" <?php if(($filters['date']??'')=='Yesterday'){echo 'selected="selected"';}?>>Yesterday</option>
+                              <option value="7 Days" <?php if(($filters['date']??'')=='7 Days'){echo 'selected="selected"';}?>>Last 7 Days</option>
+                              <option value="30 Days" <?php if(($filters['date']??'')=='30 Days'){echo 'selected="selected"';}?>>Last 30 Days</option>
+                              <option value="This Month" <?php if(($filters['date']??'')=='This Month'){echo 'selected="selected"';}?>>This Month</option>
+                              <option value="Last Month" <?php if(($filters['date']??'')=='Last Month'){echo 'selected="selected"';}?>>Last Month</option>
+                              <option value="Custom Range" <?php if(($filters['date']??'')=='Custom Range'){echo 'selected="selected"';}?>>Custom Range</option>
                             </select>                     
                            </p>
                         </div> 
-                        <div class="col-lg-3" id="show" style="display:<?php if($this->session->userdata('date1')){echo 'block';} else {echo 'none';}?>">
+                        <div class="col-lg-3" id="show" style="display:<?php if(($filters['date1']??'')){echo 'block';} else {echo 'none';}?>">
                             <p class="form-group">
-                              <input type="date" name="date1" class="form-control" value="<?= $this->session->userdata('date1');?>">        
+                              <input type="date" name="date1" class="form-control" value="<?= ($filters['date1']??'');?>">        
                             </p>
                         </div> 
-                        <div class="col-lg-3" id="show1" style="display:<?php if($this->session->userdata('date2')){echo 'block';} else {echo 'none';}?>">
+                        <div class="col-lg-3" id="show1" style="display:<?php if(($filters['date2']??'')){echo 'block';} else {echo 'none';}?>">
                             <p class="form-group">
-                               <input type="date" name="date2" class="form-control" value="<?= $this->session->userdata('date2');?>">        
+                               <input type="date" name="date2" class="form-control" value="<?= ($filters['date2']??'');?>">        
                             </p>
                         </div> 
                         <div class="col-lg-3" id="apply">
@@ -245,13 +244,13 @@
                     </div>
                     <hr style="border: 1px dashed #fff" ;>
                     <ul class="nav nav-pills mb-3 nav-fill" id="pills-tab-1" role="tablist">
-                         <a class="nav-item nav-link <?php if($mode=='deduction'){ echo 'active';}?>" id="custom-nav-Deduction" href="<?= base_url('wallet/index/deduction');?>" role="tab" aria-controls="Deduction" aria-selected="true">Deduction <br><span class="countt"><?php if($mode=='deduction'){?><i class="fa fa-inr"></i> <?= round($total,2);?><?php }?> </span></a>
-			    <a class="nav-item nav-link <?php if($mode=='recharge'){ echo 'active';}?>" id="custom-nav-Recharge" href="<?= base_url('wallet/index/recharge');?>" role="tab" aria-controls="Recharge" aria-selected="false">Recharge<br><span class="countt"> <?php if($mode=='recharge'){?><i class="fa fa-inr"></i> <?= round($total,2);?><?php }?> </span></a>
-                            <a class="nav-item nav-link <?php if($mode=='refund'){ echo 'active';}?>" id="custom-nav-Refund" href="<?= base_url('wallet/index/refund');?>" role="tab" aria-controls="Refund" aria-selected="false">Refund <br><span class="countt"> <?php if($mode=='refund'){?><i class="fa fa-inr"></i> <?= round($total,2);?><?php }?> </span></a>
-                            <a class="nav-item nav-link <?php if($mode=='reconciliation'){ echo 'active';}?>" id="custom-nav-weight" href="<?= base_url('wallet/index/reconciliation');?>" role="tab" aria-controls="Refund" aria-selected="false">Weight Reconciliation  <br><span class="countt"> <?php if($mode=='reconciliation'){?><i class="fa fa-inr"></i> <?= round($total,2);?><?php }?> </span></a>
-                            <a class="nav-item nav-link <?php if($mode=='cod'){ echo 'active';}?>" id="custom-nav-weight" href="<?= base_url('wallet/index/cod');?>" role="tab" aria-controls="COD" aria-selected="false">COD Remittance <br><span class="countt"> <?php if($mode=='cod'){?><i class="fa fa-inr"></i> <?= str_replace('-','',round($total,2));?><?php }?> </span></a>
-	                    <a class="nav-item nav-link <?php if($mode=='cashback'){ echo 'active';}?>" id="custom-nav-Refund" href="<?= base_url('wallet/index/cashback');?>" role="tab" aria-controls="Refund" aria-selected="false">Cashback <br><span class="countt"> <?php if($mode=='cashback'){?><i class="fa fa-inr"></i> <?= round($total,2);?><?php }?> </span></a>
-                            <a class="nav-item nav-link <?php if($mode=='passbook'){ echo 'active';}?>" id="custom-nav-Refund" href="<?= base_url('wallet/index/passbook');?>" role="tab" aria-controls="Passbook" aria-selected="false">Passbook <br><span class="countt"> <?php if($mode=='passbook'){?><i class="fa fa-inr"></i> <?= round($total,2);?><?php }?> </span></a>
+                         <a class="nav-item nav-link <?php if($mode=='deduction'){ echo 'active';}?>" id="custom-nav-Deduction" href="<?= site_url('wallet/index/deduction');?>" role="tab" aria-controls="Deduction" aria-selected="true">Deduction <br><span class="countt"><?php if($mode=='deduction'){?><i class="fa fa-inr"></i> <?= round($total,2);?><?php }?> </span></a>
+			    <a class="nav-item nav-link <?php if($mode=='recharge'){ echo 'active';}?>" id="custom-nav-Recharge" href="<?= site_url('wallet/index/recharge');?>" role="tab" aria-controls="Recharge" aria-selected="false">Recharge<br><span class="countt"> <?php if($mode=='recharge'){?><i class="fa fa-inr"></i> <?= round($total,2);?><?php }?> </span></a>
+                            <a class="nav-item nav-link <?php if($mode=='refund'){ echo 'active';}?>" id="custom-nav-Refund" href="<?= site_url('wallet/index/refund');?>" role="tab" aria-controls="Refund" aria-selected="false">Refund <br><span class="countt"> <?php if($mode=='refund'){?><i class="fa fa-inr"></i> <?= round($total,2);?><?php }?> </span></a>
+                            <a class="nav-item nav-link <?php if($mode=='reconciliation'){ echo 'active';}?>" id="custom-nav-weight" href="<?= site_url('wallet/index/reconciliation');?>" role="tab" aria-controls="Refund" aria-selected="false">Weight Reconciliation  <br><span class="countt"> <?php if($mode=='reconciliation'){?><i class="fa fa-inr"></i> <?= round($total,2);?><?php }?> </span></a>
+                            <a class="nav-item nav-link <?php if($mode=='cod'){ echo 'active';}?>" id="custom-nav-weight" href="<?= site_url('wallet/index/cod');?>" role="tab" aria-controls="COD" aria-selected="false">COD Remittance <br><span class="countt"> <?php if($mode=='cod'){?><i class="fa fa-inr"></i> <?= str_replace('-','',round($total,2));?><?php }?> </span></a>
+	                    <a class="nav-item nav-link <?php if($mode=='cashback'){ echo 'active';}?>" id="custom-nav-Refund" href="<?= site_url('wallet/index/cashback');?>" role="tab" aria-controls="Refund" aria-selected="false">Cashback <br><span class="countt"> <?php if($mode=='cashback'){?><i class="fa fa-inr"></i> <?= round($total,2);?><?php }?> </span></a>
+                            <a class="nav-item nav-link <?php if($mode=='passbook'){ echo 'active';}?>" id="custom-nav-Refund" href="<?= site_url('wallet/index/passbook');?>" role="tab" aria-controls="Passbook" aria-selected="false">Passbook <br><span class="countt"> <?php if($mode=='passbook'){?><i class="fa fa-inr"></i> <?= round($total,2);?><?php }?> </span></a>
                     </ul>
                 </div>
             </div>
@@ -265,3 +264,4 @@
      $("#fsearch").attr("action", "<?= base_url();?>/wallet/index/" + action);
   });
 </script>
+<script>$(document).ajaxComplete(function(event,xhr){var token=xhr.getResponseHeader("X-CSRF-Token");if(token){csrfHash=token;$("input[name="+csrfName+"]").val(token);}});</script>

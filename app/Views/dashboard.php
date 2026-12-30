@@ -88,7 +88,7 @@
             <div class="row">
                 <div class="all-categories gap-2 mb-2">
                     <div class="categories_box odd">
-                        <a href="<?= base_url('ratecalculator');?>">
+                        <a href="<?= site_url('ratecalculator');?>">
                             <div class="wrap_all">
                                 <div>
                                      <img src="<?= base_url('assets/images/index/calculator.svg');?>" alt="" srcset="" class="main_points_img">
@@ -99,7 +99,7 @@
                     </div>
 
                     <div class="categories_box even">
-                        <a href="<?= base_url('wallet/');?>">
+                        <a href="<?= site_url('wallet/');?>">
                             <div class="wrap_all">
                                 <div>
                                      <img src="<?= base_url('assets/images/index/wallet.svg');?>" alt="" srcset="" class="main_points_img">
@@ -109,7 +109,7 @@
                         </a>
                     </div>
                     <div class="categories_box odd">
-                        <a href="<?= base_url('reconciliation/index/all')?>">
+                        <a href="<?= site_url('reconciliation/index/all')?>">
                           <div class="wrap_all">
                             <div>
                                 <img src="<?= base_url('assets/images/index/weight_reconcilation.svg');?>" alt="" srcset="" class="main_points_img">
@@ -119,7 +119,7 @@
                         </a>     
                     </div>
                     <div class="categories_box even">
-                        <a href="<?= base_url('shipment');?>">
+                        <a href="<?= site_url('shipment');?>">
                             <div class="wrap_all">
                                 <div>
                                     <img src="<?= base_url('assets/images/index/order.png');?>" alt="" srcset="" class="main_points_img">
@@ -129,7 +129,7 @@
                         </a> 
                     </div>
                     <div class="categories_box odd">
-                        <a href="<?= base_url('warehouse');?>">
+                        <a href="<?= site_url('warehouse');?>">
                           <div class="wrap_all">
                             <div>
                                 <img src="<?= base_url('assets/images/index/track.png');?>" alt="" srcset="" class="main_points_img">
@@ -139,7 +139,7 @@
                         </a>    
                     </div>
                     <div class="categories_box even">
-                        <a href="<?= base_url('order/pickup_request');?>">
+                        <a href="<?= site_url('order/pickup_request');?>">
                         <div class="wrap_all">
                             <div>
                                 <img src="<?= base_url('assets/images/index/early.svg');?>" alt="" srcset="" class="main_points_img">
@@ -164,7 +164,7 @@
                         </div>
                          <?php }?>
                         <div class="text-center mt-2">
-                            <a href="<?= base_url('order/pickup_request');?>" type="button" class="btn btn-success btn-green-gradient rounded-pill">
+                            <a href="<?= site_url('order/pickup_request');?>" type="button" class="btn btn-success btn-green-gradient rounded-pill">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17"
                                     fill="none" class="m-1">
                                     <g clip-path="url(#clip0_503_3724)">
@@ -213,7 +213,7 @@
                             <tbody>
                                  <?php foreach ($orders as $orders){?>
                                 <tr>
-                                    <td class="text-dark"><a href="<?= base_url("order/track/{$orders->id}");?>"><?= esc($orders->lrnum); ?></a></td>
+                                    <td class="text-dark"><a href="<?= site_url("order/track/{$orders->id}");?>"><?= esc($orders->lrnum); ?></a></td>
                                     <td class="text-dark"><?= $customer($orders->customer_id);?></td>
                                     <td class="text-dark"><?= date('d M,Y', strtotime($orders->date));?></td>
                                     <td>
@@ -247,7 +247,7 @@
                      <div class="col-lg-12">
                     <div class="row">
                     <div class="col-lg-6 ppr-0">
-                         <a href="<?= base_url('plans')?>">
+                         <a href="<?= site_url('plans')?>">
                             <div class="inside_index_plan" style="background:#546CFF">
                                   <img src="<?= base_url('assets/images/1.png');?>" alt="" srcset="" class="plan-Comparison-image">
                                 <div>
@@ -257,12 +257,12 @@
 
                             </div>
                         </a>
-                         <a href="<?= base_url('plans')?>">
+                         <a href="<?= site_url('plans')?>">
                             <div class="inside_index_plan" style="background:#4656A3">
                                 <img src="<?= base_url('assets/images/trophy.png');?>" alt="" srcset="" class="plan-Comparison-image">
                                 <div>
                                     <h5>SME</h5>
-                                    <h4>ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹<span><?= $pplan('Small Business');?></span></h4>
+                                    <h4>&#8377;<span><?= $pplan('Small Business');?></span></h4>
                                 </div>
                             </div>
                         </a>
@@ -270,22 +270,22 @@
                     </div>
 
                     <div class="col-lg-6">
-                        <a href="<?= base_url('plans')?>">
+                        <a href="<?= site_url('plans')?>">
                             <div class="inside_index_plan" style="background:#632583">
                                 <img src="<?= base_url('assets/images/medal.png');?>" alt="" srcset="" class="plan-Comparison-image">
                                 <div>
                                     <h5>Startup</h5>
-                                    <h4>ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹<span><?= $pplan('Startup');?></span> </h4>
+                                    <h4>&#8377;<span><?= $pplan('Startup');?></span> </h4>
                                 </div>
 
                             </div>
                         </a>
-                        <a href="<?= base_url('plans')?>">
+                        <a href="<?= site_url('plans')?>">
                             <div class="inside_index_plan" style="background:#BC3C43">
                                 <img src="<?= base_url('assets/images/crown.png');?>" alt="" srcset="" class="plan-Comparison-image">
                                 <div>
                                     <h5>Enterprise</h5>
-                                    <h4>ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹<span><?= $pplan('Enterprise');?></span></h4>
+                                    <h4>&#8377;<span><?= $pplan('Enterprise');?></span></h4>
                                 </div>
                             </div>
                         </a>
@@ -295,7 +295,7 @@
                 </div>
                 <div class="row justify-content-center">
                     <div class="col-md-7">
-                         <a href="<?= base_url('plans')?>" class="btn btn-success btn-green-gradient rounded-pill mb-2"><svg
+                         <a href="<?= site_url('plans')?>" class="btn btn-success btn-green-gradient rounded-pill mb-2"><svg
                                 xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none">
                                 <g clip-path="url(#clip0_2624_20933)">
@@ -325,7 +325,7 @@
                     <!--        <h4>Shipping Plans</h4>-->
                     <!--        <p>Reducing shipment costs, offering Shipping Plans, extensive service coverage, and faster delivery times are our primary strengths in Ecommerce logistics.</p>-->
 
-                    <!--        <a href="<?= base_url('plans');?>" class="btn btn-light mt-3">Shipping Plans</a>-->
+                    <!--        <a href="<?= site_url('plans');?>" class="btn btn-light mt-3">Shipping Plans</a>-->
                     <!--    </div>-->
                     <!--    <img src="<?= base_url('assets/images/index/slides/slide1.png');?>" class="d-block w-100" alt="#">-->
                     <!--</div>-->
@@ -334,7 +334,7 @@
                         <div class="inside_carousel text-white">
                             <h4>Multiple Pickup Location</h4>
                             <p>Our pickup locations provide versatile options, adapting to the unique demands of diverse shipping scenarios.</p>
-                            <a href="<?= base_url('warehouse');?>" class="btn btn-light mt-3">Multiple Pickup Location</a>
+                            <a href="<?= site_url('warehouse');?>" class="btn btn-light mt-3">Multiple Pickup Location</a>
                         </div>
                         <img src="<?= base_url('assets/images/index/slides/slide2.png');?>" class="d-block w-100" alt="#">
                     </div>
@@ -411,7 +411,7 @@
                                     fill="#7939CC" />
                             </svg>
                             <div>
-                                <p>TotalÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s Order</p>
+                                <p>Total Orders</p>
                                 <h4><?= $b2b("1=1")+$b2c("1=1");?></h4>
                             </div>
                         </div>
@@ -472,8 +472,8 @@
                                 <path d="M13.9766 25.0625H12.2891V29.5625H13.9766V25.0625Z" fill="#1325A5" />
                             </svg>
                             <div>
-                                <p>TodayÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢s Revenue</p>
-                                <h4><small><i class="fa fa-inr"></i></small> <?php $tt= $revenue('order_waybills','lastpay',"date like '%".date('Y-m-d')."%' and awb_status!='Notpicked'")+$revenue('b2c_waybills','lastpay',"date like '%".date('Y-m-d')."%' and status!='Notpicked'");  echo round($tt/1000,2).'K';?></h4>
+                                <p>Today's Revenue</p>
+                                <h4><small><i class="fa fa-inr"></i></small> <?php $tt= $revenue('order_waybills','lastpay',"date like '%".date('Y-m-d')."%' and awb_status!='Not Picked'")+$revenue('b2c_waybills','lastpay',"date like '%".date('Y-m-d')."%' and status!='Not Picked'");  echo round($tt/1000,2).'K';?></h4>
                             </div>
                         </div>
                     </div>
@@ -484,13 +484,13 @@
                                     <h5>This Week</h5>
                                     <h2><small><i class="fa fa-inr"></i></small> <?php
                                        $order_date2 = date('Y-m-d',strtotime("+1 days")); $order_date1 = date('Y-m-d',strtotime("-7 days"));
-                                    $r= $revenue('order_waybills','lastpay',"date between  '".$order_date1."' and '".$order_date2."' and awb_status!='Notpicked'")+$revenue('b2c_waybills','lastpay',"date between  '".$order_date1."' and '".$order_date2."' and status!='Notpicked'");
+                                    $r= $revenue('order_waybills','lastpay',"date between  '".$order_date1."' and '".$order_date2."' and awb_status!='Not Picked'")+$revenue('b2c_waybills','lastpay',"date between  '".$order_date1."' and '".$order_date2."' and status!='Not Picked'");
                                     echo round($r/1000,2).'K';
                                     ?></h2>
                                 </div>
                                 <div>
                                     <h5>This Month</h5>
-                                    <h2><small><i class="fa fa-inr"></i></small> <?php $m=$revenue('order_waybills','lastpay',"date like '%".date('Y-m')."%' and awb_status!='Notpicked'")+$revenue('b2c_waybills','lastpay',"date like '%".date('Y-m')."%' and status!='Notpicked'"); echo round($m/1000,2).'K'; ?></h2>
+                                    <h2><small><i class="fa fa-inr"></i></small> <?php $m=$revenue('order_waybills','lastpay',"date like '%".date('Y-m')."%' and awb_status!='Not Picked'")+$revenue('b2c_waybills','lastpay',"date like '%".date('Y-m')."%' and status!='Not Picked'"); echo round($m/1000,2).'K'; ?></h2>
                                 </div>
                                 <div>
                                     <h5>Last 3 Month</h5>
@@ -545,7 +545,7 @@
                             </svg>
                             <div>
                                 <p>Today's Shipping</p>
-                                <h4><?= $revenue('order_waybills','cweight',"date like '%".date('Y-m-d')."%' and awb_status!='Notpicked'")+$revenue('b2c_waybills','charged_weight',"date like '%".date('Y-m-d')."%' and status!='Notpicked'")/1000; ?> <small>Kg</small></h4>
+                                <h4><?= $revenue('order_waybills','cweight',"date like '%".date('Y-m-d')."%' and awb_status!='Not Picked'")+$revenue('b2c_waybills','charged_weight',"date like '%".date('Y-m-d')."%' and status!='Not Picked'")/1000; ?> <small>Kg</small></h4>
                             </div>
                         </div>
                     </div>
@@ -554,19 +554,19 @@
                             <div class="order_shipment_card average_number">
                                  <div>
                                     <h5>This Week</h5>
-                                    <h2><?= $revenue('order_waybills','cweight',"date between  '".$order_date1."' and '".$order_date2."' and awb_status!='Notpicked'")+$revenue('b2c_waybills','charged_weight',"date between  '".$order_date1."' and '".$order_date2."' and status!='Notpicked'")/1000; ?> <small>Kg</small></h2>
+                                    <h2><?= $revenue('order_waybills','cweight',"date between  '".$order_date1."' and '".$order_date2."' and awb_status!='Not Picked'")+$revenue('b2c_waybills','charged_weight',"date between  '".$order_date1."' and '".$order_date2."' and status!='Not Picked'")/1000; ?> <small>Kg</small></h2>
                                 </div>
                                 <div>
                                     <h5>This Month</h5>
-                                    <h2><?= $revenue('order_waybills','cweight',"date like '%".date('Y-m')."%' and awb_status!='Notpicked'")+$revenue('b2c_waybills','charged_weight',"date like '%".date('Y-m')."%' and status!='Notpicked'")/1000; ?> <small>Kg</small></h2>
+                                    <h2><?= $revenue('order_waybills','cweight',"date like '%".date('Y-m')."%' and awb_status!='Not Picked'")+$revenue('b2c_waybills','charged_weight',"date like '%".date('Y-m')."%' and status!='Not Picked'")/1000; ?> <small>Kg</small></h2>
                                 </div>
                                 <div>
                                     <h5>Last 3 Month</h5>
-                                    <h2><?php $l3= $revenue('order_waybills','cweight',"date >= now()-interval 3 month  and awb_status!='Notpicked'")+$revenue('b2c_waybills','charged_weight',"date >= now()-interval 3 month  and status!='Notpicked'")/1000;   echo round($l3/1000,2); ?> <small>Ton</small></h2>
+                                    <h2><?php $l3= $revenue('order_waybills','cweight',"date >= now()-interval 3 month  and awb_status!='Not Picked'")+$revenue('b2c_waybills','charged_weight',"date >= now()-interval 3 month  and status!='Not Picked'")/1000;   echo round($l3/1000,2); ?> <small>Ton</small></h2>
                                 </div>
                                 <div>
                                     <h5>Last 6 Month</h5>
-                                   <h2><?php $l6 = $revenue('order_waybills','cweight',"date >= now()-interval 3 month  and awb_status!='Notpicked'")+$revenue('b2c_waybills','charged_weight',"date >= now()-interval 3 month  and status!='Notpicked'")/1000;  echo round($l6/1000,2).'K'; ?> <small>Ton</small></h2>
+                                   <h2><?php $l6 = $revenue('order_waybills','cweight',"date >= now()-interval 6 month  and awb_status!='Not Picked'")+$revenue('b2c_waybills','charged_weight',"date >= now()-interval 6 month  and status!='Not Picked'")/1000;  echo round($l6/1000,2).'K'; ?> <small>Ton</small></h2>
                                 </div>
                             </div>
                         </div>
@@ -933,14 +933,14 @@
                 <div class="row">
                     <div class="col-lg-12">     
                         <div class="mb-0 form-group text-center">
-                            <a href="<?= base_url('plans');?>"">
+                            <a href="<?= site_url('plans');?>"">
                                 <img src="<?= base_url('assets/images/new_plans.png');?>"></a>
                          </div>
                     </div>                       
                  </div>    
             </div>
             <div class="modal-footer">
-                 <a class="btn btn-primary" style="margin:auto" href="<?= base_url('plans');?>"">Proceed</a>
+                 <a class="btn btn-primary" style="margin:auto" href="<?= site_url('plans');?>"">Proceed</a>
              </div>            
         </div>
     </div>
@@ -965,7 +965,7 @@
                  </div>    
             </div>
             <div class="modal-footer">
-                <a class="btn btn-success rounded-pill m-auto mb-2" href="<?= base_url('wallet/')?>">Recharge Now &nbsp;<i class="fa fa-arrow-right"></i> </a>
+                <a class="btn btn-success rounded-pill m-auto mb-2" href="<?= site_url('wallet/')?>">Recharge Now &nbsp;<i class="fa fa-arrow-right"></i> </a>
              </div>            
         </div><div class="nxt_arrow61"></div>
     </div>
@@ -1198,7 +1198,7 @@
                         <div class="col-lg-7 text-center">
                         <h4 class="text-center bold">Before you start</h4>
                         <p class="text-center m-0">Recharge your wallet and start creating orders without any problem</p>
-                        <a href="<?= base_url('wallet/')?>" class="btn btn-primary btn-login mb-2 mt-3">Recharge Now</a>
+                        <a href="<?= site_url('wallet/')?>" class="btn btn-primary btn-login mb-2 mt-3">Recharge Now</a>
                 <button type="button" class="btn btn-danger mb-2 mt-3"  onclick="close1();">Later</button>
              </div> 
                     </div>                       

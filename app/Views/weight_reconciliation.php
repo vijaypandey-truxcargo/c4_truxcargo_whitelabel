@@ -1,8 +1,8 @@
 <div class="content-inner hlo container-fluid pb-0" id="page_layout">    
      <?php include 'weight_top.php';?>
     <div class="col-lg-12">
-          <?php $error=$this->session->flashdata('error');
-                $error_class=$this->session->flashdata('error_class');
+          <?php $error=session()->getFlashdata('error');
+                $error_class=session()->getFlashdata('error_class');
                 if($error):?>
                   <div class="alert alert-dismissible <?= $error_class;?>">
                       <strong><?= $error;?></strong>
@@ -10,16 +10,16 @@
                 <?php endif;?>
     </div>
     <div class="col-sm-12 col-lg-12 mt-5">
-        <div class="alert alert-warning">Weight discrepancies are auto accepted after 7 days. <a class="pull-right btn btn-primary btn-sm" href="<?= base_url('reconciliation/sop');?>">SOP Of Weight Reconciliation</a></div>
+        <div class="alert alert-warning">Weight discrepancies are auto accepted after 7 days. <a class="pull-right btn btn-primary btn-sm" href="<?= site_url('reconciliation/sop');?>">SOP Of Weight Reconciliation</a></div>
             <ul class="nav nav-pills mb-3 weight-reconciliation-tabs gap-5" id="pills-tab" role="tablist">
                 <li class="nav-item ">
-                    <a class="nav-link <?php if($this->uri->segment(3)=='Open' || $this->uri->segment(3)=='all'){ echo 'active';} ?>" href="<?= base_url('reconciliation/index/Open');?>">Mismatched <span class="badge bg-light text-dark ms-2"><?php if($this->uri->segment(3)=='Open' || $this->uri->segment(3)=='all'){ echo $total;} ?></span> </a>
+                    <a class="nav-link <?php if(($mode??'')=='Open' || ($mode??'')=='all'){ echo 'active';} ?>" href="<?= site_url('reconciliation/index/Open');?>">Mismatched <span class="badge bg-light text-dark ms-2"><?php if(($mode??'')=='Open' || ($mode??'')=='all'){ echo $total;} ?></span> </a>
                 </li>
                 <li class="nav-item ">
-                    <a class="nav-link <?php if($this->uri->segment(3)=='Pending'){ echo 'active';} ?>" href="<?= base_url('reconciliation/index/Pending');?>" >Disputes Raised <span class="badge bg-light text-dark ms-2"><?php if($this->uri->segment(3)=='Pending'){ echo $total;} ?></span></a>
+                    <a class="nav-link <?php if(($mode??'')=='Pending'){ echo 'active';} ?>" href="<?= site_url('reconciliation/index/Pending');?>" >Disputes Raised <span class="badge bg-light text-dark ms-2"><?php if(($mode??'')=='Pending'){ echo $total;} ?></span></a>
                 </li>
                 <li class="nav-item ">
-                    <a class="nav-link <?php if($this->uri->segment(3)=='Close'){ echo 'active';} ?>" href="<?= base_url('reconciliation/index/Close');?>" >Disputes Settled <span class="badge bg-light text-dark ms-2"><?php if($this->uri->segment(3)=='Close'){ echo $total;} ?></span></a>
+                    <a class="nav-link <?php if(($mode??'')=='Close'){ echo 'active';} ?>" href="<?= site_url('reconciliation/index/Close');?>" >Disputes Settled <span class="badge bg-light text-dark ms-2"><?php if(($mode??'')=='Close'){ echo $total;} ?></span></a>
                 </li>
             </ul>
             <div class="card">
@@ -70,12 +70,12 @@
                                                    <?php if(empty($key->status) && $day<8){?>
                                                     <button class="btn btn-primary rounded-pill btn-dispute " onclick="dispute('<?= $key->id;?>');" > Create Dispute</button>
                                                    <?php } else if(empty($key->status) && $day>7){?>
-                                                     <a class="btn btn-primary rounded-pill btn-dispute" href="<?= base_url("reconciliation/reply/{$key->id}")?>">Auto Accepted</a>
+                                                     <a class="btn btn-primary rounded-pill btn-dispute" href="<?= site_url("reconciliation/reply/{$key->id}")?>">Auto Accepted</a>
                                                    
                                                    <?php } else if($key->status=='Pending' || $key->status=='Open'){?>
-                                                    <a class="btn btn-primary rounded-pill btn-dispute" href="<?= base_url("reconciliation/reply/{$key->id}")?>"> Reply</a>
+                                                    <a class="btn btn-primary rounded-pill btn-dispute" href="<?= site_url("reconciliation/reply/{$key->id}")?>"> Reply</a>
                                                    <?php } else {?>    
-                                                     <a class="btn btn-primary rounded-pill btn-dispute" href="<?= base_url("reconciliation/reply/{$key->id}")?>"> Get Info</a>
+                                                     <a class="btn btn-primary rounded-pill btn-dispute" href="<?= site_url("reconciliation/reply/{$key->id}")?>"> Get Info</a>
                                                   <?php }?></td>
                                             </tr>
                                         <?php endforeach;?>
@@ -100,7 +100,7 @@
   <script>
     function dispute(id){
         $.ajax({  
-            url:"<?php echo base_url() ?>index.php/reconciliation/dispute",   
+            url:"<?= site_url('reconciliation/dispute') ?>",   
             method:"POST",  
             data:{[csrfName]: csrfHash,id:id},  
             beforeSend: function() {
@@ -114,3 +114,4 @@
         });
      }    
     </script>
+<script>$(document).ajaxComplete(function(event,xhr){var token=xhr.getResponseHeader("X-CSRF-Token");if(token){csrfHash=token;$("input[name="+csrfName+"]").val(token);}});</script>

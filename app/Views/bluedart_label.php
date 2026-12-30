@@ -135,7 +135,7 @@ thead, tbody, tfoot, tr, td, th { white-space: inherit}
 <script type="text/javascript" src="https://html2canvas.hertzen.com/dist/html2canvas.js"></script>
 
 <div class="label-actions">
- <strong>Blue Dart Label: <?= html_escape(isset($label_size_title) ? $label_size_title : 'A4');?></strong>
+ <strong>Blue Dart Label: <?= esc(isset($label_size_title) ? $label_size_title : 'A4');?></strong>
  <button class="btn btn-primary rounded-pill m-2" onclick="window.print()"><i class="fa fa-print"></i> Print</button>
  <button class="btn btn-warning rounded-pill m-2" onclick="CreatePDFfromHTML()"><i class="fa fa-download"></i> Download</button>
 </div>
@@ -240,8 +240,8 @@ thead, tbody, tfoot, tr, td, th { white-space: inherit}
                                         </tr>
                                         <tr>
                                             <td class=" border-bottom" width="100%" colspan="2">
-                                                <p>Commodity : <?= html_escape($order->description);?></p>
-                                                <p class="m-0">E-Way Bill : <?= html_escape($order->ewaybill);?></p>
+                                                <p>Commodity : <?= esc($order->description);?></p>
+                                                <p class="m-0">E-Way Bill : <?= esc($order->ewaybill);?></p>
                                             </td>                                           
                                         </tr>
                                         <tr>

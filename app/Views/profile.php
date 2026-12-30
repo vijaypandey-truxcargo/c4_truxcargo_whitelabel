@@ -2,9 +2,9 @@
     <?php include 'profile_top.php';?>   
     <div class="row mt-5">
         <div class="col-lg-12">
-                   <?php if($this->session->flashdata('error')):?>
-                          <div class="alert alert-dismissible <?= $this->session->flashdata('error_class');?>">
-                              <strong><?= $this->session->flashdata('error');?></strong>
+                   <?php if(session()->getFlashdata('error')):?>
+                          <div class="alert alert-dismissible <?= session()->getFlashdata('error_class');?>">
+                              <strong><?= session()->getFlashdata('error');?></strong>
                           </div>
                   <?php endif;?>
                </div>
@@ -375,10 +375,10 @@
                                                             transform="translate(0 0.875)" />
                                                     </clipPath>
                                                 </defs>
-                                            </svg>Shipping Plan:<span class="ms-3"><?php if($this->plan=='Small Business'){echo 'SME';}else {echo $this->plan;}?></span>
+                                            </svg>Shipping Plan:<span class="ms-3"><?php if($plan=='Small Business'){echo 'SME';}else {echo $plan;}?></span>
                                         </div>
                                         <div class="mb-3">
-                                            <?php if($data){ echo form_open('dashboard/mis_email');?>
+                                            <?php if($data){ echo form_open('dashboard/mis_email'), csrf_field();?>
                                               <p><strong>MIS Email Id  :</strong></p>
                                               <p><input type="text" name="email" value="<?= set_value('email',$data->email);?>" class="form-control" required="required"/> <small>(Separated By Comma ,)</small> </p>
                                                <p><input type="submit" value="Update" class="btn btn-primary"></p>
@@ -405,7 +405,7 @@
                 </button>
             </div>
             <div class="modal-body">
-                 <?= form_open_multipart('dashboard/profile_update',['autocomplete'=>'off','name'=>'form1','class'=>'rate_form'])?>   
+                 <?= form_open_multipart('dashboard/profile_update',['autocomplete'=>'off','name'=>'form1','class'=>'rate_form']) ?><?= csrf_field() ?>   
                 <div class="pickup-details-modal-info">
                      <?php  if(empty($user->phone)){  ?>
                     <div class="form-group w-100">
@@ -504,7 +504,7 @@
                 </button>
             </div>
             <div class="modal-body">
-                 <?= form_open_multipart('dashboard/profile_update',['autocomplete'=>'off','name'=>'form1','class'=>'rate_form'])?>   
+                 <?= form_open_multipart('dashboard/profile_update',['autocomplete'=>'off','name'=>'form1','class'=>'rate_form']) ?><?= csrf_field() ?>   
                             <div class="form-group w-100">
                             <label>Address<span class="red">*</span></label>
                             <textarea name="address" <?php if(!empty($user->address)){ echo 'readonly="readonly"';}?> cols="30" rows="10" class="form-control" required="required"><?= set_value('address',$user->address);?></textarea>
@@ -548,7 +548,7 @@
                 </button>
             </div>
             <div class="modal-body">
-                     <?= form_open_multipart('dashboard/profile_update',['autocomplete'=>'off','name'=>'form1','class'=>'rate_form'])?>   
+                     <?= form_open_multipart('dashboard/profile_update',['autocomplete'=>'off','name'=>'form1','class'=>'rate_form']) ?><?= csrf_field() ?>   
                     <div class="form-group d-flex gap-5">
                         <input type="radio" name="preference" value="Bank" <?php if($user->preference=='Bank'){ echo 'checked="checked"';}?> required="required"/> <span class="ss">Bank</span> &nbsp; &nbsp;
                                 <input type="radio" name="preference" value="Wallet" <?php if($user->preference=='Wallet'){ echo 'checked="checked"';}?>/> <span class="ss">Wallet</span>
@@ -571,7 +571,7 @@
       else{ 
           $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/register/otp1/<?= $this->session->userdata('login_id');?>',
+                url: '<?= site_url('register/otp1/') ?><?= session()->get('login_id');?>',
                 data: {[csrfName]: csrfHash,phone:phone},
                  dataType: "json", 
                  success:function(data) {
@@ -603,3 +603,4 @@
       else{  document.getElementById("oerror").innerHTML= "Invalid OTP";}
   }
  </script>  
+<script>$(document).ajaxComplete(function(event,xhr){var token=xhr.getResponseHeader("X-CSRF-Token");if(token){csrfHash=token;$("input[name="+csrfName+"]").val(token);}});</script>

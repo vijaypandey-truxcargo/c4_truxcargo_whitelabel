@@ -64,7 +64,7 @@
 .stars-100:after { width: 100; }
 </style>
 <div class="content-inner container-fluid" id="page_layout">    
-    <?= form_open_multipart('',['autocomplete'=>'off','id'=>'ship_form','name'=>'shipForm', 'onkeydown'=>"return event.key != 'Enter';"]);?>
+    <?= form_open_multipart('shipment/add_order',['autocomplete'=>'off','id'=>'ship_form','name'=>'shipForm', 'onkeydown'=>"return event.key != 'Enter';"]);?>
           <input type="hidden" name="total" id="total">
           <input type="hidden" name="slab" id="slab">
           <input type="hidden" name="cweight" id="cweight">
@@ -120,14 +120,14 @@
                           <div class="col-lg-6">     
                             <div class="form-group">
                               <label class="control-label mb-1">Pickup Area Pincode <span class="red">*</span></label>
-                              <input name="pincode1" id="pincode1" type="text" placeholder="Origin Pincode" <?php if($this->session->userdata('draft')){ echo 'value="'.$this->session->userdata('draft')->pincode1.'"'; }?> class="form-control" onkeyup="checkInput(this);check();">
+                              <input name="pincode1" id="pincode1" type="text" placeholder="Origin Pincode" <?php if(session()->get('draft')){ echo 'value="'.session()->get('draft')->pincode1.'"'; }?> class="form-control" onkeyup="checkInput(this);check();">
                               <span class="red" id="pinerror1"></span>
                             </div> 
                           </div>
 			             <div class="col-lg-6">     
                             <div class="form-group">
                               <label class="control-label mb-1">Deliver Area Pincode <span class="red">*</span></label>
-                              <input  name="pincode2" id="pincode2" type="text" placeholder="Destination Pincode" <?php if($this->session->userdata('draft')){ echo 'value="'.$this->session->userdata('draft')->pincode2.'"'; }?> class="form-control" onkeyup="checkInput(this);check();">
+                              <input  name="pincode2" id="pincode2" type="text" placeholder="Destination Pincode" <?php if(session()->get('draft')){ echo 'value="'.session()->get('draft')->pincode2.'"'; }?> class="form-control" onkeyup="checkInput(this);check();">
                               <span class="red" id="pinerror2"></span>
                             </div> 
                           </div>
@@ -141,20 +141,20 @@
                           <div class="demission_area  weight_dm">  
                         <div class="card-body row">
                             <div id="dimension">
-                                 <?php if($this->session->userdata('draft')){
-                                   //print_r($this->session->userdata('draft')->count);
-                                     $weight_slab = explode(',',$this->session->userdata('draft')->weight_slab);
-                                    $count = explode(',',$this->session->userdata('draft')->count);
-                                     $width = explode(',',$this->session->userdata('draft')->width);
-                                     $height = explode(',',$this->session->userdata('draft')->height);
-                                     $length = explode(',',$this->session->userdata('draft')->length);
+                                 <?php if(session()->get('draft')){
+                                   //print_r(session()->get('draft')->count);
+                                     $weight_slab = explode(',',session()->get('draft')->weight_slab);
+                                    $count = explode(',',session()->get('draft')->count);
+                                     $width = explode(',',session()->get('draft')->width);
+                                     $height = explode(',',session()->get('draft')->height);
+                                     $length = explode(',',session()->get('draft')->length);
                                      $x= sizeof($length)-1;
                                  } else {$x=0;}?>
                                 <div class="row" id="row0">
                                     <div class="col-lg-2"> 
                                         <div class="form-group">
                                             <label class="control-label mb-1">Actual Weight<span class="red">*</span></label>
-                                            <input  name="weight_slab[]" id="weight0"  onkeyup="checkInput(this);getCounttotal(0);calculateVolumetric(0)" type="text" placeholder="AW" <?php if($this->session->userdata('draft')){ echo 'value="'.$this->session->userdata('draft')->weight_slab[0].'"'; }?> class="form-control area-dem">
+                                            <input  name="weight_slab[]" id="weight0"  onkeyup="checkInput(this);getCounttotal(0);calculateVolumetric(0)" type="text" placeholder="AW" <?php if(session()->get('draft')){ echo 'value="'.($weight_slab[0]??'').'"'; }?> class="form-control area-dem">
                                             <span class="red" id="weighterror"></span> 
                                         </div>
                                     </div>
@@ -162,40 +162,40 @@
                                         <div class="col-md-2 pr-0"> 
                                             <div class="form-group">
                                                 <label class="control-label mb-1">Qty <span class="red">*</span></label>
-                                                <input  name="count[]" id="count0" type="text" placeholder="Qty" <?php if($this->session->userdata('draft')){ echo 'value="'.$count[0].'"'; }?>  class="count form-control area-dem" onkeyup="checkInput(this);getCounttotal(0);calculateVolumetric(0)">
+                                                <input  name="count[]" id="count0" type="text" placeholder="Qty" <?php if(session()->get('draft')){ echo 'value="'.$count[0].'"'; }?>  class="count form-control area-dem" onkeyup="checkInput(this);getCounttotal(0);calculateVolumetric(0)">
                                                 <span id="cerror" class="red"></span> 
                                             </div>
                                         </div> 
                                         <div class="col-lg-2 pr-0">   
                                             <div class="form-group">
                                                 <label class="control-label mb-1">Length <span class="red">*</span></label>
-                                                <input  name="length[]" id="length0" type="text" placeholder="Length" <?php if($this->session->userdata('draft')){ echo 'value="'.$length[0].'"'; }?>  class="form-control area-dem" onkeyup="checkInput(this);getCounttotal(0);calculateVolumetric(0)">
+                                                <input  name="length[]" id="length0" type="text" placeholder="Length" <?php if(session()->get('draft')){ echo 'value="'.$length[0].'"'; }?>  class="form-control area-dem" onkeyup="checkInput(this);getCounttotal(0);calculateVolumetric(0)">
                                                 <span id="lerror" class="red"></span> 
                                             </div>
                                         </div>
                                         <div class="col-lg-2 pr-0">   
                                             <div class="form-group">
                                                 <label class="control-label mb-1">Width <span class="red">*</span></label>
-                                                <input  name="width[]" id="width0" type="text" placeholder="Width" <?php if($this->session->userdata('draft')){ echo 'value="'.$width[0].'"'; }?>  class="form-control area-dem" onkeyup="checkInput(this);getCounttotal(0);calculateVolumetric(0)"> 
+                                                <input  name="width[]" id="width0" type="text" placeholder="Width" <?php if(session()->get('draft')){ echo 'value="'.$width[0].'"'; }?>  class="form-control area-dem" onkeyup="checkInput(this);getCounttotal(0);calculateVolumetric(0)"> 
                                                 <span id="werror" class="red"></span>
                                             </div>  
                                         </div>
                                         <div class="col-lg-2">    
                                             <div class="form-group"> 
                                                 <label class="control-label mb-1">Height <span class="red">*</span></label>
-                                                <input  name="height[]" id="height0" type="text" placeholder="Height" <?php if($this->session->userdata('draft')){ echo 'value="'.$height[0].'"'; }?> class="form-control area-dem" onkeyup="checkInput(this);getCounttotal(0);calculateVolumetric(0)">
+                                                <input  name="height[]" id="height0" type="text" placeholder="Height" <?php if(session()->get('draft')){ echo 'value="'.$height[0].'"'; }?> class="form-control area-dem" onkeyup="checkInput(this);getCounttotal(0);calculateVolumetric(0)">
                                                 <span id="herror" class="red"></span>
                                             </div>
                                         </div>
                                         <div class="col-lg-3">    
                                             <div class="form-group"> 
                                                 <label class="control-label mb-1">Vol. Wgt. <span class="red">*</span></label>
-                                                <input  name="volumetric_weight[]" id="volumetric_weight0" type="text" placeholder="VW" <?php if($this->session->userdata('draft')){ echo 'value="'.$height[0].'"'; }?> class="form-control area-dem" onkeyup="checkInput(this);getCounttotal(0)" readonly>
+                                                <input  name="volumetric_weight[]" id="volumetric_weight0" type="text" placeholder="VW" <?php if(session()->get('draft')){ echo 'value="'.$height[0].'"'; }?> class="form-control area-dem" onkeyup="checkInput(this);getCounttotal(0)" readonly>
                                                 <span id="herror" class="red"></span>
                                             </div>
                                         </div> 
                                     </div>
-                                 <?php  if ($this->session->userdata('draft') && sizeof($length)>1){
+                                 <?php  if (session()->get('draft') && sizeof($length)>1){
                                      for($p=1;$p<sizeof($length);$p++){?>
                                         <div class="row" id="row<?= $p;?>">
                                             <div class="col-lg-2"> 
@@ -231,7 +231,7 @@
                                                 </div> 
                                                 <div class="col-lg-3">    
                                                     <div class="form-group"> 
-                                                        <input  name="volumetric_weight[]" id="volumetric_weight<?= $p;?>" type="text" placeholder="VW" <?php if($this->session->userdata('draft')){ echo 'value="'.$height[0].'"'; }?> class="form-control area-dem" onkeyup="checkInput(this);getCounttotal(0)" readonly>
+                                                        <input  name="volumetric_weight[]" id="volumetric_weight<?= $p;?>" type="text" placeholder="VW" <?php if(session()->get('draft')){ echo 'value="'.$height[0].'"'; }?> class="form-control area-dem" onkeyup="checkInput(this);getCounttotal(0)" readonly>
                                                         <span id="herror" class="red"></span>
                                                     </div>
                                                 </div> 
@@ -253,7 +253,7 @@
                              </div>
                             </div>
                              <div class="text-center mt-2">
-                                <button  id="add2" type="button" class=" btn btn-success rounded-pill" <?php if($this->session->userdata('draft')){ echo 'style="display: block;margin: auto"'; } else { echo 'style="display: none;margin: auto"';}?>>+ Add More</button>
+                                <button  id="add2" type="button" class=" btn btn-success rounded-pill" <?php if(session()->get('draft')){ echo 'style="display: block;margin: auto"'; } else { echo 'style="display: none;margin: auto"';}?>>+ Add More</button>
                              </div> 
                           </div>                            
                         </div>
@@ -267,35 +267,35 @@
                               <div class="form-group">
                                 <label class="control-label mb-1">Payment Mode <span class="red">*</span></label>
                                 <select name="mode" id="mode"  class="form-select form-control">
-                                   <!-- <option value="Prepaid" <?php if($this->session->userdata('draft') && $this->session->userdata('draft')->mode=='Prepaid'){ echo 'selected="selected"'; }?>>Prepaid</option>
-                                   <option value="COD" <?php if($this->session->userdata('draft') && $this->session->userdata('draft')->mode=='COD'){ echo 'selected="selected"'; }?>>COD</option> -->
+                                   <!-- <option value="Prepaid" <?php if(session()->get('draft') && session()->get('draft')->mode=='Prepaid'){ echo 'selected="selected"'; }?>>Prepaid</option>
+                                   <option value="COD" <?php if(session()->get('draft') && session()->get('draft')->mode=='COD'){ echo 'selected="selected"'; }?>>COD</option> -->
                                   
-                                   <!--<option value="To-Pay" <?php if($this->session->userdata('draft') && $this->session->userdata('draft')->mode=='To-Pay'){ echo 'selected="selected"'; }?>>To Pay</option> -->
-                                   <!--<option value="Franchise-ToPay" <?php if($this->session->userdata('draft') && $this->session->userdata('draft')->mode=='Franchise-ToPay'){ echo 'selected="selected"'; }?>>Franchise ToPay</option> -->
+                                   <!--<option value="To-Pay" <?php if(session()->get('draft') && session()->get('draft')->mode=='To-Pay'){ echo 'selected="selected"'; }?>>To Pay</option> -->
+                                   <!--<option value="Franchise-ToPay" <?php if(session()->get('draft') && session()->get('draft')->mode=='Franchise-ToPay'){ echo 'selected="selected"'; }?>>Franchise ToPay</option> -->
 
-                                    <option value="Prepaid" <?= ($this->session->userdata('draft') && $this->session->userdata('draft')->mode=='Prepaid') ? 'selected' : '' ?>>Prepaid</option>
-                                    <option value="COD" <?= ($this->session->userdata('draft') && $this->session->userdata('draft')->mode=='COD') ? 'selected' : '' ?>>COD</option>
-                                    <option value="DIA" <?= ($this->session->userdata('draft') && $this->session->userdata('draft')->mode=='DIA') ? 'selected' : '' ?>>DIA</option>
-                                    <option value="TDD" <?= ($this->session->userdata('draft') && $this->session->userdata('draft')->mode=='TDD') ? 'selected' : '' ?>>TDD</option>
-                                    <option value="Critical" <?= ($this->session->userdata('draft') && $this->session->userdata('draft')->mode=='Critical') ? 'selected' : '' ?>>CRITICAL</option>
-                                    <option value="NFO" <?= ($this->session->userdata('draft') && $this->session->userdata('draft')->mode=='NFO') ? 'selected' : '' ?>>NFO</option>
-                                    <option value="TOPAY" <?= ($this->session->userdata('draft') && $this->session->userdata('draft')->mode=='TOPAY') ? 'selected' : '' ?>>TOPAY</option>
-                                    <option value="DOD" <?= ($this->session->userdata('draft') && $this->session->userdata('draft')->mode=='DOD') ? 'selected' : '' ?>>DOD</option>
+                                    <option value="Prepaid" <?= (session()->get('draft') && session()->get('draft')->mode=='Prepaid') ? 'selected' : '' ?>>Prepaid</option>
+                                    <option value="COD" <?= (session()->get('draft') && session()->get('draft')->mode=='COD') ? 'selected' : '' ?>>COD</option>
+                                    <option value="DIA" <?= (session()->get('draft') && session()->get('draft')->mode=='DIA') ? 'selected' : '' ?>>DIA</option>
+                                    <option value="TDD" <?= (session()->get('draft') && session()->get('draft')->mode=='TDD') ? 'selected' : '' ?>>TDD</option>
+                                    <option value="Critical" <?= (session()->get('draft') && session()->get('draft')->mode=='Critical') ? 'selected' : '' ?>>CRITICAL</option>
+                                    <option value="NFO" <?= (session()->get('draft') && session()->get('draft')->mode=='NFO') ? 'selected' : '' ?>>NFO</option>
+                                    <option value="TOPAY" <?= (session()->get('draft') && session()->get('draft')->mode=='TOPAY') ? 'selected' : '' ?>>TOPAY</option>
+                                    <option value="DOD" <?= (session()->get('draft') && session()->get('draft')->mode=='DOD') ? 'selected' : '' ?>>DOD</option>
                                 </select>  
                                 <span class="red" id="modeerror"></span>
                               </div>
                               
-                              <div id="codtype" <?php if($this->session->userdata('draft') && $this->session->userdata('draft')->mode=='COD'){ echo 'style="display: block"'; } else { echo 'style="display: none"';}?>>
+                              <div id="codtype" <?php if(session()->get('draft') && session()->get('draft')->mode=='COD'){ echo 'style="display: block"'; } else { echo 'style="display: none"';}?>>
                                  <div class="form-group">
                                     <label class="control-label mb-1">COD Amount <span class="red">*</span></label>
-                                    <input name="cod_amount" id="cod_amount" placeholder="COD Amount" <?php if($this->session->userdata('draft')){ echo 'value="'.$this->session->userdata('draft')->cod_amount.'"'; }?> onkeyup="checkInput(this);" class="form-control">
+                                    <input name="cod_amount" id="cod_amount" placeholder="COD Amount" <?php if(session()->get('draft')){ echo 'value="'.session()->get('draft')->cod_amount.'"'; }?> onkeyup="checkInput(this);" class="form-control">
                                     <span id="coderror" class="red"></span>
                                  </div>
                               </div>  
-                              <div <?php if($this->session->userdata('draft') && $this->session->userdata('draft')->mode=='Franchise-ToPay'){ echo 'style="display: block"'; } else { echo 'style="display: none"';}?> id="ftype">
+                              <div <?php if(session()->get('draft') && session()->get('draft')->mode=='Franchise-ToPay'){ echo 'style="display: block"'; } else { echo 'style="display: none"';}?> id="ftype">
                                  <div class="form-group">
                                     <label class="control-label mb-1"> Profit Amount <span class="red">*</span></label>
-                                    <input type="number" min="0" id="profit" name="profit" <?php if($this->session->userdata('draft')){ echo 'value="'.$this->session->userdata('draft')->profit.'"';}else { echo 'value="0"';} ?> placeholder="Profit Amount" class="form-control">
+                                    <input type="number" min="0" id="profit" name="profit" <?php if(session()->get('draft')){ echo 'value="'.session()->get('draft')->profit.'"';}else { echo 'value="0"';} ?> placeholder="Profit Amount" class="form-control">
                                  </div>
                               </div>
                            </div>
@@ -305,7 +305,7 @@
                                 <div class="input-group">
                                     <div class="input-group-prepend">  <span class="input-group-text"><div class="input-group-prepend"><i class="fa fa-inr"></i></div></span>   </div>
                                     
-                                    <input type="text" id="invoice" name="invoice" placeholder="Enter Invoice Value" <?php if($this->session->userdata('draft')){ echo 'value="'.$this->session->userdata('draft')->invoice.'"'; }?> class="form-control" onkeyup="checkInput(this);" style="width:80%"><br>
+                                    <input type="text" id="invoice" name="invoice" placeholder="Enter Invoice Value" <?php if(session()->get('draft')){ echo 'value="'.session()->get('draft')->invoice.'"'; }?> class="form-control" onkeyup="checkInput(this);" style="width:80%"><br>
                                     <span class="red" id="inverror"></span> 
                                 </div>
                              </div> 
@@ -410,7 +410,7 @@
                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-hidden="true"></button>
             </div>
             <form autocomplete="off" id="upload_form1" name="myForm1"  method="post" autocomplete="off">
-                 <input type="hidden" name="<?= $this->security->get_csrf_token_name();?>" value="<?= $this->security->get_csrf_hash();?>" /> 
+                 <input type="hidden" name="<?= csrf_token();?>" value="<?= csrf_hash();?>" /> 
                 <div class="modal-body">
                   <div class="row">
                     <div class="col-lg-4">     
@@ -451,7 +451,7 @@
                     <div class="col-lg-6">     
                         <div class="form-group">
                             <label class="control-label mb-1">GST NO <span class="red">*</span></label>
-                            <input  name="gst1" type="text" id="gst1" placeholder="Enter GST NO" value="<?= $this->user->gst;?>" class="form-control">
+                            <input  name="gst1" type="text" id="gst1" placeholder="Enter GST NO" value="<?= $user->gst;?>" class="form-control">
                             <span class='alert-danger' id='rror8'></span>
                         </div>
                     </div>
@@ -466,13 +466,12 @@
     </div>
 </div>
      
-<script src="https://code.jquery.com/jquery-3.2.1.js"></script>
 <script>
 
     $(document).ready(function(){
         calculateVolumetric(0);
         <?php 
-        if ($this->session->userdata('draft') && sizeof($length)>1){
+        if (session()->get('draft') && sizeof($length)>1){
             for($p=1;$p<sizeof($length);$p++){ ?>
                 calculateVolumetric(<?= $p;?>);
             <?php }
@@ -539,12 +538,13 @@
         var pincode2 = $("#pincode2").val();
         if(pincode1!=='' && pincode1.length!==6){
             document.getElementById("pinerror1").innerHTML= "Invalid pincode !"; 
-        }else{ 
+        }else if(pincode1.length===6){ 
             $.ajax({  
-              url:"<?php echo base_url() ?>index.php/shipment/warehouse_check",   
-              method:"POST",  
-              data:{[csrfName]: csrfHash,pincode:pincode1},    
+              url:"<?= site_url('shipment/warehouse_check') ?>",   
+              method:"GET",  
+              data:{pincode:pincode1},    
               success:function(data){ 
+                  if ($("#pincode1").val()!==pincode1) return;
                   if(data!=0){ document.getElementById("pinerror1").innerHTML= ""; }
                   else {  document.getElementById("pinerror1").innerHTML= "Add this pincode into your pickup point <a href='<?= base_url('warehouse')?>' class='btn btn-primary btn-sm'>Add Pickup Point</a>";; }
               }  
@@ -607,9 +607,9 @@
                 return;
             }
 
-            $.ajax({
+            shipmentPost({
                 type: 'POST',
-                url: '<?php echo base_url() ?>index.php/shipment/fetch_eway_bill',
+                url: '<?= site_url('shipment/fetch_eway_bill') ?>',
                 data: {[csrfName]: csrfHash, eway_no: ewayNo},
                 dataType: 'json',
                 beforeSend: function(){
@@ -638,18 +638,7 @@
           var s=s1=s2=s3=s4=s5=s6=s7=s8=s9=0;
           var pincode1 = $("#pincode1").val(); 
           if(document.shipForm.pincode1.value === "" || pincode1.length!==6) { s=0; document.getElementById("pinerror1").innerHTML= "Invalid Pincode!";} 
-          else{ 
-            $.ajax({  
-                url:"<?php echo base_url() ?>index.php/shipment/warehouse_check",   
-                method:"POST",  
-                async: false,
-                data:{[csrfName]: csrfHash,pincode:pincode1},    
-                success:function(data){  
-                     if(data!=0){  s=1; document.getElementById("pinerror1").innerHTML= ""; }
-                    else { document.getElementById("pinerror1").innerHTML= "Add this pincode into your pickup point";  }
-                }  
-             }); 
-          }
+          else { s=1; }
          
           if(document.shipForm.pincode2.value === "" || document.shipForm.pincode2.value.length !==6) { s1=0; document.getElementById("pinerror2").innerHTML= "Invalid Pincode!";} 
           else { s1=1; document.getElementById("pinerror2").innerHTML= " ";}
@@ -667,7 +656,7 @@
           else { s5=1; document.getElementById("inverror").innerHTML= " ";}
           
         if(document.getElementById("weight0").value === "") { s3=0; document.getElementById("weighterror").innerHTML= "Empty Weight!"; } 
-          else if( document.getElementById("length0").value <=0) { s3=0; document.getElementById("weighterror").innerHTML= "Empty Weight!"; } 
+          else if( document.getElementById("weight0").value <=0) { s3=0; document.getElementById("weighterror").innerHTML= "Empty Weight!"; } 
           else { s3=1; document.getElementById("weighterror").innerHTML= " ";}
 
           if( document.getElementById("length0").value === "" ) { s6=0; document.getElementById("lerror").innerHTML= "Empty Length!";} 
@@ -703,12 +692,13 @@
             var abd = $('input[name=abd]:checked').val();
             var selfdrop = $('input[name=selfdrop]:checked').val();
             var shipmentMode = $('input[name="shipment_mode"]:checked').val() || '';
-            $.ajax({
+            shipmentPost({
               type:"POST", 
-              url:"<?php echo base_url() ?>index.php/shipment/partner",  
-              data: {[csrfName]: csrfHash,pincode1:pincode1,pincode2:pincode2,weight:weight,invoice:invoice,width:width,height:height,length:length,mode:mode,cod_amount:cod_amount,count:count,insurance:insurance,profit:profit,selfdrop:selfdrop,abd:abd,volumetric_weight:volumetric_weight},
-              beforeSend: function() { $('#loader').css('display', 'block'); }, 
-              success:function(data){ 
+              url:"<?= site_url('shipment/partner') ?>",  
+              data: {[csrfName]: csrfHash,pincode1:pincode1,pincode2:pincode2,weight:weight,invoice:invoice,width:width,height:height,length:length,mode:mode,cod_amount:cod_amount,count:count,insurance:insurance,profit:profit,selfdrop:selfdrop,abd:abd,shipment_mode:shipmentMode,volumetric_weight:volumetric_weight},
+              beforeSend: function() { $('#loader').css('display', 'block'); $('#step1').prop('disabled',true); }, 
+              success:function(data,status,xhr){ 
+                refreshShipmentCsrf(xhr);
                 $('#loader').css('display', 'none');
                 $('#sinfo').css('display', 'none');
                 $('#customer').css('display', 'none');
@@ -718,7 +708,11 @@
                     $('#fmode').val(shipmentMode);
                     filtermode();
                 }
-             }  
+             },
+             error:function(xhr){
+                 $('#pinerror1').text(xhr.status===403 ? 'Session token expired. Refresh this page and try again.' : 'Unable to search courier partners. Please try again.');
+             },
+             complete:function(){ $('#loader').hide(); $('#step1').prop('disabled',false); }
             });  
           }       
         });
@@ -776,10 +770,10 @@
            if(ltype==='Manual' && document.shipForm.lr.value === "") { r=0; document.getElementById("lrerror").innerHTML= "Empty LR No";} 
            else if(ltype==='Manual'){              
              $.ajax({  
-                url:"<?php echo base_url() ?>index.php/secure/lrnum",   
-                method:"POST",  
+                url:"<?= site_url('shipment/manual_lr') ?>",   
+                method:"GET",  
                 async: false,
-                data:{[csrfName]: csrfHash,lr:lr},                       
+                data:{lr:lr},                       
                 success:function(data){ 
                     if(data==='1'){r=1; document.getElementById("lrerror").innerHTML= " ";}  
                     else {r=0; document.getElementById("lrerror").innerHTML= "Please Enter Valid LR No.";}
@@ -823,15 +817,16 @@
         else { r2=1; document.getElementById("deserror").innerHTML= " ";}
         
         if(r===1 && r1===1 && r2===1 && r3===1 && r4===1 && r5===1 && r6===1 && r7===1 && r8===1 && r9===1 && r10===1 && r11===1 && r12===1) {
-            $.ajax({  
-                url:"<?php echo base_url() ?>index.php/shipment/add_order",   
+            shipmentPost({  
+                url:"<?= site_url('shipment/add_order') ?>",   
                 method:"POST",  
                 data:new FormData(this),  
                 contentType: false,  
                 cache: false,  
                 processData:false,  
-                beforeSend: function() { $('#loader').css('display', 'block');}, 
-                success:function(data){ 
+                beforeSend: function() { $('#loader').css('display', 'block'); $('#mainor').prop('disabled',true);}, 
+                success:function(data,status,xhr){ 
+                    refreshShipmentCsrf(xhr);
                     $('#loader').css('display', 'none');
                     var response = $('<div>').html(data);
                     var ewaybillError = response.find('.ewaybill-order-error').first();
@@ -851,9 +846,12 @@
                         $('#ewaybill0').focus();
                         return;
                     }
-                    $('#success').modal('show');
                     document.getElementById("success-body").innerHTML= data;
-                }   
+                    $('#success-body [data-dismiss="modal"]').attr('data-bs-dismiss','modal');
+                    $('#success').modal('show');
+                },
+                error:function(){ alert('Unable to complete booking. Check shipment status before retrying.'); },
+                complete:function(){ $('#loader').hide(); $('#mainor').prop('disabled',false); }
             });  
         } 
        });     
@@ -960,22 +958,32 @@
         else{
             if(sh===1) { 
                $.ajax({  
-                     type: "POST", 
-                     url: '<?php echo base_url() ?>index.php/shipment/customer',
-                     data: {[csrfName]: csrfHash,total:total,panel:panel,slab:slab,coupan:coupan},
+                     type: "GET", 
+                     url: '<?= site_url('shipment/customer') ?>',
+                     data: {panel:panel},
                       beforeSend: function() {
                         $('#loader').css('display', 'block');
+                        $('#with').prop('disabled',true);
                       }, 
-                     success:function(data){ 
+                     success:function(data,status,xhr){ 
+                         refreshShipmentCsrf(xhr);
                          $('#loader').css('display', 'none');
                          $('#sinfo').css('display', 'none');
                          $('#customer').css('display', 'block');
                          $('#shipping-partner').css('display', 'none');
                          document.getElementById("customer").innerHTML= data;
+                         $('#new_chq').html('0');
                          if (fetchedEwayData) {
                              populateEwayCustomerFields(fetchedEwayData);
                          }
-                     }  
+                     },
+                     error:function(xhr){
+                         $('#error_ship').text(xhr.status===409?'Search shipping partners again.':'Unable to open order details. Please try again.');
+                     },
+                     complete:function(){
+                         $('#loader').hide();
+                         $('#with').prop('disabled',false);
+                     }
                 });  
             }
         }    
@@ -1005,8 +1013,8 @@
         
         var sum = 0;
         $(".amt").each(function(){ sum += +$(this).val(); });	
-        var invoice = document.getElementById("invoice").value;
-        if(sum.toFixed(2)>invoice.toFixed(2)){document.getElementById("nerror0").innerHTML = " Amount is not equal to Total Invoice Amount.";}
+        var invoice = Number(document.getElementById("invoice").value);
+        if(sum>invoice){document.getElementById("nerror0").innerHTML = " Amount is not equal to Total Invoice Amount.";}
         else{document.getElementById("nerror0").innerHTML = "";}
     }
     
@@ -1021,7 +1029,7 @@
         if(panel==='TruxCargo'){
              $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/secure/getEwaybill',
+                url: '<?= site_url('secure/getEwaybill') ?>',
                 data: {[csrfName]: csrfHash,eway:eway},
                 dataType: 'json',
                 success:function(data) {
@@ -1057,8 +1065,8 @@
         
         var sum = 0;
         $(".amt").each(function(){ sum += +$(this).val(); });	
-        var invoice = document.getElementById("invoice").value;
-        if(sum.toFixed(2)>invoice.toFixed(2)){document.getElementById("nerror0").innerHTML = " Amount is not equal toTotal Invoice Amount";}
+        var invoice = Number(document.getElementById("invoice").value);
+        if(sum>invoice){document.getElementById("nerror0").innerHTML = " Amount is not equal toTotal Invoice Amount";}
         else{document.getElementById("nerror0").innerHTML = "";}
     }
  
@@ -1067,9 +1075,9 @@
         var search1 = $('#search1').val();
         if(search!==""){
            $.ajax({
-               url:"<?php echo base_url() ?>index.php/shipment/search_address",   
-               method:"POST",  
-               data:{[csrfName]: csrfHash,search:search, pincode:search1,login_id:<?= $this->session->userdata('login_id');?>}, 
+               url:"<?= site_url('shipment/search_address') ?>",   
+               method:"GET",  
+               data:{search:search, pincode:search1}, 
                beforeSend: function() { $('#loader').css('display', 'block');}, 
                success:function(data){ 
                   $('#loader').css('display', 'none');
@@ -1102,7 +1110,7 @@
             else if(document.myForm1.nickname1.value.length<5 ){ document.getElementById("rror1").innerHTML= "Please Enter atleast 6 Digit Number !"; } 
             else if(document.myForm1.nickname1.value !== "" && document.myForm1.nickname1.value.length>4) {
               $.ajax({
-                url:"<?php echo base_url() ?>index.php/warehouse/vendor_check",   
+                url:"<?= site_url('warehouse/vendor_check') ?>",   
                 method:"POST",  
                 async: false,
                 data:{[csrfName]: csrfHash,nickname:$("#nickname1").val() },    
@@ -1136,7 +1144,7 @@
          
                 if(r1===1 && r2===1 && r3===1 && r4===1 && r8===1  && r9===1){  
                     $.ajax({  
-                        url:"<?php echo base_url()?>index.php/warehouse/gati_house",   
+                        url:"<?= site_url('warehouse/gati_house') ?>",   
                         method:"POST",  
                         data:new FormData(this),  
                         contentType: false,  
@@ -1168,7 +1176,7 @@
             // var dropDown2 = document.getElementById("frating");
             // dropDown2.selectedIndex = 0;
              // Apply the filter
-            var items = document.querySelectorAll(".courier");
+            var items = document.querySelectorAll("#shipping-partner .rates_shipment");
             var item, show;
             for(i = 0; i < items.length; i++) {
                 item = items[i];
@@ -1189,7 +1197,7 @@
             // var rate = document.getElementById("frating").value;
             // if(rate !== ''){  categories.push(rate);} 
             // Apply the filter
-            var items = document.querySelectorAll(".courier");
+            var items = document.querySelectorAll("#shipping-partner .rates_shipment");
             var item, show;
             for(i = 0; i < items.length; i++) {
                 item = items[i];
@@ -1213,7 +1221,15 @@
                     }
                 }
                 if(show) {item.classList.add("fshow");}
-                else { item.classList.remove("fshow"); }
+                else {
+                    item.classList.remove("fshow");
+                    var selected = item.querySelector('input[name="panel"]:checked');
+                    if (selected) {
+                        selected.checked = false;
+                        $('#with').val('Ship With');
+                        $('#service_id').val('');
+                    }
+                }
             }
         }
     function draft(){
@@ -1258,7 +1274,7 @@
         var city = $("#city").val();
         var state = $("#state").val();
         $.ajax({  
-            url:"<?php echo base_url() ?>index.php/shipment/draft",   
+            url:"<?= site_url('shipment/draft') ?>",   
             method:"POST",  
             async: false,
             data: {[csrfName]: csrfHash,pincode1:pincode1,pincode2:pincode2,weight:weight,invoice:invoice,width:width,height:height,length:length,mode:mode,cod_amount:cod_amount,count:count,insurance:insurance,profit:profit,pickup:pickup,description:description,order_id:order_id,ewaybill:ewaybill,seller_gst_tin:seller_gst_tin,slab:slab,inv:inv,n_value:n_value,hsn:hsn,consignee_gst_tin:consignee_gst_tin,seller_add:seller_add,seller_name:seller_name,company:company,name:name,phone:phone,email:email,city:city,state:state,address:address},
@@ -1271,3 +1287,49 @@
         });  
     }
     </script> 
+
+<script>
+function setShipmentCsrf(token){
+    if(token){
+        csrfHash=token;
+        $('input[type="hidden"]').filter(function(){return this.name===csrfName;}).val(token);
+    }
+}
+function refreshShipmentCsrf(xhr){
+    setShipmentCsrf(xhr.getResponseHeader('X-CSRF-Token'));
+}
+function shipmentPost(options){
+    if (options.beforeSend) options.beforeSend();
+    $.ajax({
+        url: '<?= site_url('shipment/csrf') ?>',
+        method: 'GET',
+        cache: false,
+        dataType: 'json'
+    }).done(function(token){
+        csrfName=token.name;
+        setShipmentCsrf(token.hash);
+        if(options.data instanceof FormData){
+            options.data.set(csrfName,csrfHash);
+        } else {
+            options.data=options.data||{};
+            options.data[csrfName]=csrfHash;
+        }
+        var originalComplete=options.complete;
+        options.beforeSend=null;
+        options.complete=function(xhr,status){
+            refreshShipmentCsrf(xhr);
+            if(originalComplete) originalComplete(xhr,status);
+        };
+        $.ajax(options);
+    }).fail(function(xhr){
+        if(options.error) options.error(xhr);
+        if(options.complete) options.complete(xhr);
+        $('#loader').hide();
+    });
+}
+$(document).ajaxComplete(function(event,xhr,settings){
+    if (String(settings.type).toUpperCase() !== 'POST') return;
+    refreshShipmentCsrf(xhr);
+    $('#loader').hide();
+});
+</script>

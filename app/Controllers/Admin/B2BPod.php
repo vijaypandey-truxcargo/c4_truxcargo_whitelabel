@@ -98,10 +98,15 @@ class B2BPod extends MasterController
         return $this->masterCsvResponse($stream,'POD_Report_'.date('Ymd_His').'.csv');
     }
 
+    protected function podOrder(string $lrnum)
+    {
+        return $this->supportmodel->search('order_waybills',['lrnum'=>$lrnum,'awb_status'=>'Delivered']);
+    }
+
     private function partnerDocument(string $lrnum): ?array
     {
         if (!preg_match('/^[A-Za-z0-9_-]{1,100}$/D',$lrnum)) return null;
-        $order=$this->supportmodel->search('order_waybills',['lrnum'=>$lrnum,'awb_status'=>'Delivered']);
+        $order=$this->podOrder($lrnum);
         if (!$order) return null;
         $panel=(string)$order->panel;
         $api=$this->supportmodel->search_col('b2b-partner','jwt,apikey',['title'=>$panel]);

@@ -57,10 +57,10 @@ ol li ul li{list-style: lower-roman;
                              <button class="pull-right btn btn-warning m-2" onclick="CreatePDFfromHTML()"><i class="fa fa-download"></i> Download</button> 
                          <div class="col-lg-12 invoi" id="invoi">  
                             <h3 class="text-center mt-5 mb-3 text-bold"> SERVICES AGREEMENT</h3>
-                            <p> <b>THIS <?= $this->wconfig->company;?> SERVICES AGREEMENT</b> (together with all appendices, addenda, and schedules attached hereto, this
+                            <p> <b>THIS <?= $wconfig->company;?> SERVICES AGREEMENT</b> (together with all appendices, addenda, and schedules attached hereto, this
 "Agreement"), is executed at New Delhi effective as of [<?= date('d/m/Y',strtotime($user->date));?>], by and between:</p>
                             
-                            <p><b><?= $this->wconfig->company;?></b>, a company incorporated and existing under the provisions of Companies Act of 1956 having its registered office at 801-802, 8th Floor, KLJ Tower, Plot No. B-5, NSP, Pitampura, Delhi - 110034</p>
+                            <p><b><?= $wconfig->company;?></b>, a company incorporated and existing under the provisions of Companies Act of 1956 having its registered office at 801-802, 8th Floor, KLJ Tower, Plot No. B-5, NSP, Pitampura, Delhi - 110034</p>
 
                             <p>(Hereinafter referred to as <b>"Service Provider"</b> which means and include, unless repugnant to the context or meaning thereof
                                 mean and include its liquidators, successors, receivers and assigns) of the ONE PART; And<br>
@@ -210,10 +210,10 @@ settlement amount = Claim amount – Salvage Value – Compulsory Deductible.</l
 reason can lead to nullification of the claim. Standard Operating Procedure for Insurance
 Claims.</li>
 <li> In cases where the claim is rejected where the customer is found to be claiming false
-damages/ givesincorrect information during investigation, then in such case <?= $this->wconfig->company;?>
+damages/ givesincorrect information during investigation, then in such case <?= $wconfig->company;?>
 is under no obligation to get the claim settled through the Insurer and the Client shall
-indemnify <?= $this->wconfig->company;?> against any loss, expense or damage incurred by
-<?= $this->wconfig->company;?>.</li>
+indemnify <?= $wconfig->company;?> against any loss, expense or damage incurred by
+<?= $wconfig->company;?>.</li>
 <li> The claims will be entertained provided the Proof of Delivery (POD) issued at the time of
 delivery has adequate remarks suggesting a loss or any damage.</li>
 <li> Any claim raised after 2 days from the delivery date will not be entertained.</li>
@@ -263,7 +263,7 @@ insurance and burglary including theft insurance. Refer to
 Annexure II for the insurance charges.
 </td>
         <td rowspan="2" width="50%" style="text-align: center; vertical-align: baseline;"><b>Please Sign Here :</b></td></tr>
-    <tr><td>[ No ] No, If Merchant agrees to insure the goods on its own,in such circumstances, <?= $this->wconfig->company;?> liability will
+    <tr><td>[ No ] No, If Merchant agrees to insure the goods on its own,in such circumstances, <?= $wconfig->company;?> liability will
 only be subject to limitation of liability clause as given Below.
 </td></tr>
 </table></div>
@@ -300,9 +300,9 @@ Any notice provided for in this Agreement shall be in writing and shall be sent 
 acknowledgement due or by recognized courier service, to the relevant party at its address set out below:
 In the case of notices to Service Provider:<br><br>
 <b>Mr. Gaurav Sharma</b><br>
-<b>Address:</b> - <?= $this->wconfig->address;?><br>
-<b>Email:</b> <?= $this->wconfig->email;?><br>
-<b>GST- <?= $this->wconfig->gst;?></b><br><br>
+<b>Address:</b> - <?= $wconfig->address;?><br>
+<b>Email:</b> <?= $wconfig->email;?><br>
+<b>GST- <?= $wconfig->gst;?></b><br><br>
 
 In the case of notices to the Merchant:<br>
 <b>Mr. <?= $user->first.' '.$user->last;?></b><br>
@@ -339,7 +339,7 @@ constitute the entire agreement between the Parties and supersedes all previous 
 understandings and negotiations, whether written or oral, between the Parties with respect to the subject matter hereof.</li>
         <li><b>No assignment:</b> Service Provider must not assign, transfer, charge or otherwise encumber, create any trust over or deal in any
 manner with this Agreement or any right, benefit or interest under it, nor transfer, no vate or sub-contract any of Service Provider‟s
-obligations under it without the prior written consent of <?= $this->wconfig->company;?></li>
+obligations under it without the prior written consent of <?= $wconfig->company;?></li>
         <li><b>Successors:</b> This Agreement binds the successors and assigns of the respective Parties with respect to all covenants herein, and
 cannot be changed except by written agreement signed by both Parties.</li>
         <li><b>Compliance with Laws:</b> Each Party hereto agrees that it shall comply with all applicable local laws, ordinances and codes in
@@ -363,9 +363,9 @@ IN WITNESS WHEREOF, authorized officers of the Parties hereto have duly executed
 above written.<br><br>
 <table class="table table-bordered mb-3">
     <tr><td width="50%">
-        <?= $this->wconfig->company;?><br><br>
+        <?= $wconfig->company;?><br><br>
         Sign: <br><br><br><br>
-        Name: <?= $this->wconfig->name;?><br><br>
+        Name: <?= $wconfig->name;?><br><br>
         Title: Director <br><br>
         DATED:<?= date('d/m/Y', strtotime($user->date));?>
         </td>

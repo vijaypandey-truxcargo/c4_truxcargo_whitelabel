@@ -30,17 +30,17 @@
                                     </i>
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profile-setting">
-                                    <li> <a class="dropdown-item" href="<?= base_url('dashboard/profile');?>"><i class="fa fa-user text-primary"></i>My Profile</a></li>
-                                    <li>  <a class="dropdown-item" href="<?= base_url('plans/');?>"><i class="fa fa-bookmark  text-primary"></i>Shipping Plans</a>    </li>
+                                    <li> <a class="dropdown-item" href="<?= site_url('dashboard/profile');?>"><i class="fa fa-user text-primary"></i>My Profile</a></li>
+                                    <li>  <a class="dropdown-item" href="<?= site_url('plans/');?>"><i class="fa fa-bookmark  text-primary"></i>Shipping Plans</a>    </li>
                                     <?php  if($user->oauth_provider=="google" && $user->gpass==0){?>
-                                        <li> <a class="dropdown-item" href="<?= base_url('dashboard/create_password');?>"><i class="fa fa-key  text-primary"></i>Create Password</a></li>
+                                        <li> <a class="dropdown-item" href="<?= site_url('dashboard/create_password');?>"><i class="fa fa-key  text-primary"></i>Create Password</a></li>
                                     <?php } else {?>
-                                    <li> <a class="dropdown-item" href="<?= base_url('dashboard/change_password');?>"><i class="fa fa-key  text-primary"></i>Change Password</a></li>
+                                    <li> <a class="dropdown-item" href="<?= site_url('dashboard/change_password');?>"><i class="fa fa-key  text-primary"></i>Change Password</a></li>
                                     <?php }?>
                                     <li>
                                         <hr class="dropdown-divider">
                                     </li>
-                                     <li> <?= form_open('admin/control/end_login_as') ?><?= csrf_field() ?><button type="submit" class="dropdown-item"><i class="fa fa-power-off text-primary"></i> Return to Admin</button><?= form_close() ?></li>
+                                     <?php if(session()->get('login_as_admin')): ?><li> <?= form_open('admin/control/end_login_as') ?><?= csrf_field() ?><button type="submit" class="dropdown-item"><i class="fa fa-power-off text-primary"></i> Return to Admin</button><?= form_close() ?></li><?php else: ?><li><?= form_open('logout') ?><?= csrf_field() ?><button type="submit" class="dropdown-item"><i class="fa fa-power-off text-primary"></i> Logout</button><?= form_close() ?></li><?php endif; ?>
                                 </ul>
                             </li>
                         </div>
@@ -53,7 +53,7 @@
                     <div class="collapse navbar-collapse" id="navbarSupportedContent">
                     <ul class="mb-2 navbar-nav ms-auto align-items-center navbar-list mb-lg-0 ">
                         <li>
-                                <?= form_open('order/search',['autocomplete'=>'off','class'=>'searchbox']);?>
+                                <?= form_open('order/search',['autocomplete'=>'off','class'=>'searchbox']);?><?= csrf_field() ?>
                                 <button type="submit" class="border-0" style="background:transparent; position: absolute " name="submit">  <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 32 33"
                                         fill="none">
                                         <g clip-path="url(#clip0_925_4873)">
@@ -82,7 +82,7 @@
                                 <?= form_close();?>
                             </li>
                         <li> <?php if($wallet>0){$btn='text-primary';} else{ $btn='text-danger';}?>
-                                <a href="<?= base_url('wallet/index/deduction/all');?>" class="btn btn-light btn-wallet rounded-pill <?= $btn;?>">
+                                <a href="<?= site_url('wallet/index/deduction/all');?>" class="btn btn-light btn-wallet rounded-pill <?= $btn;?>">
                                     <svg width="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
                                         class="me-2">
                                         <defs>
@@ -106,7 +106,7 @@
                                 </a>
                         </li>
                         <?php $n=0; if($bank==0){$n++;} if(empty($user->gst) || $user->gst=='NA'){$n++;} 
-                             $n=2;if($n>0){
+                             $n=($bank==0?1:0)+((empty($user->gst)||$user->gst==='NA')?1:0);
                         ?>  
                                   <li class="nav-item dropdown border-end">
                                 <a href="#" class="nav-link btn btn-light rounded-pill m-2"
@@ -121,7 +121,7 @@
                                             d="M14.0088 19.2283C13.5088 19.1215 10.4627 19.1215 9.96275 19.2283C9.53539 19.327 9.07324 19.5566 9.07324 20.0602C9.09809 20.5406 9.37935 20.9646 9.76895 21.2335L9.76795 21.2345C10.2718 21.6273 10.8632 21.877 11.4824 21.9667C11.8123 22.012 12.1482 22.01 12.4901 21.9667C13.1083 21.877 13.6997 21.6273 14.2036 21.2345L14.2026 21.2335C14.5922 20.9646 14.8734 20.5406 14.8983 20.0602C14.8983 19.5566 14.4361 19.327 14.0088 19.2283Z"
                                             fill="currentColor"></path>
                                     </svg>
-                                     <span class="badge bg-danger"><?=$n++;?></span>
+                                     <span class="badge bg-danger"><?=$n;?></span>
                                 </a>
                                 <ul class="p-0 sub-drop dropdown-menu dropdown-menu-end"
                                     aria-labelledby="notification-drop">
@@ -134,7 +134,7 @@
                                         </div>
                                         <div class="p-0 card-body all-notification">                                           
                                              <?php if($bank==0){?>
-                                             <a href="<?= base_url('dashboard/add_bank');?>" class="iq-sub-card">
+                                             <a href="<?= site_url('dashboard/add_bank');?>" class="iq-sub-card">
                                                 <div class="d-flex align-items-center">                                                     
                                                     <div class="ms-3 w-100">
                                                         <h6 class="mb-0 ">   <i class="fa fa-asterisk"></i>  Add Your Account Details to Get COD In Bank</h6>                                                        
@@ -142,7 +142,7 @@
                                                 </div>
                                             </a><?php }?>
                                             <?php if(empty($user->gst) || $user->gst=='NA'){  ?>
-                                            <a href="<?= base_url('kyc');?>" class="iq-sub-card">
+                                            <a href="<?= site_url('kyc');?>" class="iq-sub-card">
                                                 <div class="d-flex align-items-center">                                                     
                                                     <div class="ms-3 w-100">
                                                         <h6 class="mb-0 ">  <i class="fa fa-asterisk"></i>  Add Your GST Details for Invoice</h6>                                                        
@@ -150,12 +150,11 @@
                                                 </div>
                                             </a>
                                             <?php } ?> 
-                                        </div>
+                                        <?php if($n===0): ?><div class="p-3">No notifications</div><?php endif; ?></div>
                                     </li>
                                 </ul>
                             </li>
-                             <?php }?>
-                              <li class="nav-item dropdown">
+                             <li class="nav-item dropdown">
                                 <a class="py-0 nav-link d-flex align-items-center ps-3" href="#" id="profile-setting" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                     <img src="<?= $pic;?>" alt="User-Profile"  class="theme-color-default-img img-fluid avatar avatar-50 avatar-rounded"  loading="lazy">
                                     
@@ -177,24 +176,24 @@
 
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profile-setting">
-                                    <li> <a class="dropdown-item" href="<?= base_url('dashboard/profile');?>"><i class="fa fa-user text-primary"></i>My Profile</a></li>
+                                    <li> <a class="dropdown-item" href="<?= site_url('dashboard/profile');?>"><i class="fa fa-user text-primary"></i>My Profile</a></li>
                                     <?php if(empty($user->gst)  || $user->gst=='NA'){?>
-                                    <li> <a class="dropdown-item" href="<?= base_url('kyc');?>"><i class="fa fa-user text-primary"></i>KYC</a></li>
+                                    <li> <a class="dropdown-item" href="<?= site_url('kyc');?>"><i class="fa fa-user text-primary"></i>KYC</a></li>
                                     <?php }?> 
-                                    <!--<li> <a class="dropdown-item" href="<?= base_url('dashboard/bank');?>"><i class="fa fa-bank  text-primary"></i>Bank Info</a></li>-->
-                                    <li> <a class="dropdown-item" href="<?= base_url('plans/');?>"><i class="fa fa-bookmark  text-primary"></i>Shipping Plans</a>    </li>
-                                    <li> <a class="dropdown-item" href="<?= base_url('dashboard/agreement');?>"><i class="fa fa-briefcase  text-primary"></i>Agreement</a></li>
+                                    <!--<li> <a class="dropdown-item" href="<?= site_url('dashboard/bank');?>"><i class="fa fa-bank  text-primary"></i>Bank Info</a></li>-->
+                                    <li> <a class="dropdown-item" href="<?= site_url('plans/');?>"><i class="fa fa-bookmark  text-primary"></i>Shipping Plans</a>    </li>
+                                    <li> <a class="dropdown-item" href="<?= site_url('dashboard/agreement');?>"><i class="fa fa-briefcase  text-primary"></i>Agreement</a></li>
                                     <li> <a class="dropdown-item" href="<?= base_url('training');?>"><i class="fa fa-desktop  text-primary"></i>Training</a></li>
-                                    <li> <a class="dropdown-item" href="<?= base_url('dashboard/setting');?>"><i class="fa fa-cogs  text-primary"></i>Settings</a></li>
+                                    <li> <a class="dropdown-item" href="<?= site_url('dashboard/setting');?>"><i class="fa fa-cogs  text-primary"></i>Settings</a></li>
                                      <?php  if($user->oauth_provider=="google" && $user->gpass==0){?>
-                                        <li> <a class="dropdown-item" href="<?= base_url('dashboard/create_password');?>"><i class="fa fa-key  text-primary"></i>Create Password</a></li>
+                                        <li> <a class="dropdown-item" href="<?= site_url('dashboard/create_password');?>"><i class="fa fa-key  text-primary"></i>Create Password</a></li>
                                     <?php } else {?>
-                                    <li> <a class="dropdown-item" href="<?= base_url('dashboard/change_password');?>"><i class="fa fa-key  text-primary"></i>Change Password</a></li>
+                                    <li> <a class="dropdown-item" href="<?= site_url('dashboard/change_password');?>"><i class="fa fa-key  text-primary"></i>Change Password</a></li>
                                       <?php } ?>
                                     <li>
                                         <hr class="dropdown-divider">
                                     </li>
-                                    <li> <?= form_open('admin/control/end_login_as') ?><?= csrf_field() ?><button type="submit" class="dropdown-item"><i class="fa fa-power-off text-primary"></i> Return to Admin</button><?= form_close() ?></li>
+                                    <?php if(session()->get('login_as_admin')): ?><li> <?= form_open('admin/control/end_login_as') ?><?= csrf_field() ?><button type="submit" class="dropdown-item"><i class="fa fa-power-off text-primary"></i> Return to Admin</button><?= form_close() ?></li><?php else: ?><li><?= form_open('logout') ?><?= csrf_field() ?><button type="submit" class="dropdown-item"><i class="fa fa-power-off text-primary"></i> Logout</button><?= form_close() ?></li><?php endif; ?>
                                 </ul>
                             </li>
                         </ul>

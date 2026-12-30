@@ -18,7 +18,7 @@
                     <p>To identify you as a genuine seller, we need you to complete your KYC verification. You can complete your KYC verification either as an individual or as a company. Go ahead and submit any of the required documents and ID proofs to complete the verification process.</p>
                     
                    
-                    <div class="row" id="step1" <?php if(!empty($this->user->aadhar)){ echo 'style="display:none"';}?>>
+                    <div class="row" id="step1" <?php if(!empty($user->aadhar)){ echo 'style="display:none"';}?>>
                         <div class="col-lg-12"> 
                             <h6 class="mt-4 bold">You need to enter your Aadhaar Number and click to<br> verify button</h6>
                         </div>                             
@@ -57,7 +57,7 @@
                     
                     
                     <!------------- gst ------------------>
-                    <div class="row mb-5" id="gst" <?php if(!empty($this->user->aadhar)){ echo 'style="display:flex"';} else { echo 'style="display:none"';}?>>
+                    <div class="row mb-5" id="gst" <?php if(!empty($user->aadhar)){ echo 'style="display:flex"';} else { echo 'style="display:none"';}?>>
                         <div class="col-lg-12">
                             <h6 class="mt-4 bold">Do you have GSTIN ?</h6>
                             <input type="radio" name="tick" value="Yes"> Yes &nbsp;
@@ -99,7 +99,7 @@
                         </div>                             
                        
                         <div class="col-lg-12">
-                            <a href="<?= base_url('dashboard/')?>" class="btn btn-primary btn-md mt-4"> Go To Dashboard </a>
+                            <a href="<?= site_url('dashboard/')?>" class="btn btn-primary btn-md mt-4"> Go To Dashboard </a>
                         </div> 
                     </div>
                                                          
@@ -118,7 +118,7 @@
           else { 
               $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/kyc/aadhar_check/',
+                url: '<?= site_url('kyc/aadhar_check/') ?>',
                 data: {[csrfName]: csrfHash,aadhar:aadhar},
                 dataType: "json", 
                 success:function(data) {  
@@ -135,7 +135,7 @@
           else { document.getElementById("error").innerHTML= "";
              $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/kyc/aadhar/',
+                url: '<?= site_url('kyc/aadhar/') ?>',
                 data: {[csrfName]: csrfHash,aadhar:aadhar},
                 dataType: "json", 
                 success:function(data) {  
@@ -156,7 +156,7 @@
           else { document.getElementById("error1").innerHTML= "";
              $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/kyc/aadhar_otp/',
+                url: '<?= site_url('kyc/aadhar_otp/') ?>',
                 data: {[csrfName]: csrfHash,otp:otp,aadhar:aadhar},
                 dataType: "json", 
                 success:function(result){ 
@@ -191,7 +191,7 @@
           else {   
              $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/kyc/gst/',
+                url: '<?= site_url('kyc/gst/') ?>',
                 data: {[csrfName]: csrfHash,gst:gst},
                 dataType: "json", 
                 success:function(result){ 
@@ -215,7 +215,7 @@
           else {    
              $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/kyc/pan/',
+                url: '<?= site_url('kyc/pan/') ?>',
                 data: {[csrfName]: csrfHash,pan:pan},
                 dataType: "json", 
                 success:function(result){ 
@@ -232,3 +232,4 @@
       }
     </script>
     
+<script>$(document).ajaxComplete(function(event,xhr){var token=xhr.getResponseHeader("X-CSRF-Token");if(token){csrfHash=token;$("input[name="+csrfName+"]").val(token);}});</script>

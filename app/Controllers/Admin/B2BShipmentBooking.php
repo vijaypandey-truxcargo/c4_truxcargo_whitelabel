@@ -309,7 +309,7 @@ class B2BShipmentBooking extends B2BAddOrder
         return $booked;
     }
 
-    private function is_eway_bill_used($eway_no){
+    protected function is_eway_bill_used($eway_no){
         $eway_no = trim((string)$eway_no);
         if ($eway_no === '') {
             return false;
@@ -593,8 +593,9 @@ class B2BShipmentBooking extends B2BAddOrder
             $input['weight_slab']=$input['weight'];$input['order_id']=implode(',',$input['order_id']);
             $input['mode']=$input['d_mode']??'Prepaid';$input['cod_amount']=$input['mode']==='COD'?(float)($input['amount']??0):0;
             if ($input['mode']==='COD'&&$input['cod_amount']<=0) throw new InvalidArgumentException('Enter valid COD amount.');
-            $input['amount']=$input['cod_amount'];$input['invoice']=array_sum($input['n_value']);$input['email']=$user->email;
-            $input['slab']='B2B';$input['ltype']='Automatic';$input['lr']='';$input['coupan']='';$input['hsn']=$input['hsn']??'';
+            $input['amount']=$input['cod_amount'];$input['invoice']=array_sum($input['n_value']);
+            $input=$this->normalizeBookingContact($input,$user);
+            $input['slab']='B2B';$input['coupan']='';$input['hsn']=$input['hsn']??'';
             $selectedService=(int)($input['service_id']??0);
             if (!$selectedService) throw new InvalidArgumentException('Select a shipping service.');
             $file=$this->request->getFile('inv_copy');
@@ -630,7 +631,7 @@ class B2BShipmentBooking extends B2BAddOrder
         }
     }
 
-    private function quoteServices(array $post,object $user): array
+    protected function quoteServices(array $post,object $user,bool $includeUnavailable=false): array
     {
         $pincode1=$post['pincode1'];$pincode2=$post['pincode2'];
         $mode=$post['mode'];$shipment_mode=strtoupper($mode);$insurance=strtoupper($post['insurance']??'No');
@@ -659,14 +660,22 @@ class B2BShipmentBooking extends B2BAddOrder
             $purchaseInput['state']=$destination_state;
             $purchaseInput['volumetric_weight']=$volumetric_weight_arr;
             $serviceQuote=$this->serviceFreightQuote($service,$user->id,$actual_weight,$rate,$cs,$customerSlabs,$purchaseInput,$purchaseCity);
-            if (!$serviceQuote['rows']) continue;
-            $dtdcOnly = count(array_filter($serviceQuote['rows'],static fn($entry)=>$entry['dtdc'])) === count($serviceQuote['rows']);
+            $bookable=!empty($serviceQuote['rows']);
+            if (!$bookable&&!$includeUnavailable) continue;
+            $displayVendors=$bookable?array_column($serviceQuote['rows'],'vendor'):$this->getVendorsByService($service->id);
+            if (!$bookable&&(!$displayVendors||!array_filter($displayVendors,static fn($vendor)=>!(stripos($vendor->name,'Xpressbees')!==false&&strtoupper(trim($service->mode))==='AIR')))) continue;
+            $availabilityMessage=$bookable?'':'Purchase rate unavailable. Booking unavailable.';
+            $dtdcOnly = $bookable&&count(array_filter($serviceQuote['rows'],static fn($entry)=>$entry['dtdc'])) === count($serviceQuote['rows']);
+            $dtdcTat = null;
             if ($dtdcOnly) {
                 try {
                     $this->load_dtdc_settings();
-                    $this->dtdc_serviceability($pincode1,$pincode2,$service->mode,strtoupper($mode)==='COD');
+                    $availability=$this->dtdc_serviceability($pincode1,$pincode2,$service->mode,strtoupper($mode)==='COD');
+                    $dtdcTat=$availability['tat']??null;
                 } catch (Throwable $e) {
-                    continue;
+                    if (!$includeUnavailable) continue;
+                    $bookable=false;
+                    $availabilityMessage='DTDC serviceability could not be confirmed. Booking unavailable.';
                 }
             }
             $charged_weight=$serviceQuote['weight'];$freight=$serviceQuote['freight'];$fuel_percent=(float)$cs->fuel_percent;
@@ -1022,8 +1031,13 @@ class B2BShipmentBooking extends B2BAddOrder
                 'cweight'=>round($charged_weight,2),'freight'=>$freight,'fsc'=>$fuel_charge,'gst'=>$gst,'rov'=>$rov,
                 'docket'=>$docket,'cod'=>$cod_amount,'rate'=>round($rate,2),'green'=>$green_charge,'oda'=>$oda,'handling'=>$handling_charge,'abc'=>0,'fm'=>0,
                 'rate_modifier_charges'=>json_encode($applied_modifier_charges),'volumetric_weight'=>$volumetric_weight_arr,
-                'vendors'=>array_map(static fn($entry)=>$entry['vendor']->name,$serviceQuote['rows']),
+                'vendors'=>array_map(static fn($vendor)=>$vendor->name,$displayVendors),
+                'bookable'=>$bookable,
+                'availability_message'=>$availabilityMessage,
                 'charges'=>$charges_list,
+                'origin_zone'=>$zone1,'destination_zone'=>$zone2,
+                'min_charge'=>(float)($serviceQuote['slabs'][0]['rate']??($cs->min_charge>0?$cs->min_charge:300)),
+                'delivery_tat'=>$dtdcTat,
             ];
         }
         return $quotes;
@@ -1341,7 +1355,7 @@ private function bookSelectedService() {
                             $post['waybills'] = $booked['waybills'];
                             $post['status'] = 'Complete';
                             $msg = '<h6 class="text-center mb-3" style="color:green">Successfully Added DTDC Order</h6>';
-                            $button = '<a href="'.site_url('admin/order/index').'" class="btn btn-primary">OK</a>';
+                            $button = '<a href="'.site_url($this->bookingReturnPath()).'" class="btn btn-primary">OK</a>';
                         } catch (Exception $e) {
                             $post['job_id'] = '';
                             $rejected = $e instanceof DtdcBookingRejected;
@@ -1481,7 +1495,7 @@ private function bookSelectedService() {
                                 $post['job_id'] = ($result['DestinationArea'] ?? '').' / '.($result['DestinationLocation'] ?? '');
                                 $post['waybills'] = implode(',', array_column($result['MPSDetails'] ?? [], 'MPSNumber'));
                                 $msg = '<h6 class="text-center mb-3" style="color:green">Successfully Added Order</h6>';
-                                $button = '<a href="'.site_url("admin/order/index").'" class="btn btn-primary">OK</a>';
+                                $button = '<a href="'.site_url($this->bookingReturnPath()).'" class="btn btn-primary">OK</a>';
                             } else {
                             $error = $output['error-response'][0] ?? [];
                             $rejected = filter_var($result['IsError'] ?? false, FILTER_VALIDATE_BOOLEAN) || !empty($error['Status'][0]['StatusInformation']);
@@ -1567,7 +1581,7 @@ private function bookSelectedService() {
                        $post['status'] = 'Complete';
                        $post['job_id'] = $dlr = $post['lrnum']= $post['waybills'] = $output['data']['AWBNumber'];
                        if(empty($msg)){ $msg= '<h6 class="text-center mb-3" style="color:green">Successfully Added Order</h6>';}
-                       $button = '<a href="'.site_url("admin/order/index").'" class="btn btn-primary">OK</a>';
+                       $button = '<a href="'.site_url($this->bookingReturnPath()).'" class="btn btn-primary">OK</a>';
                        }else{
                             $status = (int)($output['status'] ?? 0);
                             $rejected = $status >= 400 && $status < 500 && $status !== 408 && empty($output['data']['AWBNumber']);
@@ -1775,7 +1789,7 @@ private function bookSelectedService() {
                             $post['job_id'] = $dlr = $post['lrnum'] = $output['AWBNumber'];
                             $post['waybills'] = implode(',', $shipping_ids);
                            if(empty($msg)){ $msg= '<h6 class="text-center mb-3" style="color:green">Successfully Added Order</h6>';}
-                           $button = '<a href="'.site_url("admin/order/index").'" class="btn btn-primary">OK</a>';
+                           $button = '<a href="'.site_url($this->bookingReturnPath()).'" class="btn btn-primary">OK</a>';
 
 
                         }else{
@@ -1855,7 +1869,7 @@ private function bookSelectedService() {
                         $post['waybills'] = '';
                         $dlr='';
                        if(empty($msg)){ $msg= '<h6 class="text-center mb-3" style="color:green">Successfully Added Order</h6>';}
-                      $button = '<a href="'.site_url("admin/order/index").'" class="btn btn-primary">OK</a>';
+                      $button = '<a href="'.site_url($this->bookingReturnPath()).'" class="btn btn-primary">OK</a>';
                     }
                     else{
                       $rejected = isset($output['success']) && $output['success'] === false && empty($output['job_id']);
@@ -1889,7 +1903,7 @@ private function bookSelectedService() {
 
         if(!empty($post['job_id'])){
    
-            $post['add_by']=session()->get('admin_user')->userName;
+            $post['add_by']=$this->bookingActor();
             $db=Database::connect();
             $db->transBegin();
             try {
@@ -1971,4 +1985,13 @@ private function bookSelectedService() {
 }
  
     
+    protected function normalizeBookingContact(array $input,object $user): array
+    {
+        $input['email']=$user->email;
+        $input['ltype']='Automatic';
+        $input['lr']='';
+        return $input;
+    }
+    protected function bookingReturnPath(): string { return 'admin/order/index'; }
+    protected function bookingActor(): string { return session()->get('admin_user')->userName; }
 }

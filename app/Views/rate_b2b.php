@@ -55,7 +55,7 @@ position: relative;
           <div class="col-lg-7">
             <div class="order_create">
                 <form autocomplete="off" id="ship_form" name ="shipForm"  method="post" class="rate_form">
-                    <input type="hidden" name="<?= $this->security->get_csrf_token_name();?>" value="<?= $this->security->get_csrf_hash();?>" />  
+                    <input type="hidden" name="<?= csrf_token();?>" value="<?= csrf_hash();?>" />  
                      <input type="hidden" id="divisor" value="<?php echo $userData['divisor'] ?>">               
                     <div class="row"> 
                         <div class="col-lg-6">
@@ -328,7 +328,7 @@ position: relative;
 
         if(s1===1 && s2===1 && s4===1 && s5===1 && s6===1 && s7===1 && s8===1 &&  s9===1 && s10===1) {               
                 $.ajax({  
-                        url:"<?php echo base_url() ?>index.php/ratecalculator/submit",   
+                        url:"<?= site_url('ratecalculator/submit') ?>",   
                         method:"POST",  
                         data:new FormData(this),  
                         contentType: false,  
@@ -363,3 +363,5 @@ position: relative;
     });
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+
+<script>$(document).ajaxComplete(function(event,xhr){var token=xhr.getResponseHeader("X-CSRF-Token");if(token){csrfHash=token;$("input[name="+csrfName+"]").val(token);}});</script>

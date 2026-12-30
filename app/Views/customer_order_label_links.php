@@ -1,0 +1,1 @@
+﻿<div class="content-inner container-fluid"><h3>Shipping Labels</h3><div class="card mt-3"><div class="card-body"><p>LR No. <?= esc($lr) ?></p><?php foreach($links as $i=>$link): ?><a class="btn btn-primary me-2 mb-2" target="_blank" rel="noopener noreferrer" href="<?= esc($link,'attr') ?>">Open Label <?= $i+1 ?></a><?php endforeach; ?></div></div></div>

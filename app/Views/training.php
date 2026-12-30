@@ -23,7 +23,7 @@
                                                             <hr>
                                                         </div>
                                                         <div class="training-slot">
-                                                             <?= form_open('',['autocomplete'=>'off','id'=>'ship_form','name'=>'shipForm','onkeydown'=>"return event.key != 'Enter';"]);?>
+                                                             <?= form_open('',['autocomplete'=>'off','id'=>'ship_form','name'=>'shipForm','onkeydown'=>"return event.key != 'Enter';"]) ?><?= csrf_field() ?>
                                                             <div class="form-group w-100">
                                                                 <label>Training Date <span class="red">*</span> </label>
                                                                   <input name="date" id="datepicker" type="date" placeholder="Date" class="form-control">
@@ -59,7 +59,7 @@
                                                         </div>
                                                         <div class="training-slot ">
                                                             <p style="color: #7939CC">Book a training session to get
-                                                                more features of <?= $this->wconfig->company;?>'s Client Panel i.e. how to
+                                                                more features of <?= $wconfig->company;?>'s Client Panel i.e. how to
                                                                 book shipment, create pickup points and pickup requests,
                                                                 and many more features which help you to access the
                                                                 dashboard easily and also get training based upon your
@@ -138,7 +138,7 @@
           
         if(r1===1 && r2===1) {
             $.ajax({  
-                url:"<?php echo base_url() ?>index.php/training/book",   
+                url:"<?= site_url('training/book') ?>",   
                 method:"POST",  
                 data:new FormData(this),  
                 contentType: false,  
@@ -155,3 +155,5 @@
       });     
     });        
 </script> 
+
+<script>$(document).ajaxComplete(function(event,xhr){var token=xhr.getResponseHeader("X-CSRF-Token");if(token){csrfHash=token;$("input[name="+csrfName+"]").val(token);}});</script>

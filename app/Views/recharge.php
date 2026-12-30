@@ -9,9 +9,9 @@
                 
                 <div class="col-sm-5">
                     <h4 style="font-size: 24px; font-weight: 700; align-items: center;display: flex; margin: 10px 0px 17px 0px;"><img src="<?= base_url('assets/images/paytm.png');?>" class="col-lg-6"></h4>
-                    <?= form_open('wallet/pgRedirect')?>
+                    <?= form_open('wallet/pgRedirect') ?><?= csrf_field() ?>
                         <input type="hidden" id="ORDER_ID" name="ORDER_ID" value="<?=  "ORDS".rand(10000,99999999)?>">
-                        <input type="hidden" id="CUST_ID" name="CUST_ID"  value="<?= $this->session->userdata('login_id');?>">
+                        <input type="hidden" id="CUST_ID" name="CUST_ID"  value="<?= session()->get('login_id');?>">
                         <input type="hidden" id="INDUSTRY_TYPE_ID" name="INDUSTRY_TYPE_ID" value="Retail">
                         <input type="hidden" id="CHANNEL_ID" name="CHANNEL_ID" value="WEB">
                         <div class="form-group">
@@ -65,7 +65,7 @@
     </div>
     <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script>
-      var SITEURL = "<?php echo base_url() ?>";
+      var SITEURL=<?= json_encode(rtrim(site_url(),'/').'/') ?>;
       $('body').on('click', '.buy_now', function(e){
         var r1=r2=0;
         var coupan = document.getElementById("coupan").value;    
@@ -76,7 +76,7 @@
             $.ajax({  
                 type: "POST", 
                 async: false,
-                url: '<?php echo base_url() ?>index.php/wallet/coupon_check',
+                url: '<?= site_url('wallet/coupon_check') ?>',
                 data: {[csrfName]: csrfHash,coupan:coupan,amount:totalAmount},
                 success:function(data){ 
                     if(data==='1'){r2=1;  document.getElementById("error2").innerHTML= '<font style="color: green;">Promo Code is successfully Applied</font>';}
@@ -89,16 +89,16 @@
         else {r1=1; document.getElementById("error1").innerHTML = "";}
         
         if(r1===1 && r2===1){
-          var product_id =  <?= $this->session->userdata['login_id'];?>; 
+          var product_id =  <?= session()->get('login_id');?>; 
           $.ajax({ 
-            url:"<?php echo base_url()?>index.php/wallet/order_request",   
+            url:"<?= site_url('wallet/order_request') ?>",   
             method:"POST",  
             data: {[csrfName]: csrfHash,amount:totalAmount}, 
-            success:function(data){
+            success:function(data,status,xhr){ var fresh=xhr.getResponseHeader('X-CSRF-Token');if(fresh)csrfHash=fresh;
              var options = {
-                "key": "<?= $this->wconfig->razar_key;?>",
+                "key": "<?= $wconfig->razar_key;?>",
                 "amount": totalAmount*100, // 2000 paise = INR 20
-                "name": "<?= $this->wconfig->Company;?>",
+                "name": "<?= $wconfig->company;?>",
                 "order_id": data,
                 "description": "Wallet Recharge",
                 "image": "<?= base_url('assets/images/favicon.png');?>",
@@ -107,8 +107,8 @@
                     url: SITEURL+'wallet/pay',
                     type: 'post',
                     dataType: 'json',
-                    data: { [csrfName]: csrfHash,razorpay_payment_id: response.razorpay_payment_id , totalAmount : totalAmount ,razorpay_order_id : response.razorpay_order_id,coupan:coupan }, 
-                    success: function (msg) {  window.location.href = SITEURL + 'wallet/success';  }
+                    data: { [csrfName]: csrfHash,razorpay_payment_id: response.razorpay_payment_id , totalAmount : totalAmount ,razorpay_order_id : response.razorpay_order_id, razorpay_signature: response.razorpay_signature,coupan:coupan }, 
+                    success: function (msg) { if(msg.success) window.location.href = SITEURL + 'wallet/success'; else alert(msg.message || 'Payment verification failed.'); }, error:function(xhr){alert((xhr.responseJSON||{}).message||'Payment could not be verified.');}
                   });      
                 }, 
                 "theme": {"color": "#532BFE"}
@@ -129,7 +129,7 @@
             $.ajax({  
                 type: "POST", 
                 async: false,
-                url: '<?php echo base_url() ?>index.php/wallet/coupon_check',
+                url: '<?= site_url('wallet/coupon_check') ?>',
                 data: {[csrfName]: csrfHash,coupan:coupan,amount:totalAmount},
                 success:function(data){ 
                     if(data==='1'){ document.getElementById("error3").innerHTML= '<font style="color: green;">Promo Code is successfully Applied</font>';}
@@ -139,3 +139,4 @@
         }
       }      
    </script>
+<script>$(document).ajaxComplete(function(event,xhr){var token=xhr.getResponseHeader("X-CSRF-Token");if(token){csrfHash=token;$("input[name="+csrfName+"]").val(token);}});</script>

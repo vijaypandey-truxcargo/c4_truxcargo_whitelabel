@@ -37,7 +37,7 @@ $pickupSlots = is_array($slot ?? null) && is_array($slot['data'] ?? null) ? $slo
     <div class="row">
         <div class="col-lg-12 col-xl-12">
             <div class="gradient-bg-pick-request">
-                <?= form_open('order/pickup_request',['autocomplete'=>'off']);?> 
+                <?= form_open('order/pickup_request',['autocomplete'=>'off']) ?><?= csrf_field() ?> 
                     <div class="row mt-20">
                         <div class="col-lg-4" >
                             <p class="input-group mb-2">
@@ -64,7 +64,7 @@ $pickupSlots = is_array($slot ?? null) && is_array($slot['data'] ?? null) ? $slo
     </div>
     <div class="row">
         <div class="col-lg-12">
-            <?php  $error=$this->session->flashdata('error');  $error_class=$this->session->flashdata('error_class');    if($error):?>
+            <?php  $error=session()->getFlashdata('error');  $error_class=session()->getFlashdata('error_class');    if($error):?>
                 <div class="alert alert-dismissible <?= $error_class;?>"><strong><?= $error;?></strong> </div>
             <?php endif;?>    
         </div>
@@ -146,7 +146,7 @@ $pickupSlots = is_array($slot ?? null) && is_array($slot['data'] ?? null) ? $slo
                 </div>    
               </div>
               <div class="modal-footer">                
-                <a href="<?= base_url('order/pickup_request');?>" class="btn btn-danger" >Close</a>
+                <a href="<?= site_url('order/pickup_request');?>" class="btn btn-danger" >Close</a>
               </div>
            </div> 
          </div>
@@ -161,7 +161,7 @@ $pickupSlots = is_array($slot ?? null) && is_array($slot['data'] ?? null) ? $slo
                 <h4 class="modal-title"><strong>New Pickup Request</strong></h4>
                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <?= form_open('',['autocomplete'=>'off','id'=>'ship_form','name'=>'myForm','onkeydown'=>"return event.key != 'Enter';"]);?>
+            <?= form_open('',['autocomplete'=>'off','id'=>'ship_form','name'=>'myForm','onkeydown'=>"return event.key != 'Enter';"]) ?><?= csrf_field() ?>
             <div class="modal-body rate_form">
                 <div class="row">
                     
@@ -245,7 +245,7 @@ $pickupSlots = is_array($slot ?? null) && is_array($slot['data'] ?? null) ? $slo
                             <select name="pickup_time" id="pickup_time" class="form-select form-control">
                                <?php foreach($slot['data'] as $slot):?>
                                <option value="<?= $slot['value'];?>"><?= $slot['title'];?></option>
-                                <?php endforeach; if($this->user->id==34){?>
+                                <?php endforeach; if($user->id==34){?>
                                 <option value="20:00">06:00 pm - 08:00 pm</option>
                                 <?php }?>
                             </select>
@@ -387,7 +387,7 @@ $pickupSlots = is_array($slot ?? null) && is_array($slot['data'] ?? null) ? $slo
            
             if(r0===1 && r1===1 && r2===1 && r3===1 && r4===1 && r5===1 && r6===1){
              $.ajax({  
-                url:"<?php echo base_url()?>index.php/order/send_request_new",   
+                url:"<?= site_url('order/send_request_new') ?>",   
                 method:"POST",  
                 data:new FormData(this),  
                 contentType: false,  
@@ -407,3 +407,4 @@ $pickupSlots = is_array($slot ?? null) && is_array($slot['data'] ?? null) ? $slo
         });  
       });  
     </script>  
+<script>$(document).ajaxComplete(function(event,xhr){var token=xhr.getResponseHeader("X-CSRF-Token");if(token){csrfHash=token;$("input[name="+csrfName+"]").val(token);}});</script>

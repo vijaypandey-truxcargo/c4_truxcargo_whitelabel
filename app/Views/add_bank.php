@@ -4,9 +4,9 @@
             <div class="card-body row">
                 <div class="col-lg-12"><h4 class="card-title">Add Bank Info</h4></div>
                 <div class="col-lg-12">
-                   <?php if($this->session->flashdata('error')):?>
-                          <div class="alert alert-dismissible <?= $this->session->flashdata('error_class');?>">
-                              <strong><?= $this->session->flashdata('error');?></strong>
+                   <?php if(session()->getFlashdata('error')):?>
+                          <div class="alert alert-dismissible <?= session()->getFlashdata('error_class');?>">
+                              <strong><?= session()->getFlashdata('error');?></strong>
                           </div>
                   <?php endif;  if($user->status==0){   ?>
                  <div class="alert alert-dismissible alert-warning">
@@ -15,7 +15,7 @@
                 <?php }?>
                 </div>
                 <div class="col-lg-7 offset-md-1">     
-                    <?= form_open_multipart('dashboard/bank_update',['autocomplete'=>'off'])?>    
+                    <?= form_open_multipart('dashboard/bank_update',['autocomplete'=>'off']) ?><?= csrf_field() ?>    
                         <table class="table no-border">                                        
                             <tr>
                                 <td width="50%"><strong>Account No. <span class="red">*</span> :</strong></td>
@@ -46,7 +46,7 @@
                                 <td colspan="2">
                                     <input type="hidden" name="verify" id="verify" />
                                     <input type="submit" value="Add" class="btn btn-primary" />
-                                   <a href="<?= base_url('dashboard/bank');?>" class="btn btn-danger" >Cancel </a>
+                                   <a href="<?= site_url('dashboard/bank');?>" class="btn btn-danger" >Cancel </a>
                                 </td>
                             </tr>  
                             </div> 
@@ -77,7 +77,7 @@
             }
             else{    
               $.ajax({  
-                url:"<?php echo base_url() ?>index.php/dashboard/bank_verify",   
+                url:"<?= site_url('dashboard/bank_verify') ?>",   
                 method:"POST",  
                 data:{[csrfName]: csrfHash,account:account,ifsc:ifsc}, 
                 dataType: 'json',
@@ -101,3 +101,4 @@
             }            
         }
      </script>
+<script>$(document).ajaxComplete(function(event,xhr){var token=xhr.getResponseHeader("X-CSRF-Token");if(token){csrfHash=token;$("input[name="+csrfName+"]").val(token);}});</script>

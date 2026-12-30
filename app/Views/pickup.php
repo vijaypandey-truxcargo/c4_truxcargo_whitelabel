@@ -35,7 +35,7 @@
                         </clipPath>
                     </defs>
                 </svg>
-                 <?= form_open('warehouse/',['class'=>'d-flex  gap-3']);?> 
+                 <?= form_open('warehouse/',['class'=>'d-flex  gap-3']) ?><?= csrf_field() ?> 
                     <input type="text" name="nickname" placeholder="Search by Warehouse Name/Pin Code" class="form-control" required>
                      <button type="submit" name="apply" value="apply" class="btn btn-light rounded-pill m-2 btn-apply">Apply</button>
                     <?= form_close();?>
@@ -44,7 +44,7 @@
     </div>
     <div class="row">
         <div class="col-lg-12">
-                      <?php  $error=$this->session->flashdata('error');  $error_class=$this->session->flashdata('error_class');    if($error):?>
+                      <?php  $error=session()->getFlashdata('error');  $error_class=session()->getFlashdata('error_class');    if($error):?>
                          <div class="alert alert-dismissible <?= $error_class;?>"><strong><?= $error;?></strong> </div>
                       <?php endif;?>    
         </div>
@@ -76,7 +76,7 @@
                                 <td><?= $data->pincode;?></td>
                                 
                                 <td width="10%">
-                                    <?php echo form_open('warehouse/onoff'); echo  form_hidden('id',$data->id);?>
+                                    <?php echo form_open('warehouse/onoff'), csrf_field(); echo  form_hidden('id',$data->id);?>
                                     <div class="form-check form-switch">
                                         <input class="form-check-input" name="status" value="On" onchange="this.form.submit()" type="checkbox" id="flexSwitchCheckDefault" <?php if($data->status=='On'){ echo 'checked="checked"';}?>>
                                     </div>
@@ -127,7 +127,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
              </div>
             <form autocomplete="off" id="upload_form" name = "myForm"  method="post"autocomplete="off">
-                <input type="hidden" name="<?= $this->security->get_csrf_token_name();?>" value="<?= $this->security->get_csrf_hash();?>" />  
+                <input type="hidden" name="<?= csrf_token();?>" value="<?= csrf_hash();?>" />  
                 <div class="modal-body rate_form">
                   <div class="row">
                     <div class="col-lg-4">     
@@ -226,7 +226,7 @@
                
             </div>
             <form autocomplete="off" id="upload_form1" name="myForm1"  method="post" autocomplete="off">
-                <input type="hidden" name="<?= $this->security->get_csrf_token_name();?>" value="<?= $this->security->get_csrf_hash();?>" />  
+                <input type="hidden" name="<?= csrf_token();?>" value="<?= csrf_hash();?>" />  
                 <div class="modal-body rate_form">
                   <div class="row">
                     <div class="col-lg-4">     
@@ -293,7 +293,7 @@
                     <div class="col-lg-6">     
                         <div class="form-group">
                             <label class="control-label mb-1">GST NO <span class="red">*</span></label>
-                            <input  name="gst" type="text" id="gst" placeholder="Enter GST NO" value="<?= $this->user->gst;?>" class="form-control">
+                            <input  name="gst" type="text" id="gst" placeholder="Enter GST NO" value="<?= $user->gst;?>" class="form-control">
                             <span class='alert-danger' id='rror8'></span>
                         </div>
                     </div>
@@ -332,8 +332,8 @@
                 </div>    
               </div>
               <div class="modal-footer">                
-                <a href="<?= base_url('shipment');?>" class="btn btn-primary">Go</a>
-                <a href="<?= base_url('warehouse');?>" class="btn btn-danger" >Close</a>
+                <a href="<?= site_url('shipment');?>" class="btn btn-primary">Go</a>
+                <a href="<?= site_url('warehouse');?>" class="btn btn-danger" >Close</a>
               </div>
            </div> 
          </div>
@@ -373,7 +373,7 @@
                      document.getElementById("rror").innerHTML= "";
                     $.ajax({
                         type: "POST",
-                        url: '<?php echo base_url() ?>index.php/secure/state',
+                        url: '<?= site_url('secure/state') ?>',
                         data: {[csrfName]: csrfHash,pincode:pin},
                         dataType: 'json',
                         success:function(data) {
@@ -398,7 +398,7 @@
                 else if(invalidChars.test($('#nickname').val())) {document.getElementById("error1").innerHTML= "These 5 special characters(& '/' % # ;) are not allowed in Pickup Point."; }
                 else if(document.myForm.nickname.value !== "") {
                     $.ajax({  
-                    url:"<?php echo base_url() ?>index.php/warehouse/vendor_check",   
+                    url:"<?= site_url('warehouse/vendor_check') ?>",   
                     method:"POST",  
                     async: false,
                     data:{[csrfName]: csrfHash,nickname:$("#nickname").val() },    
@@ -437,7 +437,7 @@
          
                 if(r1===1 && r2===1 && r3===1 && r4===1 && r5===1 && r6===1 && r7===1 && r8===1){  
                     $.ajax({  
-                        url:"<?php echo base_url()?>index.php/warehouse/submit",   
+                        url:"<?= site_url('warehouse/submit') ?>",   
                         method:"POST",  
                         data:new FormData(this),  
                         contentType: false,  
@@ -464,7 +464,7 @@
                 else if(document.myForm1.nickname.value.length<5 ){ document.getElementById("rror1").innerHTML= "Please Enter atleast 6 Digit Number !"; } 
                 else if(document.myForm1.nickname.value !== "" && document.myForm1.nickname.value.length>4) {
                     $.ajax({  
-                    url:"<?php echo base_url() ?>index.php/warehouse/vendor_check",   
+                    url:"<?= site_url('warehouse/vendor_check') ?>",   
                     method:"POST",  
                     async: false,
                     data:{[csrfName]: csrfHash,nickname:$("#nickname1").val() },    
@@ -507,7 +507,7 @@
          
                 if(r1===1 && r2===1 && r3===1 && r4===1 && r5===1 && r6===1 && r7===1 && r8===1  && r9===1){  
                     $.ajax({  
-                        url:"<?php echo base_url()?>index.php/warehouse/gati",   
+                        url:"<?= site_url('warehouse/gati') ?>",   
                         method:"POST",  
                         data:new FormData(this),  
                         contentType: false,  
@@ -529,7 +529,7 @@
         function show(id){
             $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/warehouse/show',
+                url: '<?= site_url('warehouse/show') ?>',
                 data: {[csrfName]: csrfHash,id:id},
                 success:function(data) { $('#show1').html(data); },
                 error:function() {alert('fail'); }
@@ -538,7 +538,7 @@
         function edit(id){
             $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/warehouse/edit',
+                url: '<?= site_url('warehouse/edit') ?>',
                 data: {[csrfName]: csrfHash,id:id},
                 success:function(data) { $('#show1').html(data); },
                 error:function() {alert('fail'); }
@@ -547,7 +547,7 @@
         function remove(id){
             $.ajax({
                 type: "POST",
-                url: '<?php echo base_url() ?>index.php/warehouse/remove',
+                url: '<?= site_url('warehouse/remove') ?>',
                 data: {[csrfName]: csrfHash,id:id},
                 success:function(data) { $('#show1').html(data); },
                 error:function() {alert('fail'); }
@@ -558,3 +558,4 @@
            $("#address").modal('show');
         }     
     </script>  
+<script>$(document).ajaxComplete(function(event,xhr){var token=xhr.getResponseHeader("X-CSRF-Token");if(token){csrfHash=token;$("input[name="+csrfName+"]").val(token);}});</script>

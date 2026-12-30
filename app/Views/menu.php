@@ -42,7 +42,7 @@
                     </li>
                      <?php if(!empty($user->phone && $user->status==1)){?>
                     <li class="nav-item">
-                        <a class="nav-link  <?php if($current_url==base_url('all') || $current_url==base_url('all/franchise_topay') || $current_url==base_url('shipment') || $current_url==base_url('order/bulk_order')){echo 'active';}?>" data-bs-toggle="collapse" href="#horizontal-menu" role="button"
+                        <a class="nav-link  <?php if($current_url==site_url('all') || $current_url==base_url('all/franchise_topay') || $current_url==site_url('shipment') || $current_url==base_url('order/bulk_order')){echo 'active';}?>" data-bs-toggle="collapse" href="#horizontal-menu" role="button"
                             aria-expanded="false" aria-controls="horizontal-menu">
                             <i class="icon" data-bs-toggle="tooltip" title="My orders" data-bs-placement="right">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="19" height="20" viewBox="0 0 24 24"
@@ -67,7 +67,7 @@
 
                         <ul class="sub-nav collapse" id="horizontal-menu" data-bs-parent="#sidebar-menu">
                             <li class="nav-item">
-                                <a class="nav-link " href="<?= base_url('shipment')?>">
+                                <a class="nav-link " href="<?= site_url('shipment')?>">
                                     <i class="icon">
                                         <svg class="icon-10" width="10" viewBox="0 0 24 24" fill="currentColor"
                                             xmlns="http://www.w3.org/2000/svg">
@@ -82,7 +82,7 @@
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link " href="<?= base_url('all/');?>">
+                                <a class="nav-link " href="<?= site_url('all');?>">
                                     <i class="icon svg-icon">
                                         <svg class="icon-10" width="10" viewBox="0 0 24 24" fill="currentColor"
                                             xmlns="http://www.w3.org/2000/svg">

@@ -4,9 +4,9 @@
                 <div class="container">
                     <div class="d-flex flex-wrap align-items-center">
                         <div class="position-relative me-5 mb-3 mb-lg-0 profile-logo profile-logo1  ">
-                            <?php if(empty($this->plan)){$pic=base_url('assets/images/avatars/01.png');}
-                    else if($this->plan=='Startup'){$pic=base_url('assets/images/medal.png');}
-                    else if($this->plan=='Enterprise'){$pic=base_url('assets/images/crown.png');}
+                            <?php if(empty($plan)){$pic=base_url('assets/images/avatars/01.png');}
+                    else if($plan=='Startup'){$pic=base_url('assets/images/medal.png');}
+                    else if($plan=='Enterprise'){$pic=base_url('assets/images/crown.png');}
                    else {$pic=base_url('assets/images/trophy.png');}?>
                             <img src="<?= $pic;?>" alt="User-Profile"
                                 class="theme-color-default-img img-fluid rounded-pill avatar-100" loading="lazy">
@@ -25,7 +25,7 @@
                 <div class="container mt-5">
                     <ul class="nav nav-pills mb-3 nav-fill" id="pills-tab-1" role="tablist">
                         <li class="nav-item">
-                            <a class="nav-link <?php if($this->router->fetch_method()=='profile'){echo 'active';}?>"  href="<?= base_url('dashboard/profile');?>">
+                            <a class="nav-link <?php if(service('router')->methodName()=='profile'){echo 'active';}?>"  href="<?= site_url('dashboard/profile');?>">
                              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="17" viewBox="0 0 16 17" fill="none">
                               <g clip-path="url(#clip0_1158_5541)">
                                 <path d="M8 0.5C3.58866 0.5 0 4.08884 0 8.5C0 12.9112 3.58866 16.5 8 16.5C12.4113 16.5 16 12.9112 16 8.5C16 4.08884 12.4113 0.5 8 0.5ZM9.04347 12.6739C9.04347 13.2502 8.57631 13.7174 8 13.7174C7.42369 13.7174 6.95653 13.2502 6.95653 12.6739V7.45653C6.95653 6.88022 7.42369 6.41306 8 6.41306C8.57631 6.41306 9.04347 6.88022 9.04347 7.45653V12.6739ZM8 5.36956C7.42369 5.36956 6.95653 4.90241 6.95653 4.32609C6.95653 3.74978 7.42369 3.28262 8 3.28262C8.57631 3.28262 9.04347 3.74978 9.04347 4.32609C9.04347 4.90241 8.57631 5.36956 8 5.36956Z"
@@ -39,7 +39,7 @@
                              </svg> Primary & Billing info</a>
                         </li>
             <li class="nav-item">
-                <a class="nav-link <?php if($this->router->fetch_method()=='bank'){echo 'active';}?>"  href="<?= base_url('dashboard/bank');?>"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="17"
+                <a class="nav-link <?php if(service('router')->methodName()=='bank'){echo 'active';}?>"  href="<?= site_url('dashboard/bank');?>"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="17"
                         viewBox="0 0 16 17" fill="none">
                         <path
                             d="M14.0246 14.2198V8.29395H11.8518V14.2198H9.08624V8.29395H6.91345V14.2198H4.14819V8.29395H1.9754V14.2198H0V15.6025H16V14.2198H14.0246Z"
@@ -51,7 +51,7 @@
             </li>
 
             <li class="nav-item">
-                <a class="nav-link <?php if($this->router->fetch_method()=='agreement'){echo 'active';}?>"  href="<?= base_url('dashboard/agreement');?>"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                <a class="nav-link <?php if(service('router')->methodName()=='agreement'){echo 'active';}?>"  href="<?= site_url('dashboard/agreement');?>"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                         viewBox="0 0 16 16" fill="none">
                         <g clip-path="url(#clip0_1158_5558)">
                             <path
@@ -72,7 +72,7 @@
                     </svg> Agreement</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link <?php if($this->uri->segment(2)=='training'){echo 'active';}?>"  href="<?= base_url('training');?>"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                <a class="nav-link <?php if(service('router')->methodName()=='training'){echo 'active';}?>"  href="<?= site_url('training');?>"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                         viewBox="0 0 16 16" fill="none">
                         <g clip-path="url(#clip0_1158_5571)">
                             <path
@@ -90,7 +90,7 @@
                     </svg> Training</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link <?php if($this->router->fetch_method()=='setting'){echo 'active';}?>"  href="<?= base_url('dashboard/setting');?>"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="17"
+                <a class="nav-link <?php if(service('router')->methodName()=='setting'){echo 'active';}?>"  href="<?= site_url('dashboard/setting');?>"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="17"
                         viewBox="0 0 16 17" fill="none">
                         <g clip-path="url(#clip0_1158_5577)">
                             <path d="M3.85938 9.31967L3.85941 9.31979C3.86931 9.30979 3.86866 9.31039 3.85938 9.31967Z"
